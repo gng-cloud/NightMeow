@@ -4,7 +4,7 @@
    `fragilite` : plus c'est haut, plus chaque coup sur le dormeur fait baisser son sommeil, qui ne remonte jamais. */
 NM.mondes.examen = {
   nom: "Le cauchemar de l'examen",
-  cinematique: null, musique: 'examen',
+  cinematique: NM.cinematiques.examen, musique: 'examen',
   pieces: [{
     nom: 'Cuisine', decor: 'cuisine',
     vagues: [{ copie: 5 }, { copie: 5, stylo: 2 }, { copie: 6, reveil: 2, stylo: 1 }, { copie: 7, reveil: 2, stylo: 2 }],

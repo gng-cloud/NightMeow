@@ -5,7 +5,7 @@ window.NM = {
   /* Profondeurs : les personnages et les meubles se trient avec leur y (0 à 1080). */
   PROF: { sol: -10, effetsSol: -5, effets: 1200, voile: 1300, textes: 1400, ecran: 1500 },
   tactile: matchMedia('(pointer: coarse)').matches,
-  chats: {}, spectres: {}, decors: {}, mondes: {}, scenes: {},
+  chats: {}, spectres: {}, decors: {}, mondes: {}, cinematiques: {}, scenes: {},
 };
 
 /* Les trois difficultés : nombre de spectres, leurs points de vie, leur vitesse, et ce que le dormeur perd à chaque fois */
@@ -23,4 +23,4 @@ NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.
   }).setOrigin(.5).setScale(echelle);
 
 /* Affichée sur l'accueil. À changer à chaque mise en ligne, avec les ?v= d'index.html, pour que le navigateur ne garde pas l'ancienne version. */
-NM.version = '0.9';
+NM.version = '1.0';

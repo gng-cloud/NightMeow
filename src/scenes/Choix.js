@@ -80,7 +80,7 @@ NM.scenes.Choix = class extends Phaser.Scene {
       this.parti = true; NM.sons.jouer('valider'); NM.sons.jouer('miaou');
       try { localStorage.setItem('nightmeow-difficulte', this.difficulte); } catch {}
       this.cameras.main.flash(250, 255, 240, 200);
-      this.time.delayedCall(350, () => this.scene.start('Combat', { chat: NM.dernierChat, monde: 0, piece: 0, difficulte: this.difficulte, etat: null }));
+      this.time.delayedCall(350, () => this.scene.start('Cinematique', { chat: NM.dernierChat, monde: 0, piece: 0, difficulte: this.difficulte, etat: null }));
       return;
     }
     if (tourne) { this.rang = (this.rang + sens + n) % n; NM.sons.jouer('valider'); this.montrer(); }

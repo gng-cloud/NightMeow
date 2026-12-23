@@ -108,7 +108,7 @@
 
     /* Attaque simple : trois baffes, la troisième plus large. Durées en secondes, distances en pixels. */
     simple: {
-      suite: .4,
+      bouton: 'Baffe', suite: .4,
       coups: [
         { elan: .07, duree: .26, portee: 130, ouverture: 1.1, degats: 10, recul: 420, force: 1 },
         { elan: .07, duree: .26, portee: 130, ouverture: 1.1, degats: 10, recul: 420, force: 1 },

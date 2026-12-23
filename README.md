@@ -1,6 +1,6 @@
 # Nightmeow
 
-Au choix, Bouboule, Sidonie ou Plume traverse la cuisine, le salon et la chambre, jusqu'au boss, le Prof, avec musique et bruitages.
+Le monde 1 en entier, le cauchemar de l'examen : intro, choix d'un des trois chats et de la difficulté, cinématique, puis la cuisine, le salon et la chambre, où le Prof s'en prend au dormeur. Une amélioration est à choisir après chaque salle.
 
 ## Jouer
 
@@ -23,14 +23,16 @@ Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à
 - `src/chats/` : un fichier par chat (caractéristiques, images, attaques) et `liste.js`
 - `src/ennemis/` : un fichier par spectre
 - `src/bonus/liste.js` : les bonus que laissent les spectres, avec leur effet
-- `src/decors/`, `src/mondes/` : les pièces, puis un fichier par monde (vagues, boss) et `liste.js`
+- `src/decors/`, `src/mondes/` : un fichier par pièce, puis un fichier par monde (vagues, boss, cinématique) et `liste.js`
+- `src/cinematiques/` : les cinématiques
+- `src/bonus/ameliorations.js` : les améliorations proposées entre les salles
 - `src/ecran.js` : l'adaptation à la forme du téléphone
 - `src/sons.js` : l'endroit unique qui jouera les sons, avec les recettes des bruitages et la musique
 - `src/scenes/`, `src/jeu/` : les écrans et le moteur
 - `lib/` : Phaser 4.3.0
 - `maquettes/` : les essais visuels
 
-Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de chaque chat dans son fichier de `src/chats/`.
+Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, les trois difficultés dans `src/config.js`, le boss dans `src/ennemis/prof.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de chaque chat dans son fichier de `src/chats/`.
 
 ## Mise en ligne
 

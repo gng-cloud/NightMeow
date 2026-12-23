@@ -37,7 +37,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       return [this.add.circle(x, y, r, couleur, .28).setStrokeStyle(5, 0xf4e9c8, .5).setInteractive().on('pointerdown', () => e.presser(action)),
         NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75)];
     };
-    rond(d - 180, 890 + b, 120, 0xff8c30, 'Baffe', 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, this.combat.chat.fiche.special.bouton, 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
+    rond(d - 180, 890 + b, 120, 0xff8c30, this.combat.chat.fiche.simple.bouton, 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, this.combat.chat.fiche.special.bouton, 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
     this.boutonSon = rond(d - 210, this.h + 150, 50, 0x8a80b8, 'Son', 'son');
     /* N'apparaît que quand la jauge est pleine */
     if (this.combat.chat.fiche.ultime) this.boutonUltime = rond(d - 150, 640 + b, 105, 0xff60d0, this.combat.chat.fiche.ultime.bouton, 'ultime').map(o => o.setVisible(false));
@@ -107,7 +107,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.changer.setVisible(!!montrer && NM.tactile);
     if (!montrer) return;
     this.titre.setText(c.pause ? 'PAUSE' : c.fin === 'victoire' ? 'NUIT SAUVÉE !' : 'CAUCHEMAR...').setColor(c.fin === 'defaite' ? '#ff783c' : '#ffe066');
-    this.detail.setText(c.pause ? '' : `${c.texteFin}\n${c.difficulte.nom}`);
+    this.detail.setText(c.pause ? (NM.tactile ? '' : 'Manette : A attaque, X spéciale, B dash, Y coup ultime\nClavier : flèches ou ZQSD, Espace, Maj, E, R') : `${c.texteFin}\n${c.difficulte.nom}`);
     this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre, B pour abandonner, M pour ' + (NM.sons.muet ? 'remettre' : 'couper') + ' le son') : NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat');
   }
 };

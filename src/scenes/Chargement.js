@@ -25,7 +25,7 @@ NM.scenes.Chargement = class extends Phaser.Scene {
     this.textures.once('addtexture-logo', () => { logo = true; });
     let logo = false;
     this.textures.addBase64('logo', NM.logo);
-    this.time.addEvent({ delay: 20, loop: true, callback: () => { const e = etapes.shift(); if (e) e(); else if (logo) { t.destroy(); this.scene.start('Accueil'); } } });
+    this.time.addEvent({ delay: 20, loop: true, callback: () => { const e = etapes.shift(); if (e) e(); else if (logo) { t.destroy(); this.scene.start('Intro'); } } });
   }
 };
 

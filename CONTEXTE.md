@@ -2,9 +2,9 @@
 
 ## Où on en est
 
-Un premier prototype jouable existe : Bouboule dans la chambre, contre les quatre types de spectres, avec musique et bruitages. On l'ouvre avec `index.html`. Le cahier des charges est dans `PROMPT.md`.
+La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le boss (le Prof) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
 
-Pas encore fait : l'intro, le choix du chat, Sidonie et Plume avec leurs coups ultimes, la cuisine, le salon, le boss, les améliorations et les niveaux de difficulté.
+Pas fait : d'autres mondes (les factures ne sont qu'un exemple dans le cahier des charges).
 
 ## Ce que j'ai validé
 
@@ -23,7 +23,9 @@ Pas encore fait : l'intro, le choix du chat, Sidonie et Plume avec leurs coups u
 - Les bonus laissés par les spectres, ajoutés à ma demande : la liste, leur effet et leur fréquence sont un premier essai. Bouboule est passé de 5 à 8 cœurs, le jeu étant trop difficile. Avec 8 cœurs et des bonus discrets, c'était un peu trop facile et les bonus ne se sentaient pas : les bonus sont devenus plus forts et visibles sur le chat, et les vagues plus fournies.
 - Les bruitages d'arcade générés par le code, faciles à remplacer.
 - Huit vagues en groupes, de plus en plus nombreuses (demandé le 23 décembre), et une Méga Baffe avec beaucoup d'effets, un miaou et une voix « Méga baffe ! » (prise 1 choisie, à remplacer avant une vente car elle imite un vrai acteur).
-- Les attaques spéciales, et les noms des coups ultimes de Sidonie et Plume. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
+- Les attaques spéciales, et les coups ultimes de Sidonie (« la Tempête de pelotes ») et Plume (« la Surdose de café »), proposés.
+- Choix faits en construisant la version 1.0 : deux cœurs rendus en passant une porte, le sommeil conservé d'une salle à l'autre, les attaques du Prof, les améliorations, les noms des difficultés (Petit somme, Nuit agitée, Nuit blanche), deux dashs pour Sidonie et trois pour Plume.
+- Les attaques spéciales. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
 
 ## Maquettes faites dans la conversation
 

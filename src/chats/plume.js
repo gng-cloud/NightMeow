@@ -88,7 +88,7 @@
 
     /* Attaque simple : coups de griffes très rapides */
     simple: {
-      suite: .35,
+      bouton: 'Griffe', suite: .35,
       coups: [
         { elan: .04, duree: .15, portee: 120, ouverture: 1.1, degats: 8, recul: 200, force: .8 },
         { elan: .04, duree: .15, portee: 120, ouverture: 1.1, degats: 8, recul: 200, force: .8 },

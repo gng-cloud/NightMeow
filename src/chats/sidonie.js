@@ -104,7 +104,7 @@
 
     /* Attaque simple : deux pelotes, puis trois en éventail */
     simple: {
-      suite: .45, elan: 0, marche: .5, son: 'lancer',
+      bouton: 'Lancer', suite: .45, elan: 0, marche: .5, son: 'lancer',
       coups: [
         { elan: .08, duree: .27, portee: 600, vitesse: 1150, degats: 9, recul: 300, force: .9, eventail: [0] },
         { elan: .08, duree: .27, portee: 600, vitesse: 1150, degats: 9, recul: 300, force: .9, eventail: [0] },

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="icon" href="icones/icone-180.png">
 <title>Nightmeow</title>
-<meta name="claude:search" content="Jeu d'action en pixel art vu du dessus. Un gros chat, Bouboule, défend un dormeur contre des vagues de spectres dans une chambre la nuit. Roguelite, manette, clavier ou écran tactile.">
+<meta name="claude:search" content="Jeu d'action en pixel art vu du dessus. Trois chats défendent un dormeur contre les spectres de son cauchemar, de la cuisine à la chambre, jusqu'au boss. Roguelite, manette, clavier ou écran tactile.">
 <style>
 html,body{margin:0;height:100%;background:#05030f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #jeu{position:fixed;inset:0}
@@ -26,60 +26,64 @@ html,body{margin:0;height:100%;background:#05030f;overflow:hidden;touch-action:n
 <div id="marges"></div>
 <div id="tourne">Tourne ton téléphone pour jouer</div>
 
-<script src="lib/phaser.min.js?v=0.9"></script>
+<script src="lib/phaser.min.js?v=1.0"></script>
 
 <!-- Socle -->
-<script src="src/config.js?v=0.9"></script>
-<script src="src/ecran.js?v=0.9"></script>
-<script src="src/sons.js?v=0.9"></script>
-<script src="src/entrees.js?v=0.9"></script>
-<script src="src/art/dessin.js?v=0.9"></script>
-<script src="src/art/effets.js?v=0.9"></script>
-<script src="src/art/logo.js?v=0.9"></script>
+<script src="src/config.js?v=1.0"></script>
+<script src="src/ecran.js?v=1.0"></script>
+<script src="src/sons.js?v=1.0"></script>
+<script src="src/entrees.js?v=1.0"></script>
+<script src="src/art/dessin.js?v=1.0"></script>
+<script src="src/art/effets.js?v=1.0"></script>
+<script src="src/art/logo.js?v=1.0"></script>
 
-<script src="src/art/portrait.js?v=0.9"></script>
+<script src="src/art/portrait.js?v=1.0"></script>
 
 <!-- Chats : un fichier par chat, puis la liste -->
-<script src="src/chats/bouboule.js?v=0.9"></script>
-<script src="src/chats/sidonie.js?v=0.9"></script>
-<script src="src/chats/plume.js?v=0.9"></script>
-<script src="src/chats/liste.js?v=0.9"></script>
+<script src="src/chats/bouboule.js?v=1.0"></script>
+<script src="src/chats/sidonie.js?v=1.0"></script>
+<script src="src/chats/plume.js?v=1.0"></script>
+<script src="src/chats/liste.js?v=1.0"></script>
 
 <!-- Ennemis : un fichier par spectre -->
-<script src="src/ennemis/copie.js?v=0.9"></script>
-<script src="src/ennemis/stylo.js?v=0.9"></script>
-<script src="src/ennemis/reveil.js?v=0.9"></script>
-<script src="src/ennemis/manuels.js?v=0.9"></script>
-<script src="src/ennemis/prof.js?v=0.9"></script>
+<script src="src/ennemis/copie.js?v=1.0"></script>
+<script src="src/ennemis/stylo.js?v=1.0"></script>
+<script src="src/ennemis/reveil.js?v=1.0"></script>
+<script src="src/ennemis/manuels.js?v=1.0"></script>
+<script src="src/ennemis/prof.js?v=1.0"></script>
 
 <!-- Bonus laissés par les spectres -->
-<script src="src/bonus/liste.js?v=0.9"></script>
-<script src="src/bonus/ameliorations.js?v=0.9"></script>
+<script src="src/bonus/liste.js?v=1.0"></script>
+<script src="src/bonus/ameliorations.js?v=1.0"></script>
+
+<script src="src/cinematiques/examen.js?v=1.0"></script>
 
 <!-- Mondes : décors, un fichier par monde, puis la liste -->
-<script src="src/decors/outils.js?v=0.9"></script>
-<script src="src/decors/cuisine.js?v=0.9"></script>
-<script src="src/decors/salon.js?v=0.9"></script>
-<script src="src/decors/chambre.js?v=0.9"></script>
-<script src="src/mondes/examen.js?v=0.9"></script>
-<script src="src/mondes/liste.js?v=0.9"></script>
+<script src="src/decors/outils.js?v=1.0"></script>
+<script src="src/decors/cuisine.js?v=1.0"></script>
+<script src="src/decors/salon.js?v=1.0"></script>
+<script src="src/decors/chambre.js?v=1.0"></script>
+<script src="src/mondes/examen.js?v=1.0"></script>
+<script src="src/mondes/liste.js?v=1.0"></script>
 
 <!-- Moteur -->
-<script src="src/jeu/Chat.js?v=0.9"></script>
-<script src="src/jeu/Spectre.js?v=0.9"></script>
-<script src="src/jeu/Encre.js?v=0.9"></script>
-<script src="src/jeu/Bonus.js?v=0.9"></script>
-<script src="src/jeu/Tir.js?v=0.9"></script>
-<script src="src/jeu/Effets.js?v=0.9"></script>
+<script src="src/jeu/Chat.js?v=1.0"></script>
+<script src="src/jeu/Spectre.js?v=1.0"></script>
+<script src="src/jeu/Encre.js?v=1.0"></script>
+<script src="src/jeu/Bonus.js?v=1.0"></script>
+<script src="src/jeu/Tir.js?v=1.0"></script>
+<script src="src/jeu/Effets.js?v=1.0"></script>
 
 <!-- Scènes -->
-<script src="src/scenes/Chargement.js?v=0.9"></script>
-<script src="src/scenes/Accueil.js?v=0.9"></script>
-<script src="src/scenes/Choix.js?v=0.9"></script>
-<script src="src/scenes/Amelioration.js?v=0.9"></script>
-<script src="src/scenes/Combat.js?v=0.9"></script>
-<script src="src/scenes/Affichage.js?v=0.9"></script>
+<script src="src/scenes/Chargement.js?v=1.0"></script>
+<script src="src/scenes/Intro.js?v=1.0"></script>
+<script src="src/scenes/Cinematique.js?v=1.0"></script>
+<script src="src/scenes/Accueil.js?v=1.0"></script>
+<script src="src/scenes/Choix.js?v=1.0"></script>
+<script src="src/scenes/Amelioration.js?v=1.0"></script>
+<script src="src/scenes/Combat.js?v=1.0"></script>
+<script src="src/scenes/Affichage.js?v=1.0"></script>
 
-<script src="src/main.js?v=0.9"></script>
+<script src="src/main.js?v=1.0"></script>
 </body>
 </html>
