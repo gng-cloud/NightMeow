@@ -79,7 +79,12 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     /* Un court délai, pour qu'un appui du combat ne fasse pas disparaître l'image aussitôt */
     if (this.parti || this.t < 2) return;
     this.invite.setVisible(true);
-    if (e.esquive) { this.parti = true; this.scene.start('Choix'); }
-    else if (e.valider) { this.parti = true; NM.sons.jouer('valider'); this.scene.start('Combat', { ...this.donnees.choix, piece: 0, etat: null }); }
+    if (!e.esquive && !e.valider) return;
+    this.parti = true;
+    const { choix, bilan } = this.donnees, suite = e.valider ? 'rejouer' : 'choix';
+    if (e.valider) NM.sons.jouer('valider');
+    if (bilan && NM.score.qualifie(bilan.score)) this.scene.start('Classement', { choix, bilan, suite });
+    else if (suite === 'rejouer') this.scene.start('Combat', { ...choix, piece: 0, etat: null });
+    else this.scene.start('Choix');
   }
 };

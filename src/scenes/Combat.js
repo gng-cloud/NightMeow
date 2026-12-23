@@ -24,7 +24,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     c.vieMax = c.fiche.vie + etat.coeursPlus + this.difficulte.coeurs; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
     Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 1), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
     this.sommeil = etat.sommeil;
-    this.score = etat.score ?? 0; this.suiteCombo = 0; this.tempsCombo = 0; this.record = false;
+    this.score = etat.score ?? 0; this.temps = etat.temps ?? 0; this.coups = etat.coups ?? 0; this.coupsPiece = 0; this.bilan = null; this.suiteCombo = 0; this.tempsCombo = 0; this.record = false;
     this.lit = this.meubles[this.decor.cible]; this.litX = this.lit?.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -54,8 +54,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const e = NM.entrees.lire(), dt = Math.min(ms, 50) / 1000;
     if (this.fin) {
       this.tempsFin += dt;
-      if (this.tempsFin > 1 && e.esquive) { this.scene.start('Choix'); return; }
-      if (this.tempsFin > 1 && e.valider) { NM.sons.jouer('valider'); this.recommencer(); return; }
+      if (this.tempsFin > 1 && (e.esquive || e.valider)) {
+        if (e.valider) NM.sons.jouer('valider');
+        if (NM.score.qualifie(this.score)) this.scene.start('Classement', { choix: this.choix, bilan: this.bilan, suite: e.valider ? 'rejouer' : 'choix' });
+        else if (e.valider) this.recommencer(); else this.scene.start('Choix');
+        return;
+      }
     } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
     if (this.pause) {
       /* B pendant la pause : abandonner la partie */
@@ -71,6 +75,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     /* `lent` ralentit les spectres et l'encre, pas le chat */
     const ds = dt * this.lent;
     this.tempsCombo = Math.max(0, this.tempsCombo - dt);
+    if (!this.fin) this.temps += dt;
     for (const s of this.spectres) if (!this.fin) s.maj(ds, this);
     for (const t of this.tirs) t.maj(dt, this);
     this.tirs = this.tirs.filter(t => t.vie > 0 || t.detruire());
@@ -110,6 +115,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   finirPiece() {
     if (this.piece.boss && !this.boss) return this.appelerBoss();
     if (this.choix.piece + 1 >= NM.listeMondes[this.choix.monde].pieces.length) return this.finir('victoire', 'Le dormeur dort sur ses deux oreilles');
+    this.saluerSansFaute();
     const [x, y] = this.decor.lit.places[0];
     this.sortie = { x, y };
     NM.sons.jouer('victoire'); this.annoncer(this.piece.portail ? 'Entre dans le rêve !' : 'Passe la porte !');
@@ -127,7 +133,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.parti || Math.hypot(c.x - this.sortie.x, c.y - this.sortie.y) > 110) return;
     this.parti = true; NM.sons.jouer('valider');
     this.cameras.main.fadeOut(450, 5, 3, 15);
-    const etat = { ...this.partie, vie: c.vie, niveaux: { ...c.niveaux }, jauge: c.jauge, sommeil: this.sommeil, score: this.score };
+    const etat = { ...this.partie, vie: c.vie, niveaux: { ...c.niveaux }, jauge: c.jauge, sommeil: this.sommeil, score: this.score, temps: this.temps, coups: this.coups };
     this.time.delayedCall(500, () => this.scene.start('Amelioration', { ...this.choix, piece: this.choix.piece + 1, etat }));
   }
 
@@ -282,7 +288,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.triomphe = null; this.boss = null;
     this.cloreScore(true);
-    this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
+    this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
   }
 
   /* La difficulté change le nombre de spectres */
@@ -407,12 +413,26 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.effets.ephemere(t, { y: s.y - 290, alpha: 0 }, 900, 'Quad.easeIn');
   }
 
-  /* À la fin d'une partie : les cœurs et le sommeil qui restent comptent aussi en cas de victoire */
-  cloreScore(victoire) {
-    const S = NM.score;
-    if (victoire) this.score += Math.round((this.chat.vie * S.COEUR + Math.round(this.sommeil) * S.SOMMEIL) * S.FACTEURS[this.choix.difficulte ?? 1]);
-    this.record = S.noter(this.score);
+  /* Une pièce nettoyée sans un coup reçu rapporte gros */
+  saluerSansFaute() {
+    if (this.coupsPiece) return;
+    const S = NM.score, points = Math.round(S.SANS_FAUTE * S.FACTEURS[this.choix.difficulte ?? 1]);
+    this.score += points; this.annoncer(`Sans une égratignure ! +${points}`, 420);
   }
+
+  /* À la fin d'une partie : en cas de victoire, la vitesse, les cœurs et le sommeil qui restent comptent aussi */
+  cloreScore(victoire) {
+    const S = NM.score, f = S.FACTEURS[this.choix.difficulte ?? 1], lignes = [['Combat', this.score]];
+    if (victoire) {
+      if (!this.coupsPiece) lignes.push(['Boss sans faute', Math.round(S.SANS_FAUTE * f)]);
+      lignes.push([`Vitesse (${S.duree(this.temps)})`, Math.round(Math.max(0, S.TEMPS_MAX - this.temps) * S.SECONDE * f)],
+        ['Cœurs restants', Math.round(this.chat.vie * S.COEUR * f)], ['Sommeil', Math.round(this.sommeil * S.SOMMEIL * f)]);
+    }
+    this.score = lignes.reduce((t, l) => t + l[1], 0);
+    this.record = S.noter(this.score);
+    this.bilan = { score: this.score, lignes, coups: this.coups, temps: this.temps, mention: S.mention(victoire, this.coups) };
+  }
+
 
   /* Les spectres touchés par les Griffes de feu brûlent deux secondes. Une nouvelle baffe relance les flammes. */
   consumer(dt) {
@@ -472,6 +492,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   blesserChat(x, y) {
     if (this.fin || this.triomphe || !this.chat.blesser(x, y)) return false;
+    this.coups++; this.coupsPiece++; this.score = Math.max(0, this.score - NM.score.COUP); this.suiteCombo = 0; this.tempsCombo = 0;
     NM.sons.jouer('coup_recu'); this.gel = .08; this.effets.secouer(1.4); this.effets.halo(this.chat.x, this.chat.y - 50, 0xff3050, 2.5, 300);
     if (this.chat.vie <= 0) { NM.sons.jouer('chat_ko'); this.finir('defaite', 'Bouboule est K.O.'.replace('Bouboule', this.chat.fiche.nom)); }
     return true;
