@@ -24,6 +24,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     c.vieMax = c.fiche.vie + etat.coeursPlus + this.difficulte.coeurs; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
     Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 1), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
     this.sommeil = etat.sommeil;
+    this.score = etat.score ?? 0; this.suiteCombo = 0; this.tempsCombo = 0; this.record = false;
     this.lit = this.meubles[this.decor.cible]; this.litX = this.lit?.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -69,6 +70,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     /* `lent` ralentit les spectres et l'encre, pas le chat */
     const ds = dt * this.lent;
+    this.tempsCombo = Math.max(0, this.tempsCombo - dt);
     for (const s of this.spectres) if (!this.fin) s.maj(ds, this);
     for (const t of this.tirs) t.maj(dt, this);
     this.tirs = this.tirs.filter(t => t.vie > 0 || t.detruire());
@@ -125,7 +127,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.parti || Math.hypot(c.x - this.sortie.x, c.y - this.sortie.y) > 110) return;
     this.parti = true; NM.sons.jouer('valider');
     this.cameras.main.fadeOut(450, 5, 3, 15);
-    const etat = { ...this.partie, vie: c.vie, niveaux: { ...c.niveaux }, jauge: c.jauge, sommeil: this.sommeil };
+    const etat = { ...this.partie, vie: c.vie, niveaux: { ...c.niveaux }, jauge: c.jauge, sommeil: this.sommeil, score: this.score };
     this.time.delayedCall(500, () => this.scene.start('Amelioration', { ...this.choix, piece: this.choix.piece + 1, etat }));
   }
 
@@ -278,7 +280,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     for (const o of [m.corps, m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.triomphe = null; this.boss = null;
-    this.scene.start('Fierte', { choix: this.choix, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
+    this.cloreScore(true);
+    this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
   }
 
   /* La difficulté change le nombre de spectres */
@@ -389,7 +392,25 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   vaincre(s) {
     s.parti = true; this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu');
+    this.marquer(s);
     if (s.fiche.boss) this.vaincreBoss(s); else this.laisserBonus(s);
+  }
+
+  /* --- score --- */
+  marquer(s) {
+    const S = NM.score, facteur = S.FACTEURS[this.choix.difficulte ?? 1];
+    this.suiteCombo = this.tempsCombo > 0 ? this.suiteCombo + 1 : 1; this.tempsCombo = S.DELAI;
+    const combo = Math.min(S.MAX, this.suiteCombo), points = Math.round((s.fiche.boss ? S.BOSS : S.SPECTRE * combo) * facteur);
+    this.score += points;
+    const t = NM.texte(this, s.x, s.y - 190, combo > 1 && !s.fiche.boss ? `+${points}  x${combo}` : `+${points}`, combo > 2 ? '#ff90e0' : '#ffe066', 12, 2.4).setDepth(NM.PROF.textes);
+    this.effets.ephemere(t, { y: s.y - 290, alpha: 0 }, 900, 'Quad.easeIn');
+  }
+
+  /* À la fin d'une partie : les cœurs et le sommeil qui restent comptent aussi en cas de victoire */
+  cloreScore(victoire) {
+    const S = NM.score;
+    if (victoire) this.score += Math.round((this.chat.vie * S.COEUR + Math.round(this.sommeil) * S.SOMMEIL) * S.FACTEURS[this.choix.difficulte ?? 1]);
+    this.record = S.noter(this.score);
   }
 
   /* Les spectres touchés par les Griffes de feu brûlent deux secondes. Une nouvelle baffe relance les flammes. */
@@ -470,5 +491,5 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.tweens.chain({ targets: t, tweens: [{ scale: 5, duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
   }
 
-  finir(fin, texte) { if (this.fin) return; this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }
+  finir(fin, texte) { if (this.fin) return; this.cloreScore(fin === 'victoire'); this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }
 };

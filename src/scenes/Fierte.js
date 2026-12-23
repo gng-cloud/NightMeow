@@ -54,9 +54,12 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     for (const o of [fond, mots]) { const e = o.scale; o.setScale(0); this.tweens.add({ targets: o, scale: e, delay: 900, duration: 300, ease: 'Back.easeOut' }); }
 
     NM.texte(this, m, 80, 'NUIT SAUVÉE !', '#ffe066', 16, 5.5);
-    NM.texte(this, xb, 700, `${texte}\n${NM.difficultes[choix.difficulte ?? 1].nom}`, '#f4e9c8', 12, 2).setWordWrapWidth(large / 2);
-    this.invite = NM.texte(this, xb, 860, NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat', '#ffe066', 11, 2.4).setVisible(false);
-    if (NM.tactile) NM.texte(this, xb, 960, 'Changer de chat', '#6fe6ff', 12, 3).setInteractive().on('pointerdown', () => NM.entrees.presser('esquive'));
+    const { score = 0, record } = this.donnees;
+    const points = NM.texte(this, xb, 955 - (NM.tactile ? 170 : 0), `SCORE ${NM.score.ecrire(score)}`, '#ffffff', 16, 4);
+    NM.texte(this, xb, points.y + 70, record ? 'NOUVEAU RECORD !' : `Record : ${NM.score.ecrire(NM.score.record())}`, record ? '#5cff7a' : '#f4e9c8', 12, 2.6);
+    NM.texte(this, xb, 660, `${texte}\n${NM.difficultes[choix.difficulte ?? 1].nom}`, '#f4e9c8', 12, 2).setWordWrapWidth(large / 2);
+    this.invite = NM.texte(this, xb, 800 - (NM.tactile ? 40 : 0), NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat', '#ffe066', 11, 2.4).setVisible(false);
+    if (NM.tactile) NM.texte(this, xb, 975, 'Changer de chat', '#6fe6ff', 12, 3).setInteractive().on('pointerdown', () => NM.entrees.presser('esquive'));
     /* Des étincelles de gloire */
     this.add.particles(x, 500, 'etincelle', { x: { min: -380, max: 380 }, y: { min: -380, max: 300 }, lifespan: 900, frequency: 70, scale: { start: 4, end: 0 }, tint: [0xfffadc, 0xffe066, 0xff90e0] });
 

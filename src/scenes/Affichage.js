@@ -17,6 +17,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     /* Dans le monde des rêves, personne ne dort à côté : pas de barre */
     this.dort = !combat.decor.sansDormeur; sommeil.setVisible(this.dort);
     this.vague = NM.texte(this, this.d - 220, this.h + 45, '', '#f4e9c8', 10, 2.2);
+    this.score = NM.texte(this, this.d - 220, this.h + 100, '', '#ffe066', 11, 2.2);
     this.special = NM.texte(this, this.g + 24, this.h + 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
     this.ultime = NM.texte(this, this.g + 24, this.h + 164, f.ultime ? f.ultime.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
     /* Bonus ramassés : en bas à gauche sur ordinateur, sous la recharge sur téléphone où le stick prend la place */
@@ -104,12 +105,14 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     }
     this.vague.setText(boss || !c.piece.vagues.length ? 'MONDE 1 - BOSS' : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
 
+    this.score.setText(`SCORE ${NM.score.ecrire(c.score)}`);
+
     const montrer = c.pause || (c.fin && c.tempsFin > .7);
     for (const o of [this.voile, this.titre, this.detail, this.invite]) o.setVisible(!!montrer);
     this.changer.setVisible(!!montrer && NM.tactile);
     if (!montrer) return;
     this.titre.setText(c.pause ? 'PAUSE' : c.fin === 'victoire' ? 'NUIT SAUVÉE !' : 'CAUCHEMAR...').setColor(c.fin === 'defaite' ? '#ff783c' : '#ffe066');
-    this.detail.setText(c.pause ? (NM.tactile ? '' : 'Manette : A attaque, X spéciale, B dash, Y coup ultime\nClavier : flèches ou ZQSD, Espace, Maj, E, R') : `${c.texteFin}\n${c.difficulte.nom}`);
+    this.detail.setText(c.pause ? (NM.tactile ? '' : 'Manette : A attaque, X spéciale, B dash, Y coup ultime\nClavier : flèches ou ZQSD, Espace, Maj, E, R') : `${c.texteFin}\n${c.difficulte.nom}\nScore : ${NM.score.ecrire(c.score)} - ${c.record ? 'Nouveau record !' : 'Record : ' + NM.score.ecrire(NM.score.record())}`);
     this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre, B pour abandonner, M pour ' + (NM.sons.muet ? 'remettre' : 'couper') + ' le son') : NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat');
   }
 };
