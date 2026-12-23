@@ -21,7 +21,7 @@ NM.Effets = class {
 
   /* force : taille du coup, portée comprise. feu : niveau de Griffes de feu, qui grossit, colore et enflamme la griffure. */
   griffure(chat, force, inverse, feu = 0) {
-    const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d, taille = force * (1 + .15 * feu);
+    const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d, taille = force * (1 + .02 * feu);
     const couleur = [0xfff0d8, 0xff8c30, 0xff3818, 0xc050ff][feu], image = n => `griffure${feu}-${n}`;
     const g = this.scene.add.image(x, y, image(0)).setOrigin(.25, .5).setRotation(a).setFlipY(inverse).setScale(2.5 * taille).setDepth(NM.PROF.effets);
     let n = 0;

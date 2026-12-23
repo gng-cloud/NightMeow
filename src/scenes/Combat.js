@@ -115,7 +115,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
       return d < c.portee + r && (d < 60 || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - c.angle)) <= c.ouverture);
     };
-    let touches = 0; const feu = this.chat.force('brulure') - 1;
+    let touches = 0; const feu = this.chat.niveaux.griffes ?? 0;
     for (const s of this.spectres) {
       if (!s.actif || !dans(s, s.rayon)) continue;
       touches++;
@@ -154,7 +154,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
       s.resteFeu -= dt; s.tic -= dt; s.fumee = (s.fumee ?? 0) - dt;
       if (s.fumee <= 0) { s.fumee = .05; this.effets.bruler(s, s.feu); }
       if (s.tic > 0) continue;
-      s.tic += .5; s.vie -= s.feu; this.effets.degats(s.x, s.y - 130, s.feu, false);
+      s.tic += .5; const mal = s.feu * NM.bonus.griffes.effet.brulure;
+      s.vie -= mal; this.effets.degats(s.x, s.y - 130, Math.ceil(mal), false);
       if (s.vie <= 0) { this.vaincre(s); morts = true; }
     }
     if (morts) this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());

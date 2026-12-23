@@ -5,9 +5,9 @@
 (() => {
   const { R, disc, encre } = NM.dessin, { P, E, L } = encre;
   NM.bonus = {
-    griffes: { nom: 'Griffes de feu', annonce: 'DÉGÂTS +50 %', effet: { degats: .5, portee: .12, brulure: 1 }, max: 3, poids: 3, couleur: 0xff8c30,
+    griffes: { nom: 'Griffes de feu', annonce: 'DÉGÂTS +20 %', effet: { degats: .2, brulure: .5 }, max: 3, poids: 3, couleur: 0xff8c30,
       dessiner() { for (const x of [7, 13, 19]) { P(`M${x - 2} 5 Q${x + 4} 12 ${x - 3} 21 Q${x + 1} 13 ${x - 2} 5 Z`, '#ff8c28', 1.2); L(`M${x} 9 Q${x + 1.5} 13 ${x - 1} 17`, '#ffe066', 1.2); } } },
-    patte: { nom: 'Grosse patte', annonce: 'PORTÉE +30 %', effet: { portee: .3 }, max: 3, poids: 3, couleur: 0xffd8a0,
+    patte: { nom: 'Grosse patte', annonce: 'PORTÉE +10 %', effet: { portee: .1 }, max: 3, poids: 3, couleur: 0xffd8a0,
       dessiner() { E(13, 17, 6.5, 5, '#fff2d8', 1.2); for (const [x, y] of [[5.5, 11], [10, 6.5], [16, 6.5], [20.5, 11]]) E(x, y, 2.4, 2.9, '#fff2d8', 1.2); E(13, 17.5, 3.6, 2.6, '#f08898', 0); } },
     croquettes: { nom: 'Croquettes', annonce: 'VITESSE +20 %', effet: { vitesse: .2 }, max: 3, poids: 3, couleur: 0x6fd6ff,
       dessiner() { P('M15 3 L6 15 L12 15 L10 23 L20 10 L14 10 Z', '#6fd6ff', 1.3); L('M14 6 L10 12', '#ffffff', 1.3); } },

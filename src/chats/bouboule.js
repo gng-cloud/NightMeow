@@ -119,7 +119,7 @@
 
     /* Coup ultime : une patte géante tombe du plafond et écrase la pièce. La jauge se remplit à chaque spectre touché. */
     ultime: {
-      nom: 'Méga Baffe', touches: 25,
+      nom: 'Méga Baffe', touches: 40,
       /* La patte vue de dessus, au bout d'un bras assez long pour sortir de l'écran */
       dessiner() {
         const [c, g] = toile(960, 2000); g.scale(4, 4); cible(g);
