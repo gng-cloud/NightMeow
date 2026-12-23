@@ -9,7 +9,7 @@
     lueur(320, 200, 260, '#7060c0', .9); lueur(90, 60, 150, '#c05890', .8); lueur(560, 300, 160, '#3890a0', .8);
   }
 
-  function fond(q) {
+  function fond(q, souvenirs) {
     const ciel = q.createLinearGradient(0, 0, 0, BH); ciel.addColorStop(0, '#12083a'); ciel.addColorStop(.5, '#3a1868'); ciel.addColorStop(1, '#7a2c78'); q.fillStyle = ciel; q.fillRect(0, 0, BW, BH);
     for (let i = 0; i < 420; i++) R(rnd() * BW, rnd() * BH, 1, 1, rnd() > .7 ? '#fff' : '#8a90e0');
     for (let i = 0; i < 16; i++) { const x = rnd() * BW, y = rnd() * BH; R(x - 2, y, 5, 1, '#fff'); R(x, y - 2, 1, 5, '#fff'); }
@@ -20,6 +20,11 @@
     disc(320, 222, 296, 110, '#a88ad0'); disc(320, 218, 270, 98, '#8c6cbc');
     for (let i = 0; i < 3; i++) { q.strokeStyle = ['#c8a8e8', '#e0c0f0', '#c8a8e8'][i]; q.lineWidth = 2; q.beginPath(); q.ellipse(320, 218, 230 - i * 70, 84 - i * 26, 0, 0, 6.283); q.stroke(); }
     for (let i = 0; i < 120; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); R(320 + Math.cos(a) * 260 * r, 218 + Math.sin(a) * 92 * r, 2, 1, '#e8d8ff'); }
+    souvenirs(q);
+  }
+
+  /* Les souvenirs d'école */
+  function ecole(q) {
     /* copies notées 0, règles et réveils qui flottent */
     for (const [x, y] of [[70, 90], [190, 46], [430, 70], [606, 140], [36, 240], [590, 250], [120, 338], [500, 342]]) {
       q.save(); q.translate(x, y); q.rotate(rnd() * 1.6 - .8); R(-11, -14, 22, 28, '#f0ecf8'); for (let i = -8; i < 4; i += 4) R(-7, i, 14, 1, '#8a80b8'); q.fillStyle = '#e0303c'; q.font = 'bold 12px monospace'; q.fillText('0', 0, 12); q.restore();
@@ -28,8 +33,17 @@
     for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { disc(x, y, 11, 11, '#c87c40'); disc(x, y, 8, 8, '#eceafa'); R(x, y - 5, 1, 6, '#2a1830'); R(x, y, 4, 1, '#2a1830'); }
   }
 
-  NM.decors.reves = NM.fabriquerDecor({
-    lumiere, fond, meubles: {},
+  /* Les souvenirs de cabinet : dents, brosses à dents et tubes de dentifrice */
+  function cabinet(q) {
+    for (const [x, y] of [[70, 90], [190, 46], [430, 70], [606, 140], [36, 240], [590, 250], [120, 338], [500, 342]]) {
+      q.save(); q.translate(x, y); q.rotate(rnd() * 1.6 - .8); disc(0, -4, 12, 10, '#f8f4e0'); R(-10, -4, 8, 18, '#f8f4e0'); R(2, -4, 8, 18, '#e4dcc0'); R(3, -8, 5, 4, '#6a3410'); R(-5, -5, 2, 3, '#2a1830'); R(1, -5, 2, 3, '#2a1830'); q.restore();
+    }
+    for (const [x, y, a] of [[150, 100, .5], [480, 36, -.4], [320, 60, .1]]) { q.save(); q.translate(x, y); q.rotate(a); R(-28, -2, 56, 5, '#40c0d8'); R(16, -8, 12, 6, '#ffffff'); for (let i = 17; i < 28; i += 3) R(i, -8, 1, 6, '#80a0c0'); q.restore(); }
+    for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { R(x - 14, y - 6, 26, 12, '#eceafa'); R(x + 12, y - 3, 6, 6, '#e0303c'); R(x - 10, y - 2, 18, 4, '#e0303c'); }
+  }
+
+  const fabriquer = souvenirs => NM.fabriquerDecor({
+    lumiere, fond: q => fond(q, souvenirs), meubles: {},
     limites: { x0: 180, x1: 1740, y0: 420, y1: 940 },
     depart: { x: 520, y: 840 },
     lampe: { x: 1620, y: 170 },
@@ -38,4 +52,6 @@
     lit: { x: 1600, y: 340, places: [[960, 500]] },
     apparitions: [[280, 470], [960, 440], [1650, 470], [230, 700], [1700, 720], [500, 920], [1420, 920], [960, 930]],
   });
+  NM.decors.reves = fabriquer(ecole);
+  NM.decors.cabinet = fabriquer(cabinet);
 })();

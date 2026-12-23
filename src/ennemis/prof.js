@@ -89,6 +89,9 @@
   NM.spectres.prof = {
     nom: 'MAÎTRE ZÉRO POINTÉ', devise: 'Sortez une feuille !', boss: true, vie: 1300, vitesse: 62, rayon: 140, poids: 60, tenace: true, echelle: 3.2, lueur: 0x9060ff,
     toile: [190, 176],
+    entree: { mots: 'Je vais mettre\nun zéro\nà tout le monde !', voix: 'voix_boss', tampon: '0/20' },
+    triomphe: { avant: '0/20', apres: '20/20', texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." },
+    annonce: 'Évite son saut, puis frappe !',
     dessiner(q) {
       const x = 98, y = 88;
       lueur(x, y, 92, '#5030a0', .9);

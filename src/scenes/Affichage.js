@@ -103,7 +103,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       cadre(x, y, 900, 50); g.fillStyle(0x3a1428).fillRect(x + 330, y + 15, 550, 20).fillStyle(boss.vie < boss.vieMax / 2 ? 0xff7a30 : 0xe8404c).fillRect(x + 330, y + 15, 550 * boss.vie / boss.vieMax, 20);
       this.nomBoss.setText(boss.fiche.nom).setPosition(x + 165, y + 25); this.aideSon?.setY(NM.H - 100);
     }
-    this.vague.setText(boss || !c.piece.vagues.length ? 'MONDE 1 - BOSS' : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
+    this.vague.setText(boss || !c.piece.vagues.length ? `MONDE ${c.choix.monde + 1} - BOSS` : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
 
     this.score.setText(`SCORE ${NM.score.ecrire(c.score)}`);
 

@@ -5,7 +5,7 @@ window.NM = {
   /* Profondeurs : les personnages et les meubles se trient avec leur y (0 à 1080). */
   PROF: { sol: -10, effetsSol: -5, effets: 1200, voile: 1300, textes: 1400, ecran: 1500 },
   tactile: matchMedia('(pointer: coarse)').matches,
-  chats: {}, spectres: {}, decors: {}, mondes: {}, cinematiques: {}, scenes: {},
+  chats: {}, spectres: {}, decors: {}, mondes: {}, cinematiques: {}, scenes: {}, objets: {},
 };
 
 /* Les trois difficultés : nombre de spectres, leurs points de vie, leur vitesse, et ce que le dormeur perd à chaque fois */
@@ -15,6 +15,13 @@ NM.difficultes = [
   { nom: 'Nuit blanche', texte: 'Pour les bons chats', nombre: 1.9, vie: 2.2, allure: 1.38, sommeil: 1.85, coeurs: -2 },
 ];
 
+/* Pour essayer sans tout rejouer : ?niveau=2 ouvre le niveau 2 après le choix du chat, ?niveau=2&salle=4 va droit à sa
+   quatrième salle (le boss), et ?niveau=2&salle=diplome montre la photo du diplômé. */
+NM.essai = (() => {
+  const p = new URLSearchParams(location.search), monde = Number(p.get('niveau')) - 1, salle = p.get('salle');
+  return monde === 1 ? { monde, piece: Phaser.Math.Clamp((Number(salle) || 1) - 1, 0, 3), diplome: salle === 'diplome' } : null;
+})();
+
 /* Texte façon pixel : écrit petit puis agrandi. */
 NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.5) =>
   scene.add.text(x, y, contenu, {
@@ -23,4 +30,4 @@ NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.
   }).setOrigin(.5).setScale(echelle);
 
 /* Affichée sur l'accueil. À changer à chaque mise en ligne, avec les ?v= d'index.html, pour que le navigateur ne garde pas l'ancienne version. */
-NM.version = '1.17.3';
+NM.version = '1.18';

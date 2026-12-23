@@ -139,7 +139,7 @@ NM.Chat = class {
         if (a.maj(dt, e) && this.action === a) this.action = a.fin?.() ?? null;
       } else if (bouge) {
         this.orienter(Math.atan2(e.y, e.x));
-        const v = this.fiche.vitesse * this.force('vitesse') * dt;
+        const v = this.fiche.vitesse * this.force('vitesse') * this.combat.adherence(this.x, this.y) * dt;
         this.avancer(e.x * v, e.y * v);
         this.image = ['marche', Math.floor(this.temps * 13) % 8];
       }

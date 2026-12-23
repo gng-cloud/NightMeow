@@ -16,7 +16,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor, decalages);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
+    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, flaques: [], vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
     this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
@@ -35,6 +35,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.cameras.main.fadeIn(400, 5, 3, 15);
     this.annoncer(this.piece.nom.toUpperCase(), 210);
     /* La salle du boss reste silencieuse jusqu'à son arrivée, qui lance sa musique */
+    this.monde = monde;
     NM.sons.musique(this.piece.boss && !this.piece.vagues.length ? null : monde.musique);
     NM.entrees.vider();
     this.scene.launch('Affichage', { combat: this });
@@ -42,7 +43,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   /* La partie reprend depuis la première pièce */
-  recommencer() { this.scene.restart({ ...this.choix, piece: 0, etat: null }); }
+  recommencer() { this.scene.restart({ ...this.choix, piece: 0, etat: this.choix.depart ?? null }); }
 
   ronfler() {
     if (this.fin === 'defaite' || this.pause || this.decor.sansDormeur) return;
@@ -86,6 +87,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
     for (const b of this.bonus) b.maj(dt, this);
     this.bonus = this.bonus.filter(b => b.vie > 0 || b.detruire());
+    for (const f of this.flaques) if ((f.vie -= ds) <= 0) f.image.destroy(); else f.image.setAlpha(Math.min(.75, f.vie));
+    this.flaques = this.flaques.filter(f => f.vie > 0);
     if (!this.fin) { if (this.sortie) this.guetterSortie(); else this.conduireVagues(dt); }
   }
 
@@ -147,7 +150,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const bandes = [[-300, 0], [NM.H + 300, 1]].map(([y, o]) => this.add.rectangle(l / 2, y, l * 2, 300, 0x05030c).setOrigin(.5, o).setScrollFactor(0).setDepth(P.ecran + 1));
     this.entree = { t: 0, etape: 0, noir, bandes, textes: [] };
     if (NM.tactile) { this.cameras.main.stopFollow(); this.cameras.main.pan(s.x, s.y - 150, 500, 'Sine.easeInOut'); }
-    NM.sons.musique('boss'); NM.sons.jouer('boss'); this.cameras.main.shake(1400, .004);
+    NM.sons.musique(this.monde.musiqueBoss ?? 'boss'); NM.sons.jouer('boss'); this.cameras.main.shake(1400, .004);
   }
 
   /* L'arrivée du boss, réglée sur l'horloge du combat : personne ne bouge tant qu'elle dure */
@@ -177,7 +180,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     /* Sa note, tamponnée en rouge */
     if (m.etape === 2 && t >= 2.4) {
       m.etape = 3; NM.sons.jouer('impact'); this.cameras.main.shake(200, .012);
-      const x = l / 2 + Math.min(430, l * .28), o = NM.texte(this, x, 640, '0/20', '#ff3040', 16, 14).setAngle(-12).setDepth(P.ecran + 3).setScrollFactor(0);
+      const x = l / 2 + Math.min(430, l * .28), o = NM.texte(this, x, 640, s.fiche.entree.tampon, '#ff3040', 16, 14).setAngle(-12).setDepth(P.ecran + 3).setScrollFactor(0);
       const rond = this.add.ellipse(x, 640, 400, 210).setStrokeStyle(14, 0xff3040).setAngle(-12).setDepth(P.ecran + 3).setScrollFactor(0).setScale(2);
       this.tweens.add({ targets: o, scale: 7, duration: 160, ease: 'Quad.easeIn' }); this.tweens.add({ targets: rond, scale: 1, duration: 160, ease: 'Quad.easeIn' });
       m.textes.push(o, rond);
@@ -193,12 +196,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
       fond.fillRoundedRect(g, 180, large, 300, 80).strokeRoundedRect(g, 180, large, 300, 80);
       fond.fillTriangle(g + 8, 340, g + 8, 420, g - 100, 450);
       fond.lineBetween(g, 340, g - 100, 450).lineBetween(g - 100, 450, g + 4, 424);
-      const mots = 'Je vais mettre\nun zéro\nà tout le monde !';
+      const mots = s.fiche.entree.mots;
       const o = NM.texte(this, xb, 330, mots, '#c01830', 14, 1).setStroke('#ffffff', 0).setShadow().setDepth(P.ecran + 3).setScrollFactor(0);
       o.setScale(Math.min(4.6, large * .86 / o.width, 240 / o.height)).setText('');
       m.bulle = { fond, o, mots };
       /* Le jeu baisse tout seul la musique pendant qu'une voix parle */
-      NM.sons.jouer('voix_boss');
+      NM.sons.jouer(s.fiche.entree.voix);
     }
     if (m.bulle) {
       m.bulle.o.setText(m.bulle.mots.slice(0, Math.floor((t - 3.8) * 17)));
@@ -208,13 +211,16 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (m.bulle) { m.bulle.fond.destroy(); m.bulle.o.destroy(); }
     for (const o of [m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
-    this.entree = null; this.effets.debutVague(); this.annoncer('Évite son saut, puis frappe !', 250);
+    this.entree = null; this.effets.debutVague(); this.annoncer(s.fiche.annonce, 250);
   }
 
   /* Le boss s'évapore : tout ce qu'il avait appelé disparaît avec lui */
   vaincreBoss(s) {
     for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); }
     for (const g of this.encres) g.vie = 0;
+    for (const f of this.flaques) f.image.destroy();
+    this.flaques = [];
+    s.fiche.ranger?.(s);
     this.nettoyer();
     if (this.fin) return;
     for (const t of this.tirs) t.detruire();
@@ -225,7 +231,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const corps = this.add.image(s.x, s.y - 4, s.sprite.texture.key).setOrigin(.5, .9).setScale(s.fiche.echelle).setDepth(s.y);
     const noir = this.add.rectangle(0, 0, NM.L, NM.H, 0x0a0420, 0).setOrigin(0).setDepth(P.sol + 2);
     const bandes = [[-300, 0], [NM.H + 300, 1]].map(([y, o]) => this.add.rectangle(l / 2, y, l * 2, 300, 0x05030c).setOrigin(.5, o).setScrollFactor(0).setDepth(P.ecran + 1));
-    this.triomphe = { t: 0, etape: 0, eclat: 0, fusee: 0, x: s.x, y: s.y, corps, noir, bandes, textes: [] };
+    this.triomphe = { fiche: s.fiche.triomphe, t: 0, etape: 0, eclat: 0, fusee: 0, x: s.x, y: s.y, corps, noir, bandes, textes: [] };
     if (NM.tactile) { this.cameras.main.stopFollow(); this.cameras.main.pan(s.x, s.y - 150, 500, 'Sine.easeInOut'); }
   }
 
@@ -262,12 +268,13 @@ NM.scenes.Combat = class extends Phaser.Scene {
     /* Son zéro est barré, et le dormeur récolte un 20 sur 20 */
     if (m.etape === 1 && t >= 3.3) {
       m.etape = 2; NM.sons.jouer('impact');
-      m.note = texte('0/20', l / 2, 560, '#ff3040', 14, 160);
+      m.note = texte(m.fiche.avant, l / 2, 560, '#ff3040', 14, 160);
     }
     if (m.etape === 2 && t >= 3.8) {
       m.etape = 3; NM.sons.jouer('impact'); this.cameras.main.shake(200, .012);
-      m.note.setText('20/20').setColor('#5cff7a').setScale(20).setAngle(-10);
-      this.tweens.add({ targets: m.note, scale: 14, duration: 180, ease: 'Quad.easeIn' });
+      m.note.setText(m.fiche.apres).setColor('#5cff7a').setScale(20).setAngle(-10);
+      m.note.setScale(Math.min(20, l * 1.1 / m.note.width));
+      this.tweens.add({ targets: m.note, scale: Math.min(14, l * .8 / m.note.width), duration: 180, ease: 'Quad.easeIn' });
       this.effets.halo(m.x, m.y - 100, 0x5cff7a, 7, 700);
     }
     if (m.etape === 3 && t >= 4.3) {
@@ -288,7 +295,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.triomphe = null; this.boss = null;
     this.cloreScore(true);
-    this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
+    /* Ce que le chat emporte au niveau suivant : ses améliorations, avec la santé et le sommeil remis à neuf */
+    const suite = { ...this.partie, vie: null, sommeil: 100, niveaux: { ...this.chat.niveaux }, jauge: this.chat.jauge, score: 0, temps: 0, coups: 0 };
+    this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan, texte: m.fiche.texte, suite });
   }
 
   /* La difficulté change le nombre de spectres */
@@ -488,7 +497,16 @@ NM.scenes.Combat = class extends Phaser.Scene {
     }
   }
 
-  tirer(x, y, angle) { this.encres.push(new NM.Encre(this, x, y, angle)); NM.sons.jouer('encre'); }
+  tirer(x, y, angle, genre) { this.encres.push(new NM.Encre(this, x, y, angle, genre)); NM.sons.jouer(genre?.son ?? 'encre'); }
+
+  /* Une flaque collante laissée par la plaque dentaire */
+  coller(x, y) {
+    if (this.flaques.length >= 9) this.flaques.shift().image.destroy();
+    this.flaques.push({ x, y, vie: 7, image: this.add.ellipse(x, y, 190, 110, 0x9cb020, .75).setStrokeStyle(6, 0xd8e860, .8).setDepth(NM.PROF.effetsSol) });
+  }
+
+  /* 1 sur sol propre, moins dans une flaque */
+  adherence(x, y) { return this.flaques.some(f => Math.hypot(x - f.x, (y - f.y) * 1.7) < 100) ? .5 : 1; }
 
   blesserChat(x, y) {
     if (this.fin || this.triomphe || !this.chat.blesser(x, y)) return false;
@@ -510,7 +528,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   annoncer(texte, y = 300) {
     const t = NM.texte(this, NM.ecran.l / 2, y, texte, '#ffe066', 16, 1).setDepth(NM.PROF.ecran).setScrollFactor(0);
-    this.tweens.chain({ targets: t, tweens: [{ scale: 5, duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
+    this.tweens.chain({ targets: t, tweens: [{ scale: Math.min(5, NM.ecran.l * .92 / t.width), duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
   }
 
   finir(fin, texte) { if (this.fin) return; this.cloreScore(fin === 'victoire'); this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }

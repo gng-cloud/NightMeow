@@ -15,6 +15,7 @@ NM.scenes.Chargement = class extends Phaser.Scene {
       ...Object.entries(NM.spectres).map(([cle, f]) => () => {
         const [w, h] = f.toile ?? [130, 150], [c, q] = NM.dessin.toile(w, h); NM.dessin.cible(q); f.dessiner(q, w / 2, h / 2); ajouter('spectre-' + cle, c);
       }),
+      () => Object.entries(NM.objets).forEach(([cle, [w, h, f]]) => { const [c, q] = NM.dessin.toile(w, h); NM.dessin.cible(q); f(); ajouter(cle, c); }),
       () => Object.entries(NM.bonus).forEach(([cle, f]) => { const [c, q] = NM.dessin.toile(26, 26); NM.dessin.cible(q); f.dessiner(); ajouter('bonus-' + cle, c); }),
       () => Object.entries(NM.iconesAmeliorations).forEach(([cle, f]) => { const [c, q] = NM.dessin.toile(26, 26); NM.dessin.cible(q); f(); ajouter('amelio-' + cle, c); }),
       ...Object.entries(NM.decors).map(([cle, d]) => () => {
@@ -25,7 +26,7 @@ NM.scenes.Chargement = class extends Phaser.Scene {
     this.textures.once('addtexture-logo', () => { logo = true; });
     let logo = false;
     this.textures.addBase64('logo', NM.logo);
-    this.time.addEvent({ delay: 20, loop: true, callback: () => { const e = etapes.shift(); if (e) e(); else if (logo) { t.destroy(); this.scene.start('Intro'); } } });
+    this.time.addEvent({ delay: 20, loop: true, callback: () => { const e = etapes.shift(); if (e) e(); else if (logo) { t.destroy(); this.scene.start(NM.essai ? 'Choix' : 'Intro'); } } });
   }
 };
 

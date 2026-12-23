@@ -62,11 +62,18 @@
     victoire: notes('square', [523, 659, 784, 1047, 784, 1047], .12, .2, .3),
     defaite: notes('triangle', [392, 330, 262, 196], .22, .32, .5),
     boss: [{ o: 'sawtooth', de: 90, a: 45, t: .9, v: .6 }],
+    /* Le cauchemar du dentiste */
+    roulette: [{ o: 'sawtooth', de: 1500, a: 2300, t: .45, v: .16 }, { o: 'square', de: 2100, a: 1700, t: .45, v: .08 }],
+    aiguille: [{ o: 'triangle', de: 2400, a: 600, t: .12, v: .35 }],
+    reflet: notes('sine', [1568, 2093, 2637], .04, .14, .25),
   };
   /* duree : longueur exacte de la boucle, en secondes */
   const MUSIQUES = {
     examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 },
     boss: { fichier: 'sons/nightmeow-boss2-8bits.m4a', duree: 40.8511 },
+    /* Niveau 2 : « La fraise » pour les salles, « La salle d'attente » pour le dentiste. `marge` : le silence que le MP3 ajoute au début. */
+    dentiste: { fichier: 'sons/stage2-la-fraise.mp3', duree: 45.7143, marge: 1105 / 44100 },
+    'boss-dentiste': { fichier: 'sons/stage2-salle-d-attente.mp3', duree: 43.6332, marge: 1105 / 44100 },
     cinematique: { fichier: 'sons/cinematique-coeur.mp3', duree: 18.051 },
   };
   const VOLUME = { musique: .34, bruitages: .5 };
@@ -134,7 +141,7 @@
       if (voulue !== nom) return;
       const s = ctx.createBufferSource(); s.buffer = son; s.loop = true; 
       /* Certains navigateurs gardent le petit silence que l'AAC ajoute au début : on le saute pour que la boucle soit nette */
-      s.loopStart = son.duration > m.duree + .015 ? 1024 / 44100 : 0; s.loopEnd = Math.min(s.loopStart + m.duree, son.duration);
+      s.loopStart = son.duration > m.duree + .015 ? m.marge ?? 1024 / 44100 : 0; s.loopEnd = Math.min(s.loopStart + m.duree, son.duration);
       s.connect(voieMusique); s.start(0, s.loopStart); enCours = { nom, source: s };
     } catch {
       /* Page ouverte par double-clic : le navigateur refuse de lire le fichier en mémoire, un lecteur ordinaire prend le relais. */
