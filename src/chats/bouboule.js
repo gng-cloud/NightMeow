@@ -45,7 +45,7 @@
     }
   }
 
-  /* Le chat-ours du « Gros Matou » : la tête de Bouboule dans une combinaison d'ours noire, à grosses pattes griffues */
+  /* Le chat-ours du « Gros Matou » : le visage de Bouboule dans une cagoule à oreilles d'ours et une combinaison noire, à grosses pattes griffues */
   function dessinerOurs(d, s, k, q, b) {
     const U = '#32303c', N = '#1e1c26', C = '#6c6880';
     const visage = (x, y) => {
@@ -55,11 +55,13 @@
       E(x, y + 7, 8, 4.6, W, 1); E(x, y + 5, 2.6, 1.7, '#f08898', 0);
       P(`M${x - 5} ${y + 8.5} Q${x} ${y + 15} ${x + 5} ${y + 8.5} Z`, '#7a1830', .8); L(`M${x - 3.5} ${y + 9} l1 2.6 M${x + 3.5} ${y + 9} l-1 2.6`, '#ffffff', 1.3);
     };
-    /* La tête de chat, avec ses oreilles pointues */
-    const tete = (x, y) => {
-      P(`M${x - 13} ${y - 7} L${x - 17} ${y - 21} L${x - 3} ${y - 13} Z`, F); P(`M${x + 13} ${y - 7} L${x + 17} ${y - 21} L${x + 3} ${y - 13} Z`, F);
-      P(`M${x - 12} ${y - 10} L${x - 14} ${y - 17} L${x - 7} ${y - 13} Z`, d === 1 ? D : '#f08898', 0); P(`M${x + 12} ${y - 10} L${x + 14} ${y - 17} L${x + 7} ${y - 13} Z`, d === 1 ? D : '#f08898', 0);
-      P(`M${x} ${y - 15} C${x - 12} ${y - 15} ${x - 17} ${y - 7} ${x - 16} ${y} L${x - 21} ${y + 4} L${x - 14} ${y + 6} L${x - 16} ${y + 11} L${x - 8} ${y + 11} C${x - 4} ${y + 15} ${x + 4} ${y + 15} ${x + 8} ${y + 11} L${x + 16} ${y + 11} L${x + 14} ${y + 6} L${x + 21} ${y + 4} L${x + 16} ${y} C${x + 17} ${y - 7} ${x + 12} ${y - 15} ${x} ${y - 15} Z`, F);
+    /* La cagoule à oreilles d'ours : on ne voit du chat que son visage (`v` le décale dans l'ouverture ; rien de dos) */
+    const tete = (x, y, v = 0) => {
+      for (const c of [-1, 1]) { E(x + c * 14, y - 14, 7.5, 7.5, U); E(x + c * 14, y - 14, 3.6, 3.6, '#545064', 0); }
+      E(x, y + 1, 19, 18, U);
+      if (d === 1) { L(`M${x} ${y - 16} v30`, C, 1.8); return; }
+      E(x + v, y + 3, 14, 13.5, N, 0); E(x + v, y + 3, 12.5, 12, F, 0);
+      L(`M${x + v} ${y - 8} v4 M${x + v - 5} ${y - 7} l1 3.5 M${x + v + 5} ${y - 7} l-1 3.5`, D, 1.8);
     };
     const griffes = (x, y, r) => L(`M${x - r * .55} ${y + r * .45} l-1 4 M${x} ${y + r * .6} v4.5 M${x + r * .55} ${y + r * .45} l1 4`, '#ffffff', 1.8);
     const patte = (x, y, r) => { E(x, y, r, r * .85, N); E(x, y + 1, r * .42, r * .34, '#f08898', 0); griffes(x, y, r); };
@@ -72,7 +74,7 @@
     if (d === 0) {
       jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4); torse(); E(32, 43 + b, 13, 12, '#545064', 0); L(`M32 ${31 + b} v22`, N, 1.8); E(32, 31 + b, 1.8, 2.4, '#f0b820', .6);
       if (k < 0) { bras(9, 29 + b - s * 2, -1); bras(55, 29 + b + s * 2, 1); } else bras(9, 29 + b, -1);
-      tete(32, 11 + b); L(`M32 ${-2 + b} v5 M27 ${-1 + b} l1 4 M37 ${-1 + b} l-1 4`, D, 2); visage(32, 12 + b);
+      tete(32, 11 + b); visage(32, 12 + b);
     } else if (d === 1) {
       tete(32, 11 + b); jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4);
       if (k < 0) { bras(9, 29 + b - s * 2, -1); bras(55, 29 + b + s * 2, 1); } else bras(9, 29 + b, -1);
@@ -83,7 +85,7 @@
       P(`M30 ${13 + b} C12 ${14 + b} 8 ${30 + b} 12 ${42 + b} C15 ${54 + b} 26 ${57 + b} 34 ${56 + b} C46 ${54 + b} 48 ${44 + b} 46 ${32 + b} C45 ${20 + b} 40 ${13 + b} 30 ${13 + b} Z`, U);
       E(37, 42 + b, 8, 11, '#545064', 0); coutures(`M17 ${24 + b} l6 4 M13 ${35 + b} l7 3 M17 ${45 + b} l6 2`);
       jambe(39 - s * 5, 0);
-      tete(37, 11 + b); L(`M37 ${-2 + b} v5 M32 ${-1 + b} l1 4 M42 ${-1 + b} l-1 4`, D, 2); visage(39, 12 + b);
+      tete(37, 11 + b, 3); visage(40, 12 + b);
       if (k < 0) bras(27 + s * 3, 29 + b, 1);
     }
     /* Le coup : un bras se lève et la grosse patte s'abat */

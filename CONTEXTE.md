@@ -63,6 +63,8 @@ La version 1.49, à ma demande, donne au chat-ours une autre couleur, comme une 
 
 La version 1.50 passe la combinaison du chat-ours en noir, la couleur que j'ai choisie.
 
+La version 1.51, à ma demande, met au chat-ours une cagoule à oreilles d'ours : on ne voit plus que le visage du chat, sans ses oreilles.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
