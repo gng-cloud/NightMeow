@@ -3,9 +3,10 @@ NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
     Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, vieMax: f.vie, dashs: f.esquive.charges ?? 1, ronron: 1, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
-    /* Les pouvoirs offerts à ce niveau. Le géant arrive prêt dans chaque salle. */
+    /* Les pouvoirs offerts à ce niveau. Celui qui se déclenche arrive prêt dans chaque salle. */
     this.pouvoirs = new Set(NM.pouvoirsDe(cle, combat.choix.monde).map(p => p.cle));
-    Object.assign(this, { geant: 0, rechargeGeant: NM.GEANT.recharge, taille: 1, pas: 0 });
+    this.actif = [...this.pouvoirs].find(p => NM.ACTIFS[p]);
+    Object.assign(this, { reste: 0, charge: NM.ACTIFS[this.actif]?.recharge ?? 0, taille: 1, pas: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -112,22 +113,31 @@ NM.Chat = class {
 
   specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
 
-  geantPret() { return this.pouvoirs.has('geant') && this.geant <= 0 && this.rechargeGeant >= NM.GEANT.recharge; }
+  /* Secondes qui restent au géant, 0 pour les autres */
+  get geant() { return this.actif === 'geant' ? this.reste : 0; }
 
-  grandir() {
+  pouvoirPret() { return !!this.actif && this.reste <= 0 && this.charge >= NM.ACTIFS[this.actif].recharge; }
+
+  declencher() {
     const effets = this.combat.effets;
-    this.geant = NM.GEANT.duree; this.rechargeGeant = 0; this.pas = .25; this.tasser(.6, 1.4);
+    this.reste = NM.ACTIFS[this.actif].duree; this.charge = 0;
+    if (this.actif === 'cafe') {
+      effets.mot(this.x, this.y - 190, 'CAFÉ !', 1); effets.halo(this.x, this.y - 50, 0xc8905c, 4, 500, .9);
+      NM.sons.jouer('miaou_plume');
+      return;
+    }
+    this.pas = .25; this.tasser(.6, 1.4);
     effets.mot(this.x, this.y - 330, 'GROS MATOU !', 1.5); effets.halo(this.x, this.y - 90, 0xffc040, 8, 700, 1); effets.onde(this.x, this.y, 2);
     NM.sons.jouer('ultime'); NM.sons.jouer('miaou');
   }
 
-  /* Tant qu'il est géant, tout ce qui se trouve sous lui est écrasé, plus fort quand il marche */
-  ecraser(dt) {
-    if (!this.pouvoirs.has('geant')) return;
-    const c = this.combat;
-    if (this.geant <= 0) { this.rechargeGeant = Math.min(NM.GEANT.recharge, this.rechargeGeant + dt); if (this.geantPret() && !this.annonceGeant) NM.sons.jouer('special_pret'); this.annonceGeant = this.geantPret(); }
-    else if ((this.geant -= dt) <= 0) { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); }
-    else if ((this.pas -= dt) <= 0) {
+  /* La durée du pouvoir s'écoule, puis il se recharge. Le géant, lui, écrase tout ce qui se trouve sous lui, plus fort quand il marche. */
+  animerPouvoir(dt) {
+    if (!this.actif) return;
+    const c = this.combat, a = NM.ACTIFS[this.actif];
+    if (this.reste <= 0) { this.charge = Math.min(a.recharge, this.charge + dt); if (this.pouvoirPret() && !this.annoncePret) NM.sons.jouer('special_pret'); this.annoncePret = this.pouvoirPret(); }
+    else if ((this.reste -= dt) <= 0) { if (this.actif === 'geant') { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); } }
+    else if (this.actif === 'geant' && (this.pas -= dt) <= 0) {
       const marche = Math.hypot(this.vx, this.vy) > 60;
       this.pas = .34;
       c.frapper({ x: this.x, y: this.y, angle: this.angle, portee: 120, ouverture: Math.PI, degats: marche ? 18 : 10, recul: 750, force: 1.2, etourdi: .4, arret: 0, ecrase: true });
@@ -162,7 +172,7 @@ NM.Chat = class {
       } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0 && this.charges > 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
-      if (e.pouvoir && this.geantPret() && !this.action?.intouchable) this.grandir();
+      if (e.pouvoir && this.pouvoirPret() && !this.action?.intouchable) this.declencher();
 
       const bouge = Math.hypot(e.x, e.y) > .15;
       if (this.action) {
@@ -178,7 +188,7 @@ NM.Chat = class {
     this.avancer(this.px * dt, this.py * dt);
     /* Vitesse réelle, que les spectres utilisent pour viser devant lui */
     if (dt > 0) { this.vx = (this.x - x0) / dt; this.vy = (this.y - y0) / dt; }
-    if (this.vie > 0) this.ecraser(dt);
+    if (this.vie > 0) this.animerPouvoir(dt);
     const f = Math.exp(-9 * dt); this.px *= f; this.py *= f;
     const g = Math.exp(-11 * dt); this.sx = 1 + (this.sx - 1) * g; this.sy = 1 + (this.sy - 1) * g;
     this.afficher(); this.montrerPouvoirs(dt);

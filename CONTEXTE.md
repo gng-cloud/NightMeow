@@ -22,6 +22,8 @@ La version 1.29 rend l'épouvantail lisible, sans le rendre plus dur : une attaq
 
 La version 1.30 ajoute le monde 5, le cauchemar du grenier, préparé avec moi le 23 décembre : la peur du grenier noir, l'escalier, les vieux jouets, la chambre, le vieux coffre qu'on ne frappe qu'une fois ses jouets crachés, et la photo du grenier impeccable. L'équilibrage et le détail des attaques sont des propositions. En attente : mon choix des musiques (celles du niveau 3 servent en attendant), la voix du coffre (« Ouvre-moi donc, si tu l'oses ») et les deuxièmes pouvoirs des chats. Pas encore joué par une personne.
 
+La version 1.31 fait de la traînée de café de Plume un pouvoir que je déclenche, quelques secondes à la fois, à ma demande : elle n'est plus active en permanence.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

@@ -4,8 +4,9 @@ NM.Cafe = class {
 
   maj(dt) {
     const c = this.combat.chat;
-    if (c.pouvoirs.has('cafe') && c.vie > 0) {
-      const d = this.x === null ? Infinity : Math.hypot(c.x - this.x, c.y - this.y);
+    if (c.actif !== 'cafe' || c.reste <= 0 || c.vie <= 0) this.x = this.y = null;
+    else {
+      const d = this.x === null ? 46 : Math.hypot(c.x - this.x, c.y - this.y);
       if (d > 45) {
         /* Un grand bond (l'ultime le fait surgir ailleurs) ne laisse pas de tache */
         if (d < 220) {

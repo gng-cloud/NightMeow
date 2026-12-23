@@ -44,8 +44,9 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     };
     rond(d - 180, 890 + b, 120, 0xff8c30, this.combat.chat.fiche.simple.bouton, 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, this.combat.chat.fiche.special.bouton, 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
     this.boutonSon = rond(d - 210, this.h + 150, 50, 0x8a80b8, 'Son', 'son');
-    /* Le géant, une fois le pouvoir reçu */
-    if (this.combat.chat.pouvoirs.has('geant')) this.boutonGeant = rond(d - 600, 830 + b, 80, 0xffb030, 'Géant', 'pouvoir');
+    /* Le pouvoir qui se déclenche, une fois reçu */
+    const actif = NM.ACTIFS[this.combat.chat.actif];
+    if (actif) this.boutonPouvoir = rond(d - 600, 830 + b, 80, 0xffb030, actif.bouton, 'pouvoir');
     /* N'apparaît que quand la jauge est pleine */
     if (this.combat.chat.fiche.ultime) this.boutonUltime = rond(d - 150, 640 + b, 105, 0xff60d0, this.combat.chat.fiche.ultime.bouton, 'ultime').map(o => o.setVisible(false));
     /* Stick : il se pose sous le pouce n'importe où dans la moitié gauche, et suit le pouce s'il sort du cercle.
@@ -88,11 +89,11 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.ultime.setText(chat.fiche.ultime.nom + (pret ? ' prête' + aide : '')).setColor(pret ? '#ff90e0' : '#8a80b8');
       this.boutonUltime?.forEach(o => o.setVisible(pret && !c.fin)); if (bat) this.boutonUltime?.[0].setFillStyle(0xff60d0, .75); else this.boutonUltime?.[0].setFillStyle(0xff60d0, .45);
     }
-    if (chat.pouvoirs.has('geant')) {
-      const L = this.largeurVie, pret = chat.geantPret(), u = chat.geant > 0 ? chat.geant / NM.GEANT.duree : chat.rechargeGeant / NM.GEANT.recharge;
-      cadre(this.g + 24, this.h + 240, L, 20); g.fillStyle(chat.geant > 0 ? 0xffffff : pret ? 0xffc040 : 0x8a5630).fillRect(this.g + 29, this.h + 245, (L - 10) * u, 10);
-      this.pouvoir.setText('Gros Matou' + (pret && !NM.tactile ? ' prêt : F ou LB' : pret ? ' prêt' : '')).setColor(pret ? '#ffc040' : '#8a80b8');
-      this.boutonGeant?.forEach(o => o.setAlpha(pret ? .9 : .35));
+    if (chat.actif) {
+      const a = NM.ACTIFS[chat.actif], L = this.largeurVie, pret = chat.pouvoirPret(), u = chat.reste > 0 ? chat.reste / a.duree : chat.charge / a.recharge;
+      cadre(this.g + 24, this.h + 240, L, 20); g.fillStyle(chat.reste > 0 ? 0xffffff : pret ? 0xffc040 : 0x8a5630).fillRect(this.g + 29, this.h + 245, (L - 10) * u, 10);
+      this.pouvoir.setText(a.nom + (pret && !NM.tactile ? ' : F ou LB' : pret ? ' : prêt' : '')).setColor(pret ? '#ffc040' : '#8a80b8');
+      this.boutonPouvoir?.forEach(o => o.setAlpha(pret ? .9 : .35));
     }
     this.aideSon?.setText(NM.sons.muet ? 'Son coupé : appuie sur M' : 'Clique une fois dans la page pour avoir le son').setVisible(NM.sons.bloque || NM.sons.muet);
     this.boutonSon?.forEach(o => o.setAlpha(NM.sons.muet ? .35 : .85));
