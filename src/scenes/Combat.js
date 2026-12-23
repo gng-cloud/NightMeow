@@ -18,6 +18,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       cadrer(); this.cameras.main.setBounds(0, 0, NM.L, NM.H).startFollow(this.chat.sprite, false, .12, .12);
       NM.ecran.ecouter(this, cadrer);
     }
+    NM.sons.musique(NM.listeMondes[this.choix.monde].musique);
     NM.entrees.vider();
     this.scene.launch('Affichage', { combat: this });
     this.events.once('shutdown', () => this.scene.stop('Affichage'));

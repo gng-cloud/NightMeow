@@ -4,10 +4,10 @@
     ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite',
     ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas',
     Space: 'attaque', KeyJ: 'attaque', ShiftLeft: 'special', ShiftRight: 'special', KeyK: 'special', KeyE: 'esquive', KeyL: 'esquive', KeyR: 'ultime', KeyU: 'ultime',
-    Enter: 'valider', Escape: 'pause', KeyP: 'pause',
+    Enter: 'valider', Escape: 'pause', KeyP: 'pause', KeyM: 'son',
   };
-  /* Boutons de la manette standard : 0 = A, 1 = B, 2 = X, 3 = Y, 9 = Menu */
-  const MANETTE = { 0: 'attaque', 1: 'esquive', 2: 'special', 3: 'ultime', 9: 'pause' };
+  /* Boutons de la manette standard : 0 = A, 1 = B, 2 = X, 3 = Y, 8 = Affichage, 9 = Menu */
+  const MANETTE = { 0: 'attaque', 1: 'esquive', 2: 'special', 3: 'ultime', 8: 'son', 9: 'pause' };
   const tenues = new Set(), appuis = new Set();
   let avant = {};
 
@@ -44,6 +44,7 @@
         }
       }
       avant = maintenant;
+      if (appuis.delete('son')) NM.sons.couper();
       const n = Math.hypot(x, y);
       if (n > 1) { x /= n; y /= n; }
       const e = {

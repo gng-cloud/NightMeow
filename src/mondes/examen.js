@@ -1,7 +1,7 @@
 /* Monde 1 : le cauchemar de l'examen. Le prototype n'a que la chambre ; cuisine, salon et boss viendront ici. */
 NM.mondes.examen = {
   nom: "Le cauchemar de l'examen",
-  cinematique: null, boss: null, musique: null,
+  cinematique: null, boss: null, musique: 'gardien',
   pieces: [{
     nom: 'Chambre', decor: 'chambre',
     vagues: [

@@ -36,6 +36,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
         NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75)];
     };
     rond(d - 180, 890 + b, 120, 0xff8c30, 'Baffe', 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, 'Saut', 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
+    this.boutonSon = rond(d - 210, this.h + 150, 50, 0x8a80b8, 'Son', 'son');
     /* N'apparaît que quand la jauge est pleine */
     if (this.combat.chat.fiche.ultime) this.boutonUltime = rond(d - 150, 640 + b, 105, 0xff60d0, 'MÉGA', 'ultime').map(o => o.setVisible(false));
     /* Stick : il se pose sous le pouce n'importe où dans la moitié gauche, et suit le pouce s'il sort du cercle.
@@ -75,6 +76,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.ultime.setText(chat.fiche.ultime.nom + (pret ? ' prête' + aide : '')).setColor(pret ? '#ff90e0' : '#8a80b8');
       this.boutonUltime?.forEach(o => o.setVisible(pret && !c.fin)); if (bat) this.boutonUltime?.[0].setFillStyle(0xff60d0, .75); else this.boutonUltime?.[0].setFillStyle(0xff60d0, .45);
     }
+    this.boutonSon?.forEach(o => o.setAlpha(NM.sons.muet ? .35 : .85));
     this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
       const n = chat.niveaux[b.cle];
       if (b.vu !== n) { b.vu = n; this.tweens.add({ targets: b.image, scale: { from: 4.5, to: 2 }, duration: 450, ease: 'Back.easeOut' }); }
@@ -92,6 +94,6 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     if (!montrer) return;
     this.titre.setText(c.pause ? 'PAUSE' : c.fin === 'victoire' ? 'NUIT SAUVÉE !' : 'CAUCHEMAR...').setColor(c.fin === 'defaite' ? '#ff783c' : '#ffe066');
     this.detail.setText(c.pause ? '' : c.texteFin);
-    this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre') : NM.tactile ? "Touche l'écran pour rejouer" : 'Appuie sur A pour rejouer');
+    this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre, M pour ' + (NM.sons.muet ? 'remettre' : 'couper') + ' le son') : NM.tactile ? "Touche l'écran pour rejouer" : 'Appuie sur A pour rejouer');
   }
 };

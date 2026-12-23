@@ -1,12 +1,120 @@
 /* L'endroit unique qui joue les sons.
-   Le jeu appelle NM.sons.jouer('nom') aux bons moments. Rien ne sort pour l'instant :
-   musique et bruitages s'ajouteront ici, sans toucher au reste du jeu. */
-NM.sons = {
-  noms: ['valider', 'baffe', 'esquive', 'impact', 'special', 'special_pret', 'ultime', 'ultime_pret', 'coup_recu', 'chat_ko',
-    'spectre_apparait', 'spectre_vaincu', 'encre', 'bonus', 'reveil_sonne', 'dormeur_touche',
-    'vague', 'victoire', 'defaite', 'boss'],
-  jouer(nom) {
-    if (!this.noms.includes(nom)) console.warn('Son inconnu :', nom);
-  },
-  musique(nom) {},
-};
+   Le jeu appelle NM.sons.jouer('nom') aux bons moments et NM.sons.musique('nom') au début d'une pièce.
+
+   Remplacer un bruitage : dans BRUITAGES, mettre le chemin d'un fichier à la place de la recette,
+   par exemple  baffe: 'sons/baffe.m4a'  (m4a ou mp3, lus par tous les navigateurs).
+
+   Une recette est une liste de couches jouées ensemble :
+     o  forme d'onde (square, triangle, sawtooth, sine) ou 'souffle' pour du bruit
+     de, a  hauteur au début et à la fin, en hertz (pour un souffle : coupure du filtre)
+     t  durée en secondes, d  départ différé, v  volume de 0 à 1 */
+(() => {
+  const notes = (o, hauteurs, pas, t, v) => hauteurs.map((h, i) => ({ o, de: h, a: h, t, d: i * pas, v }));
+  const BRUITAGES = {
+    valider: notes('square', [660, 990], .07, .1, .3),
+    baffe: [{ o: 'souffle', de: 2600, a: 500, t: .12, v: .9 }],
+    esquive: [{ o: 'souffle', de: 700, a: 4200, t: .2, v: .4 }, { o: 'triangle', de: 260, a: 720, t: .15, v: .3 }],
+    impact: [{ o: 'souffle', de: 1900, a: 250, t: .13, v: .7 }, { o: 'square', de: 210, a: 55, t: .13, v: .45 }],
+    special: [{ o: 'square', de: 160, a: 760, t: .36, v: .28 }, { o: 'souffle', de: 300, a: 2400, t: .36, v: .22 }],
+    special_choc: [{ o: 'sine', de: 130, a: 32, t: .6, v: 1 }, { o: 'souffle', de: 1500, a: 90, t: .55, v: .8 }],
+    special_pret: notes('triangle', [740, 1110], .06, .12, .35),
+    ultime: [{ o: 'sawtooth', de: 70, a: 420, t: .8, v: .32 }, { o: 'square', de: 140, a: 850, t: .8, v: .16 }, { o: 'souffle', de: 200, a: 3000, t: .85, v: .3 }],
+    ultime_choc: [{ o: 'sine', de: 110, a: 24, t: 1.2, v: 1 }, { o: 'souffle', de: 2600, a: 60, t: 1.1, v: 1 }, { o: 'square', de: 90, a: 28, t: .5, v: .45 }],
+    ultime_pret: notes('square', [523, 659, 784, 1047], .08, .16, .3),
+    coup_recu: [{ o: 'sawtooth', de: 520, a: 130, t: .22, v: .42 }, { o: 'souffle', de: 1200, a: 300, t: .12, v: .4 }],
+    chat_ko: notes('square', [440, 349, 262, 175], .16, .22, .32),
+    spectre_apparait: [{ o: 'sine', de: 240, a: 520, t: .3, v: .22 }],
+    spectre_vaincu: [{ o: 'square', de: 420, a: 1300, t: .13, v: .22 }, { o: 'souffle', de: 3000, a: 700, t: .22, v: .3 }],
+    encre: [{ o: 'triangle', de: 900, a: 280, t: .13, v: .35 }],
+    bonus: notes('square', [659, 880, 1319], .06, .13, .3),
+    reveil_sonne: notes('square', [1400, 1180, 1400, 1180], .055, .055, .2),
+    dormeur_touche: [{ o: 'triangle', de: 300, a: 150, t: .3, v: .6 }, { o: 'square', de: 152, a: 76, t: .3, v: .16 }],
+    vague: notes('square', [392, 392, 587], .11, .14, .28),
+    victoire: notes('square', [523, 659, 784, 1047, 784, 1047], .12, .2, .3),
+    defaite: notes('triangle', [392, 330, 262, 196], .22, .32, .5),
+    boss: [{ o: 'sawtooth', de: 90, a: 45, t: .9, v: .6 }],
+  };
+  /* Boucle en secondes : la fin du morceau s'éteint, on repart juste avant. */
+  const MUSIQUES = { gardien: { fichier: 'sons/guardian-of-the-night.m4a', debut: 0, fin: 102.4 } };
+  const VOLUME = { musique: .34, bruitages: .5 };
+
+  let ctx = null, sortie, voieMusique, voieBruits, souffle, voulue = null, enCours = null, secours = null, muet = false;
+  try { muet = localStorage.getItem('nightmeow-muet') === '1'; } catch {}
+  const fichiers = {}, dernier = {};
+
+  function ouvrir() {
+    if (ctx) return ctx;
+    const C = window.AudioContext ?? window.webkitAudioContext;
+    if (!C) return null;
+    ctx = new C();
+    const voie = (v, vers) => { const g = ctx.createGain(); g.gain.value = v; g.connect(vers); return g; };
+    /* Le limiteur évite la saturation quand beaucoup de coups tombent ensemble */
+    const limite = ctx.createDynamicsCompressor(); limite.threshold.value = -10; limite.ratio.value = 8; limite.attack.value = .003; limite.connect(ctx.destination);
+    sortie = voie(muet ? 0 : 1, limite); voieMusique = voie(VOLUME.musique, sortie); voieBruits = voie(VOLUME.bruitages, sortie);
+    souffle = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+    const d = souffle.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  function couche({ o, de, a, t, d = 0, v }, hauteur) {
+    const t0 = ctx.currentTime + d, g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .005); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
+    g.connect(voieBruits);
+    let s, reglage;
+    if (o === 'souffle') {
+      s = ctx.createBufferSource(); s.buffer = souffle; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2; reglage = f.frequency; s.connect(f).connect(g);
+      s.start(t0, Math.random() * .3);
+    } else { s = ctx.createOscillator(); s.type = o; reglage = s.frequency; s.connect(g); s.start(t0); }
+    reglage.setValueAtTime(de * hauteur, t0); reglage.exponentialRampToValueAtTime(a * hauteur, t0 + t);
+    s.stop(t0 + t + .02);
+  }
+
+  const charger = chemin => fichiers[chemin] ??= fetch(chemin).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, non) => ctx.decodeAudioData(b, ok, non)));
+
+  async function lancerMusique() {
+    const nom = voulue, m = MUSIQUES[nom];
+    if (!m || enCours?.nom === nom || !ctx) return;
+    enCours?.source?.stop(); secours?.pause(); enCours = { nom };
+    try {
+      const son = await charger(m.fichier);
+      if (voulue !== nom) return;
+      const s = ctx.createBufferSource(); s.buffer = son; s.loop = true; s.loopStart = m.debut; s.loopEnd = Math.min(m.fin, son.duration);
+      s.connect(voieMusique); s.start(0, m.debut); enCours = { nom, source: s };
+    } catch {
+      /* Page ouverte par double-clic : le navigateur refuse de lire le fichier en mémoire, un lecteur ordinaire prend le relais. */
+      secours = new Audio(m.fichier); secours.loop = true; secours.volume = VOLUME.musique; secours.muted = muet; secours.play().catch(() => { enCours = null; });
+    }
+  }
+
+  /* Les navigateurs n'autorisent le son qu'après un geste : chaque appui réveille le son s'il dort. */
+  const reveiller = () => { if (!ouvrir()) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); lancerMusique(); };
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, reveiller, { capture: true, passive: true });
+  /* Silence quand on quitte la page ou qu'on verrouille le téléphone */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { ctx?.suspend(); secours?.pause(); } else { ctx?.resume().catch(() => {}); secours?.play().catch(() => {}); }
+  });
+
+  NM.sons = {
+    noms: Object.keys(BRUITAGES),
+    get muet() { return muet; },
+    couper(oui = !muet) {
+      muet = oui; if (sortie) sortie.gain.value = muet ? 0 : 1; if (secours) secours.muted = muet;
+      try { localStorage.setItem('nightmeow-muet', muet ? '1' : '0'); } catch {}
+    },
+    jouer(nom) {
+      const r = BRUITAGES[nom];
+      if (!r) return console.warn('Son inconnu :', nom);
+      if (!ctx || ctx.state !== 'running' || muet) return;
+      /* Le même son deux fois au même instant ne ferait que saturer */
+      if (ctx.currentTime - (dernier[nom] ?? -1) < .04) return;
+      dernier[nom] = ctx.currentTime;
+      const hauteur = .94 + Math.random() * .12;
+      if (Array.isArray(r)) r.forEach(c => couche(c, c.o === 'souffle' || r.length < 3 ? hauteur : 1));
+      else charger(r).then(b => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(voieBruits); s.start(); }).catch(() => {});
+    },
+    musique(nom) { voulue = nom; if (nom) lancerMusique(); else { enCours?.source?.stop(); secours?.pause(); enCours = null; } },
+    /* Pour les tests */
+    etat: () => ({ contexte: ctx?.state, musique: enCours?.nom, boucle: !!enCours?.source, secours: !!secours && !secours.paused, muet }),
+    analyseur() { const a = ctx.createAnalyser(); a.fftSize = 2048; sortie.connect(a); return a; },
+  };
+})();

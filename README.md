@@ -1,6 +1,6 @@
 # Nightmeow
 
-Premier prototype jouable : Bouboule défend la chambre contre quatre vagues de spectres, sans son.
+Premier prototype jouable : Bouboule défend la chambre contre quatre vagues de spectres, avec musique et bruitages.
 
 ## Jouer
 
@@ -14,6 +14,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Dash, pour esquiver | B | E |
 | Méga Baffe, quand sa jauge est pleine | Y | R |
 | Pause | Menu | Échap |
+| Couper le son | Affichage | M |
 
 Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à jour à chaque push). Ajoutée à l'écran d'accueil, elle s'ouvre sans la barre de Safari.
 
@@ -24,9 +25,13 @@ Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à
 - `src/bonus/liste.js` : les bonus que laissent les spectres, avec leur effet
 - `src/decors/`, `src/mondes/` : les pièces, puis un fichier par monde (vagues, boss) et `liste.js`
 - `src/ecran.js` : l'adaptation à la forme du téléphone
-- `src/sons.js` : l'endroit unique qui jouera les sons, muet pour l'instant
+- `src/sons.js` : l'endroit unique qui jouera les sons, avec les recettes des bruitages et la musique
 - `src/scenes/`, `src/jeu/` : les écrans et le moteur
 - `lib/` : Phaser 4.3.0
 - `maquettes/` : les essais visuels
 
 Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de Bouboule dans `src/chats/bouboule.js`.
+
+## Musique
+
+« Guardian of the Night » a été créée avec la formule gratuite de Suno, convertie en AAC pour Safari. Ses [conditions](https://suno.com/terms) la limitent à un usage personnel et non commercial : il faudra la remplacer avant de vendre le jeu ou d'en tirer de l'argent. Pour changer de morceau, déposer le fichier dans `sons/` et l'indiquer dans `MUSIQUES`, en haut de `src/sons.js`.

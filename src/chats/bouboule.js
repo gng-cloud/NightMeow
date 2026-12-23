@@ -107,7 +107,7 @@
             }
             chat.hauteur = 0; chat.image = ['attaque', 3];
             if (!pose) {
-              pose = true; chat.tasser(1.75, .45);
+              pose = true; chat.tasser(1.75, .45); NM.sons.jouer('special_choc');
               combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: PORTEE, ouverture: Math.PI, degats: 60, degatsLoin: 35, recul: 1700, force: 2.2, etourdi: 1.3, arret: .16, mot: 'BOUM !!', onde: true });
               combat.effets.cataclysme(chat.x, chat.y, portee); combat.sauterMeubles(chat.x, chat.y);
             }
@@ -150,7 +150,7 @@
             if (v < 1) { patte.y = -200 + (y + 200) * v * v; return false; }
             patte.y = y;
             if (!pose) {
-              pose = true; voile.setAlpha(0); ombre.setAlpha(0);
+              pose = true; NM.sons.jouer('ultime_choc'); voile.setAlpha(0); ombre.setAlpha(0);
               combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .22, mot: 'BAAAM !!', onde: true, ultime: true });
               combat.effets.cataclysme(x, y, 850); combat.sauterMeubles(x, y);
               combat.tweens.add({ targets: patte, scaleX: { from: 4.3, to: 3.4 }, scaleY: { from: 2.7, to: 3.4 }, duration: 380, ease: 'Elastic.easeOut' });
