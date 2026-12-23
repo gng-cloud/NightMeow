@@ -19,6 +19,8 @@ Le jeu n'est pas encore construit. Jusqu'ici, on a défini le cahier des charges
 
 ## Maquettes faites dans la conversation
 
+Elles sont rangées dans le dossier `maquettes/`.
+
 Ce sont des images et des vidéos dessinées par du code, rien n'est jouable.
 
 - Cinématique du cauchemar de l'examen (page web) : https://claude.ai/artifact/TriXnL22iEw8FwX8aHiotN
