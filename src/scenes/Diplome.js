@@ -35,7 +35,7 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     this.tweens.add({ targets: rayons, angle: 360, duration: 45000, repeat: -1 });
 
     /* La photo, dans son cadre, qui tombe sur la table */
-    const photo = this.add.container(m, 510);
+    const photo = this.add.container(m, 535);
     const cadre = this.add.graphics();
     cadre.fillStyle(0x140618, .4).fillRect(-450, -330, 940, 760).fillStyle(0xfff8ec).fillRect(-470, -360, 940, 760).fillStyle(0x7ab4e0).fillRect(-435, -325, 870, 610).fillStyle(0xf4d8a0).fillRect(-435, 130, 870, 155);
     photo.add(cadre);
@@ -44,7 +44,7 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     photo.add(NM.texte(this, 0, 342, 'Examen réussi !  Merci, ' + NM.chats[choix.chat].nom + '.', '#3a1c50', 12, 1).setStroke('#fff8ec', 0).setShadow());
     const legende = photo.list.at(-1); legende.setScale(Math.min(3, 860 / legende.width));
     photo.setScale(2.4).setAlpha(0).setAngle(12);
-    this.tweens.add({ targets: photo, scale: Math.min(1, l / 1100), alpha: 1, angle: -3, duration: 650, ease: 'Back.easeOut', onComplete: () => { this.cameras.main.shake(200, .008); this.cameras.main.flash(300, 255, 250, 230); NM.sons.jouer('victoire'); } });
+    this.tweens.add({ targets: photo, scale: Math.min(.92, l / 1100), alpha: 1, angle: -3, duration: 650, ease: 'Back.easeOut', onComplete: () => { this.cameras.main.shake(200, .008); this.cameras.main.flash(300, 255, 250, 230); NM.sons.jouer('victoire'); } });
 
     NM.texte(this, m, 75, 'DIPLÔME EN POCHE !', '#ffe066', 16, 5);
     this.add.particles(m, -40, 'papier', { x: { min: -l / 2, max: l / 2 }, speedY: { min: 120, max: 300 }, speedX: { min: -60, max: 60 }, rotate: { min: 0, max: 720 }, lifespan: 6000, frequency: 90, scale: 2.4, tint: [0xff5a78, 0xffe066, 0x6fd6ff, 0x80e060] });
