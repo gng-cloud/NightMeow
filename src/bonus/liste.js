@@ -1,11 +1,11 @@
 /* Bonus laissés par les spectres vaincus, comme les options d'un shoot'em up. Ils durent jusqu'à la fin de la partie.
    Pour en ajouter un : une entrée ici, avec ce qu'un niveau change dans `effet`. Les effets possibles sont
-   degats, portee, vitesse et recharge (part ajoutée par niveau), ou soin (cœurs rendus).
+   degats, portee, vitesse et recharge (part ajoutée par niveau), brulure (dégâts par demi-seconde), ou soin (cœurs rendus).
    `annonce` s'affiche en grand quand on le ramasse. Chaque pouvoir se voit aussi sur le chat : voir montrerPouvoirs dans src/jeu/Chat.js. */
 (() => {
   const { R, disc, encre } = NM.dessin, { P, E, L } = encre;
   NM.bonus = {
-    griffes: { nom: 'Griffes de feu', annonce: 'DÉGÂTS +50 %', effet: { degats: .5 }, max: 3, poids: 3, couleur: 0xff8c30,
+    griffes: { nom: 'Griffes de feu', annonce: 'DÉGÂTS +50 %', effet: { degats: .5, portee: .12, brulure: 1 }, max: 3, poids: 3, couleur: 0xff8c30,
       dessiner() { for (const x of [7, 13, 19]) { P(`M${x - 2} 5 Q${x + 4} 12 ${x - 3} 21 Q${x + 1} 13 ${x - 2} 5 Z`, '#ff8c28', 1.2); L(`M${x} 9 Q${x + 1.5} 13 ${x - 1} 17`, '#ffe066', 1.2); } } },
     patte: { nom: 'Grosse patte', annonce: 'PORTÉE +30 %', effet: { portee: .3 }, max: 3, poids: 3, couleur: 0xffd8a0,
       dessiner() { E(13, 17, 6.5, 5, '#fff2d8', 1.2); for (const [x, y] of [[5.5, 11], [10, 6.5], [16, 6.5], [20.5, 11]]) E(x, y, 2.4, 2.9, '#fff2d8', 1.2); E(13, 17.5, 3.6, 2.6, '#f08898', 0); } },

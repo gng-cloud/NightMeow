@@ -4,7 +4,7 @@ NM.Effets = class {
     this.scene = scene;
     const P = NM.PROF;
     this.etincelles = scene.add.particles(0, 0, 'etincelle', { speed: { min: 180, max: 760 }, lifespan: { min: 200, max: 620 }, scale: { start: 2.6, end: .4 }, gravityY: 900, tint: [0xfffadc, 0xffc846, 0xff6e28], emitting: false }).setDepth(P.effets + 2);
-    this.flammes = scene.add.particles(0, 0, 'fumee', { speed: { min: 40, max: 260 }, lifespan: { min: 250, max: 520 }, scale: { start: 2.6, end: 0 }, gravityY: -500, tint: [0xffe066, 0xff8c28, 0xff4a20], blendMode: 'ADD', emitting: false }).setDepth(P.effets + 1);
+    this.flammes = [1, 2, 3].map(n => scene.add.particles(0, 0, 'flamme' + n, { speed: { min: 20, max: 130 }, lifespan: { min: 260, max: 520 }, scale: { start: 2.4 + n * .3, end: .3 }, gravityY: -520, emitting: false }).setDepth(P.effets + 1));
     this.papiers = scene.add.particles(0, 0, 'papier', { speed: { min: 120, max: 520 }, lifespan: { min: 500, max: 950 }, scale: { start: 2.8, end: 1.4 }, rotate: { min: 0, max: 720 }, gravityY: 700, alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' }, emitting: false }).setDepth(P.effets + 1);
     this.ames = scene.add.particles(0, 0, 'etincelle', { speed: { min: 30, max: 190 }, lifespan: { min: 500, max: 1000 }, scale: { start: 4, end: 0 }, gravityY: -260, tint: [0xb0f2c8, 0x74d4b0, 0xaaa0ff], emitting: false }).setDepth(P.effets);
     this.gouttes = scene.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 300 }, lifespan: 350, scale: { start: 3, end: .5 }, gravityY: 900, tint: [0xe0303c, 0x94182e], emitting: false }).setDepth(P.effets);
@@ -19,15 +19,19 @@ NM.Effets = class {
     this.ephemere(this.scene.add.image(x, y, 'halo').setTint(couleur).setScale(taille).setAlpha(alpha).setBlendMode('ADD').setDepth(NM.PROF.effets - 1), { alpha: 0 }, duree);
   }
 
+  /* force : taille du coup, portée comprise. feu : niveau de Griffes de feu, qui grossit, colore et enflamme la griffure. */
   griffure(chat, force, inverse, feu = 0) {
-    const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d;
-    const g = this.scene.add.image(x, y, 'griffure0').setOrigin(.25, .5).setRotation(a).setFlipY(inverse).setScale(2.5 * force).setDepth(NM.PROF.effets);
+    const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d, taille = force * (1 + .15 * feu);
+    const couleur = [0xfff0d8, 0xff8c30, 0xff3818, 0xc050ff][feu], image = n => `griffure${feu}-${n}`;
+    const g = this.scene.add.image(x, y, image(0)).setOrigin(.25, .5).setRotation(a).setFlipY(inverse).setScale(2.5 * taille).setDepth(NM.PROF.effets);
     let n = 0;
-    this.scene.time.addEvent({ delay: 38, repeat: 4, callback: () => ++n < 5 ? g.setTexture('griffure' + n) : g.destroy() });
-    this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, 0xff8c30, 2 * force, 200, .5);
-    /* Griffes de feu : la griffure s'enflamme, de plus en plus à chaque niveau */
-    if (feu) { for (let i = -2; i <= 2; i++) this.flammes.explode(3 * feu, chat.x + Math.cos(a + i * .35) * 95 * force, chat.y - 52 + Math.sin(a + i * .35) * 95 * force); this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, 0xff4a10, 3 * force, 320, .5 + .15 * feu); }
+    this.scene.time.addEvent({ delay: 38 + 8 * feu, repeat: 4, callback: () => ++n < 5 ? g.setTexture(image(n)) : g.destroy() });
+    this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, couleur, (2 + .6 * feu) * force, 200 + 60 * feu, .4 + .15 * feu);
+    if (feu) for (let i = -2; i <= 2; i++) this.flammes[feu - 1].explode(feu, chat.x + Math.cos(a + i * .35) * 95 * taille, chat.y - 52 + Math.sin(a + i * .35) * 95 * taille);
   }
+
+  /* Un spectre qui brûle : des flammes montent de tout son corps */
+  bruler(s, feu) { this.flammes[feu - 1].emitParticleAt(s.x + Phaser.Math.Between(-s.rayon, s.rayon) * .8, s.y - Phaser.Math.Between(0, 95), 1); }
 
   impact(x, y, force) {
     this.ephemere(this.scene.add.image(x, y, 'etoile').setScale(1.4 * force).setAngle(Math.random() * 90).setDepth(NM.PROF.effets + 3), { scale: 3.4 * force, alpha: 0 }, 150);

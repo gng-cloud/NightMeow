@@ -46,7 +46,7 @@ NM.Spectre = class {
     const px = (lit.x - this.x) * .12 * this.pousse, py = (lit.y + 150 - this.y) * .12 * this.pousse;
     s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40).setDepth(this.y)
       .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02 + (this.etourdi > 0 ? Math.sin(this.temps * 14) * 14 : 0));
-    if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+    if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(this.resteFeu > 0 ? [0xffb070, 0xff8a70, 0xe0a0ff][this.feu - 1] : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
     this.ombre.setPosition(this.x, this.y + 6).setAlpha(a);
   }
 

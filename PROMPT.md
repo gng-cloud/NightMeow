@@ -37,6 +37,8 @@ Chaque chat a deux attaques courantes et un coup ultime. Les deux courantes :
 - une attaque simple, sans attente, qui s'enchaîne en trois coups en appuyant plusieurs fois ;
 - une attaque spéciale, plus forte, suivie d'un temps de recharge. Une barre sous les cœurs se remplit, et il faut qu'elle soit pleine pour recommencer.
 
+Chaque chat a aussi un dash pour esquiver, qui dépend de lui : Bouboule, le plus gros, a un seul dash suivi d'une courte recharge ; Plume, le plus rapide, pourra en enchaîner plusieurs.
+
 Attaques proposées, à valider :
 
 | Chat | Simple | Spéciale |

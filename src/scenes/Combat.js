@@ -41,6 +41,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(dt, this);
+    this.consumer(dt);
     this.ecarter(dt);
     for (const g of this.encres) g.maj(dt, this);
     this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
@@ -105,7 +106,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
       return d < c.portee + r && (d < 60 || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - c.angle)) <= c.ouverture);
     };
-    let touches = 0;
+    let touches = 0; const feu = this.chat.force('brulure') - 1;
     for (const s of this.spectres) {
       if (!s.actif || !dans(s, s.rayon)) continue;
       touches++;
@@ -114,9 +115,10 @@ NM.scenes.Combat = class extends Phaser.Scene {
       const degats = c.degatsLoin && Math.hypot(s.x - c.x, s.y - c.y) > c.portee * .5 ? c.degatsLoin : c.degats;
       if (c.etourdi) s.etourdi = c.etourdi;
       s.vie -= degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
+      if (feu) Object.assign(s, { feu, resteFeu: 2, tic: .5 });
       if (s.etat !== 'plane' && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
       this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);
-      if (s.vie <= 0) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
+      if (s.vie <= 0) this.vaincre(s);
     }
     this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
@@ -127,6 +129,22 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.gel = c.arret ?? .045 * c.force;
     if (!c.onde) this.effets.onde(c.x + Math.cos(c.angle) * 90, c.y + Math.sin(c.angle) * 90, c.force * .8);
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
+  }
+
+  vaincre(s) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
+
+  /* Les spectres touchés par les Griffes de feu brûlent deux secondes. Une nouvelle baffe relance les flammes. */
+  consumer(dt) {
+    let morts = false;
+    for (const s of this.spectres) {
+      if (!(s.resteFeu > 0)) continue;
+      s.resteFeu -= dt; s.tic -= dt; s.fumee = (s.fumee ?? 0) - dt;
+      if (s.fumee <= 0) { s.fumee = .05; this.effets.bruler(s, s.feu); }
+      if (s.tic > 0) continue;
+      s.tic += .5; s.vie -= s.feu; this.effets.degats(s.x, s.y - 130, s.feu, false);
+      if (s.vie <= 0) { this.vaincre(s); morts = true; }
+    }
+    if (morts) this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
   }
 
   /* --- bonus --- */
