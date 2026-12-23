@@ -152,7 +152,7 @@
           /* Le coup est compté par l'horloge du jeu, qui ne dépend pas de l'animation */
           combat.time.delayedCall(260, () => {
             p.destroy(); ombre.destroy(); combat.effets.explosion(x, y, grosse ? 170 : 120);
-            if (!combat.fin) combat.frapper({ x, y, angle: 0, portee: grosse ? 170 : 120, ouverture: Math.PI, degats, recul: 120, force: 1.2, etourdi: .9, arret: .012, ultime: sort, partBoss: .08 });
+            if (!combat.fin) combat.frapper({ x, y, angle: 0, portee: grosse ? 170 : 120, ouverture: Math.PI, degats, recul: 120, force: 1.2, etourdi: .9, arret: .012, ultime: sort });
           });
         };
         let t = 0, salve = 0;

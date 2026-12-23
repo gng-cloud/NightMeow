@@ -13,11 +13,13 @@ NM.Tir = class {
     const pas = this.vitesse * dt, l = combat.decor.limites;
     this.x += Math.cos(this.angle) * pas; this.y += Math.sin(this.angle) * pas; this.fait += pas;
     for (const s of combat.spectres) {
-      if (!s.actif || this.touches.has(s) || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + this.rayon) continue;
+      if (!s.actif || this.touches.has(s) || (s.fiche.boss && this.bossTouche) || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + this.rayon) continue;
       this.touches.add(s);
+      /* La grande pelote ne frappe le boss qu'une fois : elle rebondissait dix fois sur lui */
+      if (s.fiche.boss) this.bossTouche = true;
       combat.coupDirect(s, this.coup, this.angle);
       this.coup = { ...this.coup, mot: null };
-      if (this.rebonds-- > 0) this.viser(combat); else this.vie = 0;
+      if (this.rebonds-- > 0 && !(s.fiche.boss && combat.spectres.every(o => o === s || !o.actif))) this.viser(combat); else this.vie = 0;
       break;
     }
     for (const g of combat.encres) if (Math.hypot(g.x - this.x, g.y - this.y) < this.rayon + 16) { g.vie = 0; combat.effets.eclabousser(g.x, g.y - 50); }
