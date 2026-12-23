@@ -2,13 +2,19 @@
 NM.Spectre = class {
   constructor(combat, cle, x, y) {
     const f = NM.spectres[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: Math.round(f.vie * (combat.piece.renfort?.[combat.vague] ?? 1)), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, veilleur: Math.random() < .7, allure: combat.piece.allure?.[combat.vague] ?? 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
+    const force = f.boss ? 1 : combat.piece.renfort?.[combat.vague] ?? combat.piece.renfort?.at(-1) ?? 1;
+    Object.assign(this, { combat, cle, fiche: f, x, y, haut: 0, vie: Math.round(f.vie * force), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, veilleur: Math.random() < .7, allure: f.boss ? 1 : combat.piece.allure?.[combat.vague] ?? combat.piece.allure?.at(-1) ?? 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.2).setDepth(NM.PROF.sol + 1).setAlpha(0);
     this.sprite = combat.add.image(x, y, 'spectre-' + cle).setOrigin(.5, .9).setAlpha(0);
+    this.vieMax = this.vie;
+    if (f.boss) this.ombre.setScale(9);
   }
 
   /* Rend les dégâts réellement subis */
-  encaisser(degats) { this.vie -= degats; return degats; }
+  encaisser(degats, coup) {
+    if (this.fiche.encaisser) return this.fiche.encaisser(this, degats, coup);
+    this.vie -= degats; return degats;
+  }
 
   get actif() { return this.vie > 0 && this.naissance <= 0; }
 
@@ -45,11 +51,11 @@ NM.Spectre = class {
   }
 
   afficher() {
-    const s = this.sprite, e = this.fiche.echelle, a = 1 - Math.max(0, this.naissance) / .6, h = this.eclat > 0 ? 1.18 : 1;
+    const s = this.sprite, e = this.fiche.echelle, a = 1 - Math.max(0, this.naissance) / .6, h = this.eclat > 0 ? this.fiche.boss ? 1.03 : 1.18 : 1;
     const tx = this.tremble ? Phaser.Math.Between(-this.tremble, this.tremble) : 0, lit = this.combat.decor.lit;
     const px = (lit.x - this.x) * .12 * this.pousse, py = (lit.y + 150 - this.y) * .12 * this.pousse;
-    s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40).setDepth(this.y)
-      .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02 + (this.etourdi > 0 ? Math.sin(this.temps * 14) * 14 : 0));
+    s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40 - this.haut).setDepth(this.y)
+      .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02 + (this.etourdi > 0 && !this.fiche.boss ? Math.sin(this.temps * 14) * 14 : 0));
     if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(this.resteFeu > 0 ? [0xffb070, 0xff8a70, 0xe0a0ff][this.feu - 1] : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
     this.ombre.setPosition(this.x, this.y + 6).setAlpha(a);
   }

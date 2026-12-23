@@ -9,7 +9,7 @@ NM.Chat = class {
 
   /* Déplacement avec arrêt contre les murs et les meubles, axe par axe pour glisser le long */
   avancer(dx, dy) {
-    const { limites: l, obstacles } = this.combat.decor, r = this.fiche.rayon * .7;
+    const { limites: l } = this.combat.decor, { obstacles } = this.combat, r = this.fiche.rayon * .7;
     const libre = (x, y) => !obstacles.some(([x0, y0, x1, y1]) => x > x0 - r && x < x1 + r && y > y0 - r * .4 && y < y1 + r * .5);
     const nx = Phaser.Math.Clamp(this.x + dx, l.x0 + r, l.x1 - r), ny = Phaser.Math.Clamp(this.y + dy, l.y0, l.y1);
     if (libre(nx, this.y)) this.x = nx;

@@ -1,6 +1,6 @@
 # Nightmeow
 
-Au choix, Bouboule, Sidonie ou Plume défend la chambre contre huit vagues de spectres, avec musique et bruitages.
+Au choix, Bouboule, Sidonie ou Plume traverse la cuisine, le salon et la chambre, jusqu'au boss, le Prof, avec musique et bruitages.
 
 ## Jouer
 
