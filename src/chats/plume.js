@@ -136,7 +136,7 @@
       lancer(combat, chat) {
         const ELAN = .5, ECART = .085, TOURS = 3, sort = combat.nouveauSort(), vue = combat.cameras.main.worldView, x0 = chat.x, y0 = chat.y;
         const voile = combat.add.rectangle(0, 0, NM.L, NM.H, 0x3a1c04, 0).setOrigin(0).setDepth(NM.PROF.sol + 4);
-        combat.effets.mot(vue.centerX, vue.y + 330, 'SURDOSE DE CAFÉ !', 1.3); NM.sons.jouer('voix_cafe'); combat.effets.halo(chat.x, chat.y - 50, 0xffd060, 7, 750, 1);
+        combat.effets.mot(vue.centerX, vue.y + 330, 'SURDOSE DE CAFÉ !', 1.3); NM.sons.jouer('voix_cafe'); NM.sons.jouer('miaou_plume'); combat.effets.halo(chat.x, chat.y - 50, 0xffd060, 7, 750, 1);
         let t = 0, suivant = ELAN, tour = 0, liste = [], n = 0;
         return {
           intouchable: true,
