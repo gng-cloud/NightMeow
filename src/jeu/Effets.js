@@ -33,6 +33,15 @@ NM.Effets = class {
   /* Un spectre qui brûle : des flammes montent de tout son corps */
   bruler(s, feu) { this.flammes[feu - 1].emitParticleAt(s.x + Phaser.Math.Between(-s.rayon, s.rayon) * .8, s.y - Phaser.Math.Between(0, 95), 1); }
 
+  /* Une grosse flamme dressée au sol, haute de `hauteur` pixels : elle jaillit, vacille et s'éteint */
+  grandeFlamme(x, y, hauteur, duree, delai = 0) {
+    const f = this.scene.add.image(x, y, 'flamme2').setOrigin(.5, .85).setDepth(y + 1).setVisible(false), e = hauteur / f.height;
+    f.setScale(e * .3);
+    this.scene.tweens.add({ targets: f, scaleX: e * .8, scaleY: e, delay: delai, duration: 140, ease: 'Back.easeOut', onStart: () => f.setVisible(true),
+      onComplete: () => this.scene.tweens.add({ targets: f, scaleY: e * .72, duration: 90, yoyo: true, repeat: -1 }) });
+    this.scene.tweens.add({ targets: f, alpha: 0, delay: delai + duree - 250, duration: 250, onComplete: () => { this.scene.tweens.killTweensOf(f); f.destroy(); } });
+  }
+
   impact(x, y, force) {
     this.ephemere(this.scene.add.image(x, y, 'etoile').setScale(1.4 * force).setAngle(Math.random() * 90).setDepth(NM.PROF.effets + 3), { scale: 3.4 * force, alpha: 0 }, 150);
     this.etincelles.explode(Math.round(14 * force), x, y); this.papiers.explode(Math.round(4 * force), x, y);

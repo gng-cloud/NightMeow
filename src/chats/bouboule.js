@@ -69,7 +69,11 @@
     pouvoir(combat, chat, cle) {
       if (cle !== 'onde') return;
       chat.tasser(1.5, .6);
-      combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: 430, ouverture: Math.PI, degats: 40, recul: 1500, force: 1.8, etourdi: 1.2, arret: .1, ecrase: true });
+      combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: 430, ouverture: Math.PI, degats: 40, recul: 1500, force: 1.8, etourdi: 1.2, arret: .1, ecrase: true, feu: 1 });
+      /* Trois cercles de grosses flammes qui s'élargissent autour de lui */
+      [[130, 9, 150], [270, 15, 180], [420, 22, 160]].forEach(([r, n, haut], k) => {
+        for (let i = 0; i < n; i++) { const a = i / n * 6.283 + k * .3; combat.effets.grandeFlamme(chat.x + Math.cos(a) * r, chat.y + Math.sin(a) * r * .6, haut, 800, k * 110); }
+      });
       combat.effets.onde(chat.x, chat.y, 4); combat.effets.poudre(chat.x, chat.y, 18); combat.effets.secouer(2); combat.sauterMeubles(chat.x, chat.y);
       combat.flaques = combat.flaques.filter(f => Math.hypot(chat.x - f.x, chat.y - f.y) > 430 || f.image.destroy());
     },

@@ -14,7 +14,8 @@ NM.Cafe = class {
         this.x = c.x; this.y = c.y;
       }
     }
-    for (const t of this.taches) if ((t.vie -= dt) <= 0) t.image.destroy(); else t.image.setAlpha(Math.min(1, t.vie));
+    for (const t of this.taches) if ((t.vie -= dt) <= 0) this.retirer(t);
+      else { t.image.setAlpha(Math.min(1, t.vie)); t.feu?.setAlpha(Math.min(1, t.vie)).setScale(t.taille * .8, t.taille * (.85 + .2 * Math.sin((t.vie + t.x) * 18))); }
     this.taches = this.taches.filter(t => t.vie > 0);
     /* De petites flammes sur toute la traînée */
     if (this.taches.length && (this.flamme -= dt) <= 0) {
@@ -24,16 +25,24 @@ NM.Cafe = class {
     }
   }
 
-  poser(x, y, vie = 4) {
-    const image = this.combat.add.ellipse(x, y, 80, 44, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1);
-    this.taches.push({ x, y, vie, image });
-    if (this.taches.length > 120) this.taches.shift().image.destroy();
+  /* `grand` : le feu du dash, une large flaque surmontée d'une haute flamme */
+  poser(x, y, vie = 4, grand = false) {
+    const [w, h] = grand ? [130, 72] : [80, 44];
+    const t = { x, y, vie, image: this.combat.add.ellipse(x, y, w, h, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1), rayon: grand ? 68 : 40 };
+    if (grand) {
+      t.feu = this.combat.add.image(x, y + 10, 'flamme2').setOrigin(.5, .85).setDepth(y - 1);
+      t.taille = 150 / t.feu.height; t.feu.setScale(t.taille * .8, t.taille);
+    }
+    this.taches.push(t);
+    if (this.taches.length > 120) this.retirer(this.taches.shift());
   }
 
-  /* Comme `poser`, sans empiler les taches les unes sur les autres */
-  semer(x, y) { if (!this.taches.some(t => Math.hypot(x - t.x, y - t.y) < 38)) this.poser(x, y, 3); }
+  retirer(t) { t.image.destroy(); t.feu?.destroy(); }
 
-  dessus(o, rayon) { return this.taches.some(t => Math.hypot(o.x - t.x, (o.y - t.y) * 1.7) < 40 + rayon * .7); }
+  /* Comme `poser`, sans empiler les taches les unes sur les autres */
+  semer(x, y) { if (!this.taches.some(t => t.feu && Math.hypot(x - t.x, y - t.y) < 70)) this.poser(x, y, 3, true); }
+
+  dessus(o, rayon) { return this.taches.some(t => Math.hypot(o.x - t.x, (o.y - t.y) * 1.7) < t.rayon + rayon * .7); }
 
   /* Brûle tout ce qui est sur la traînée ou au-dessus. Un boss souffre moins. */
   bruler(dt) {
@@ -52,5 +61,5 @@ NM.Cafe = class {
     }
   }
 
-  vider() { for (const t of this.taches) t.image.destroy(); this.taches = []; }
+  vider() { for (const t of this.taches) this.retirer(t); this.taches = []; }
 };

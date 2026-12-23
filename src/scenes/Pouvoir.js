@@ -67,6 +67,12 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
 
   onde(x, y, taille, duree = 420) { const o = this.add.image(x, y, 'onde').setScale(.6).setDepth(y - 40); this.tweens.add({ targets: o, scale: taille, alpha: 0, duration: duree, ease: 'Cubic.easeOut', onComplete: () => o.destroy() }); }
 
+  grandeFlamme(x, y, hauteur) {
+    const f = this.add.image(x, y, 'flamme2').setOrigin(.5, .85).setDepth(y), e = hauteur / f.height;
+    this.tweens.add({ targets: f.setScale(e * .3), scaleX: e * .8, scaleY: e, duration: 180, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: f, alpha: 0, delay: 600, duration: 300, onComplete: () => f.destroy() });
+  }
+
   /* Un spectre qui attend d'être frappé */
   spectre(x, y) {
     const cle = Object.keys(NM.spectres).find(k => !NM.spectres[k].boss), s = this.add.image(x, y - 60, 'spectre-' + cle).setScale(.3).setAlpha(0).setDepth(y);
@@ -98,7 +104,8 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
       onde: () => {
         const s = autour(330, 120, 6);
         this.time.delayedCall(700, () => { this.tweens.add({ targets: h, scaleY: base * .6, duration: 110, yoyo: true }); attaque(400); });
-        this.time.delayedCall(850, () => { this.onde(m, 640, 14, 600); this.halo(m, 560, 0xffc040, 10, 500); this.cameras.main.shake(260, .012); NM.sons.jouer('special_choc'); });
+        this.time.delayedCall(850, () => { this.onde(m, 640, 14, 600); this.halo(m, 560, 0xffc040, 10, 500); this.cameras.main.shake(260, .012); NM.sons.jouer('special_choc');
+          for (let i = 0; i < 18; i++) { const b = i / 18 * 6.283; this.grandeFlamme(m + Math.cos(b) * 260, 640 + Math.sin(b) * 90, 170); } });
         s.forEach(o => this.vaincre(o, 950, (o.x - m) * 1.3, (o.y - 560) * 1.3));
       },
       chercheuses: () => {
@@ -150,7 +157,7 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
           const x0 = h.x, sens = x > x0 ? 1 : -1;
           this.image = ['cote', 'marche']; h.setFlipX(sens < 0); NM.sons.jouer('esquive');
           this.tweens.add({ targets: h, x, duration: 170, onComplete: () => { if (i === arrets.length - 1) { this.image = ['bas', 'repos']; h.setFlipX(false); } } });
-          for (let k = 1; k <= 7; k++) this.time.delayedCall(k * 22, () => this.flammes.explode(4, x0 + (x - x0) * k / 7, 610));
+          for (let k = 1; k <= 5; k++) this.time.delayedCall(k * 30, () => this.grandeFlamme(x0 + (x - x0) * k / 5, 640, 160));
         }));
         s.forEach((o, i) => this.vaincre(o, 700 + i * 220, 0, -140, true));
       },

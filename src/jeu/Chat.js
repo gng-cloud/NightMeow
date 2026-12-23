@@ -165,7 +165,7 @@ NM.Chat = class {
         reste -= dt;
         this.avancer(Math.cos(this.angle) * VITESSE * dt, Math.sin(this.angle) * VITESSE * dt);
         if (trace <= 0) { trace = .018; c.effets.trainee(this.sprite, 0xff7a20); }
-        c.effets.flammes[2].explode(3, this.x, this.y - 40);
+        c.effets.flammes[1].explode(5, this.x, this.y - 40);
         this.embraser(brules, coups);
         if (t < duree) return false;
         this.repit = .8; this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14);
@@ -193,7 +193,7 @@ NM.Chat = class {
       const a = NM.ACTIFS[p.cle];
       if (p.reste <= 0) { p.charge = Math.min(a.recharge, p.charge + dt); if (this.pouvoirPret(p) && !p.annonce) NM.sons.jouer('special_pret'); p.annonce = this.pouvoirPret(p); }
       /* « Double pelote » : elle lance toute seule tant que le pouvoir dure */
-      else if (p.cle === 'double' && (this.cadence = (this.cadence ?? 0) - dt) <= 0 && p.reste > dt) { p.reste -= dt; this.cadence = .3; this.fiche.salve?.(c, this); }
+      else if (p.cle === 'double' && (this.cadence = (this.cadence ?? 0) - dt) <= 0 && p.reste > dt) { p.reste -= dt; this.cadence = .15; this.fiche.salve?.(c, this); }
       else if ((p.reste -= dt) <= 0) { if (p.cle === 'geant') { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); } }
       else if (p.cle === 'geant' && (this.pas -= dt) <= 0) {
         const marche = Math.hypot(this.vx, this.vy) > 60;

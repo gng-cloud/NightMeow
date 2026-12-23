@@ -51,6 +51,8 @@ La version 1.43 nomme la race de Plume « Sphynx » sur l'écran de choix, à ma
 
 La version 1.44 fait marcher chaque pouvoir avec son seul bouton, à ma demande : le dash enflammé part tout seul et file partout dans l'écran en enflammant ce qu'il touche, et la double pelote se lance toute seule, enflammée.
 
+La version 1.45, à ma demande, rend les effets plus spectaculaires : grandes flammes pour le dash de Plume et l'onde de choc de Bouboule, et Sidonie tire deux fois plus vite qu'avec son attaque simple pendant la double pelote.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

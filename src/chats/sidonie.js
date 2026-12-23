@@ -74,7 +74,7 @@
     salve(combat, chat) {
       const s = combat.spectreProche(chat, 900);
       if (!s) return;
-      lancerPelote(combat, chat, Math.atan2(s.y - chat.y, s.x - chat.x), this.simple.coups[0]); NM.sons.jouer('pelote');
+      lancerPelote(combat, chat, Math.atan2(s.y - chat.y, s.x - chat.x), { ...this.simple.coups[0], degats: 6 }); NM.sons.jouer('pelote');
     },
     /* Pouvoir offert « Pelotes chercheuses " : dix pelotes enflammées partent tout autour d'elle et traquent les spectres */
     pouvoir(combat, chat, cle) {

@@ -5,7 +5,7 @@
 NM.aidePouvoir = (bouton, rang = 0) => NM.tactile ? `Bouton « ${bouton} »` : rang ? 'Touche G, ou RB à la manette' : 'Touche F, ou LB à la manette';
 NM.pouvoirs = {
   bouboule: [{ cle: 'geant', nom: 'Gros Matou', details: ["Bouboule devient un chat géant qui écrase les spectres sous ses pattes.", "Tant qu'il est géant, rien ne peut le blesser."] },
-    { cle: 'onde', nom: 'Onde de choc', details: ["Il frappe le sol de toutes ses forces : une onde part tout autour de lui.", "Elle blesse, repousse et sonne les spectres, et balaie les flaques et l'encre."] }],
+    { cle: 'onde', nom: 'Onde de choc', details: ["Il frappe le sol de toutes ses forces : une onde part tout autour de lui.", "De grandes flammes jaillissent : les spectres sont brûlés, repoussés et sonnés."] }],
   sidonie: [{ cle: 'chercheuses', nom: 'Pelotes chercheuses', details: ["Dix pelotes enflammées jaillissent tout autour de Sidonie.", "Elles poursuivent les spectres jusqu'à les toucher et y mettent le feu."] },
     { cle: 'double', nom: 'Double pelote', details: ["Pendant 8 secondes, Sidonie lance toute seule des paires de pelotes enflammées.", "Elles visent le spectre le plus proche, et tes propres lancers sont doublés."] }],
   plume: [{ cle: 'cafe', nom: 'Traînée de café', details: ["En courant, Plume laisse derrière lui une traînée de café en feu.", "Tout spectre qui passe dessus brûle, et l'encre s'évapore."] },
