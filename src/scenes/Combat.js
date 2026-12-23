@@ -147,7 +147,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const m = this.entree, s = this.boss, l = NM.ecran.l, P = NM.PROF, t = m.t += dt;
     const rien = { x: 0, y: 0 };
     this.chat.maj(dt, rien);
-    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (3.8 - t) / .4));
+    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (7 - t) / .4));
     m.noir.setAlpha(.6 * ouvert);
     m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
     /* Il tombe de très haut, son ombre grossit avant lui */
@@ -175,7 +175,28 @@ NM.scenes.Combat = class extends Phaser.Scene {
       m.textes.push(o, rond);
     }
     for (const o of m.textes) o.setAlpha(Math.min(1, Math.max(0, (3.6 - t) / .3)));
-    if (t < 3.8) return;
+    /* Puis il parle : sa menace s'écrit dans une bulle, lettre après lettre */
+    if (m.etape === 3 && t >= 3.7) {
+      m.etape = 4;
+      const fond = this.add.graphics().setDepth(P.ecran + 2).setScrollFactor(0), large = Math.min(700, l * .42);
+      /* À côté de sa tête, pour ne pas la cacher */
+      const xb = Math.min(l - large / 2 - 30, l / 2 + 590), g = xb - large / 2;
+      fond.fillStyle(0xffffff).lineStyle(12, 0x1a0c14);
+      fond.fillRoundedRect(g, 180, large, 300, 80).strokeRoundedRect(g, 180, large, 300, 80);
+      fond.fillTriangle(g + 8, 340, g + 8, 420, g - 100, 450);
+      fond.lineBetween(g, 340, g - 100, 450).lineBetween(g - 100, 450, g + 4, 424);
+      const mots = 'Je vais mettre\nun zéro\nà tout le monde !';
+      const o = NM.texte(this, xb, 330, mots, '#c01830', 14, 1).setStroke('#ffffff', 0).setShadow().setDepth(P.ecran + 3).setScrollFactor(0);
+      o.setScale(Math.min(4.6, large * .86 / o.width, 240 / o.height)).setText('');
+      m.bulle = { fond, o, mots };
+      NM.sons.jouer('parole'); this.time.delayedCall(700, () => NM.sons.jouer('parole')); this.time.delayedCall(1400, () => NM.sons.jouer('boss'));
+    }
+    if (m.bulle) {
+      m.bulle.o.setText(m.bulle.mots.slice(0, Math.floor((t - 3.8) * 24)));
+      for (const o of [m.bulle.fond, m.bulle.o]) o.setAlpha(Math.min(1, Math.max(0, (6.8 - t) / .3)));
+    }
+    if (t < 7) return;
+    if (m.bulle) { m.bulle.fond.destroy(); m.bulle.o.destroy(); }
     for (const o of [m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.entree = null; this.effets.debutVague(); this.annoncer('Évite son saut, puis frappe !', 250);
