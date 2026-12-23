@@ -210,6 +210,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   troubler(n) {
+    n = Math.round(n * (this.piece.fragilite ?? 1) * 10) / 10;
     if (this.fin) return;
     this.sommeil = Math.max(0, this.sommeil - n); NM.sons.jouer('dormeur_touche');
     this.tweens.killTweensOf(this.lit); this.lit.x = this.litX;

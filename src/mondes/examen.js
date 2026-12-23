@@ -19,6 +19,7 @@ NM.mondes.examen = {
        ou au bout de `patience` secondes. */
     groupes: [3, 4, 5, 6, 6, 7, 7, 8],
     patience: 11,
+    fragilite: 1.2, /* plus c'est haut, plus chaque coup sur le dormeur fait baisser son sommeil */
     /* Points de vie des spectres, vague par vague : ils suivent les bonus que le chat accumule */
     renfort: [1, 1.1, 1.25, 1.4, 1.6, 1.8, 2, 2.3],
     /* Vitesse des spectres, vague par vague */
