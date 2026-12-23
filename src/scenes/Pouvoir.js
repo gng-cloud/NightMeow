@@ -7,7 +7,7 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
 
   create() {
     const l = NM.ecran.l, m = l / 2, { chat, monde } = this.suite, f = NM.chats[chat], liste = NM.pouvoirsDe(chat, monde), p = liste.at(-1), a = NM.ACTIFS[p.cle];
-    Object.assign(this, { m, chat, fiche: f, cle: p.cle, t: 0, parti: false, etape: 0, image: ['cote', 'marche'], suite_demo: 0 });
+    Object.assign(this, { m, chat, fiche: f, cle: p.cle, t: 0, parti: false, etape: 0, image: ['cote', 'marche'], forme: '' });
     this.cameras.main.setSize(l, NM.H);
     NM.ecran.ecouter(this, () => this.scene.restart(this.suite));
 
@@ -97,10 +97,11 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
     ({
       geant: () => {
         const s = [-280, -150, 150, 280].map(dx => this.spectre(m + dx, 650));
-        this.tweens.add({ targets: h, scale: base * 1.9, duration: 500, ease: 'Back.easeOut' });
+        this.forme = this.fiche.formeGeante ?? ''; this.halo(m, 560, 0xffc040, 10, 500); NM.sons.jouer('grognement');
+        this.tweens.add({ targets: h, scale: base * 1.45, duration: 500, ease: 'Back.easeOut' });
         for (const k of [0, 1]) this.time.delayedCall(800 + k * 500, () => { this.cameras.main.shake(180, .008); this.onde(m, 650, 6); NM.sons.jouer('boum'); });
         s.forEach((o, i) => this.vaincre(o, i === 1 || i === 2 ? 850 : 1350, i < 2 ? -260 : 260, -160));
-        this.tweens.add({ targets: h, scale: base, delay: 2500, duration: 300 });
+        this.tweens.add({ targets: h, scale: base, delay: 2500, duration: 300, onStart: () => this.forme = '' });
       },
       onde: () => {
         const s = autour(330, 120, 6);
@@ -175,7 +176,7 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
   update(_, ms) {
     this.t += Math.min(ms, 50) / 1000;
     const [dir, anim] = this.image, n = Math.floor(this.t * (anim === 'marche' ? 13 : anim === 'attaque' ? 10 : 6)) % (anim === 'attaque' ? 4 : 8);
-    this.heros.setTexture(`${this.chat}-${dir}-${anim}-${n}`);
+    this.heros.setTexture(`${this.chat}-${this.forme}${dir}-${anim}-${n}`);
     /* Les lignes s'écrivent l'une après l'autre */
     const moments = [2, 2.4, 3.1, 4, 4.9];
     while (this.etape < moments.length && this.t >= moments[this.etape]) this.tweens.add({ targets: this.textes[this.etape++], alpha: 1, duration: 350 });

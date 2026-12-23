@@ -57,6 +57,8 @@ La version 1.46 met les cinématiques de la double pelote et du dash enflammé �
 
 La version 1.47 ajoute, à ma demande, un effet sonore au déclenchement de chaque pouvoir (sons synthétisés).
 
+La version 1.48, à ma demande, transforme Bouboule en chat-ours (tête de chat, corps d'ours) avec un grognement d'ours quand le « Gros Matou » se déclenche.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

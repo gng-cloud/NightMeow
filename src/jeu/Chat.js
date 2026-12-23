@@ -137,8 +137,8 @@ NM.Chat = class {
       return;
     }
     this.pas = .25; this.tasser(.6, 1.4);
-    effets.mot(this.x, this.y - 330, 'GROS MATOU !', 1.5); effets.halo(this.x, this.y - 90, 0xffc040, 8, 700, 1); effets.onde(this.x, this.y, 2);
-    NM.sons.jouer('ultime'); NM.sons.jouer('miaou');
+    effets.mot(this.x, this.y - 330, 'CHAT-OURS !', 1.5); effets.halo(this.x, this.y - 90, 0xffc040, 8, 700, 1); effets.onde(this.x, this.y, 2);
+    NM.sons.jouer('ultime'); NM.sons.jouer('grognement');
   }
 
   /* Le dash enflammé, tout seul dès l'appui : il file partout dans l'écran à toute vitesse, d'un spectre à l'autre et
@@ -259,7 +259,7 @@ NM.Chat = class {
   afficher() {
     const [anim, n] = this.image ?? ['repos', Math.floor(this.temps * 6) % 8], cote = this.dir === 'gauche' || this.dir === 'droite';
     const e = this.fiche.echelle * this.taille, s = this.sprite;
-    s.setTexture(`${this.cle}-${cote ? 'cote' : this.dir}-${anim}-${n}`).setFlipX(this.dir === 'gauche')
+    s.setTexture(`${this.cle}-${this.geant > 0 ? this.fiche.formeGeante ?? '' : ''}${cote ? 'cote' : this.dir}-${anim}-${n}`).setFlipX(this.dir === 'gauche')
       .setPosition(this.x, this.y - this.hauteur).setScale(e * this.sx, e * this.sy).setDepth(this.y)
       .setAlpha(this.vie > 0 && this.repit > 0 && Math.floor(this.repit * 14) % 2 ? .45 : 1);
     if (this.vie <= 0) s.setAngle(90).setOrigin(.5, .6);

@@ -15,6 +15,8 @@
   const BRUITAGES = {
     /* Le déclenchement des pouvoirs offerts, et la course en feu de Plume */
     pouvoir_geant: [{ o: 'sawtooth', de: 45, a: 320, t: .65, v: .5 }, { o: 'souffle', de: 150, a: 2500, t: .65, v: .5 }, { o: 'sine', de: 140, a: 28, t: .9, d: .55, v: 1 }, { o: 'souffle', de: 1800, a: 70, t: .8, d: .55, v: .9 }],
+    /* L'ours qui grogne : une voix très grave qui roule, et le souffle de la gorge */
+    grognement: [{ o: 'grogne', de: 75, haut: 120, a: 48, t: 1.5, d: .25, v: .65 }],
     pouvoir_chercheuses: [...notes('triangle', [660, 880, 1175, 1568, 2093], .055, .16, 0.72), { o: 'souffle', de: 400, a: 5500, t: .55, v: 1 }, ...crepite(10, .7, 0.8, .15)],
     pouvoir_cafe: [{ o: 'souffle', de: 250, a: 3200, t: .6, v: 1 }, ...notes('sine', [260, 390, 310, 520, 420, 680], .07, .09, 0.8), ...crepite(14, 1.1, 0.8, .2)],
     pouvoir_onde: [{ o: 'sine', de: 170, a: 24, t: 1.1, v: 0.8 }, { o: 'square', de: 95, a: 28, t: .55, v: 0.4 }, { o: 'souffle', de: 5000, a: 70, t: 1, v: 0.8 }, { o: 'souffle', de: 1800, a: 100, t: .6, d: .14, v: 0.64 }, { o: 'sine', de: 90, a: 30, t: .6, d: .28, v: 0.56 }, ...crepite(12, .8, 0.44, .1)],
@@ -171,7 +173,20 @@
     }
   }
 
+  /* Grognement : deux dents de scie très graves, hachées par un roulement, et un souffle de gorge */
+  function grogne(de, haut, a, t, d, v) {
+    const t0 = ctx.currentTime + d, f = ctx.createBiquadFilter(), g = ctx.createGain(), rouler = ctx.createGain(), l = ctx.createOscillator(), p = ctx.createGain();
+    f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(350, t0); f.frequency.linearRampToValueAtTime(950, t0 + t * .35); f.frequency.exponentialRampToValueAtTime(250, t0 + t);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .12); g.gain.setValueAtTime(v, t0 + t * .65); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
+    rouler.gain.value = .65; l.type = 'square'; l.frequency.setValueAtTime(24, t0); l.frequency.linearRampToValueAtTime(34, t0 + t * .4); l.frequency.linearRampToValueAtTime(18, t0 + t); p.gain.value = .35; l.connect(p).connect(rouler.gain);
+    rouler.connect(f).connect(g).connect(voieBruits);
+    const sources = [1, 1.51].map(k => { const s = ctx.createOscillator(); s.type = 'sawtooth'; s.frequency.setValueAtTime(de * k, t0); s.frequency.linearRampToValueAtTime(haut * k, t0 + t * .35); s.frequency.exponentialRampToValueAtTime(a * k, t0 + t); s.connect(rouler); return s; });
+    const n = ctx.createBufferSource(), nv = ctx.createGain(); n.buffer = souffle; n.loop = true; nv.gain.value = .5; n.connect(nv).connect(rouler);
+    for (const s of [...sources, n, l]) { s.start(t0); s.stop(t0 + t + .02); }
+  }
+
   function couche({ o, de, haut, a, t, d = 0, v, vib }, hauteur) {
+    if (o === 'grogne') return grogne(de * hauteur, haut * hauteur, a * hauteur, t, d, v);
     if (o === 'miaou') return miaou(de * hauteur, haut * hauteur, a * hauteur, t, d, v, vib);
     const t0 = ctx.currentTime + d, g = ctx.createGain();
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .005); g.gain.exponentialRampToValueAtTime(.001, t0 + t);

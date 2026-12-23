@@ -4,7 +4,7 @@
    Pour en ajouter un : une entrée à la suite dans la liste du chat, et son effet dans le moteur sous la même `cle`. */
 NM.aidePouvoir = (bouton, rang = 0) => NM.tactile ? `Bouton « ${bouton} »` : rang ? 'Touche G, ou RB à la manette' : 'Touche F, ou LB à la manette';
 NM.pouvoirs = {
-  bouboule: [{ cle: 'geant', nom: 'Gros Matou', details: ["Bouboule devient un chat géant qui écrase les spectres sous ses pattes.", "Tant qu'il est géant, rien ne peut le blesser."] },
+  bouboule: [{ cle: 'geant', nom: 'Gros Matou', details: ["Bouboule devient un chat-ours géant qui écrase les spectres sous ses pattes.", "Tant qu'il est géant, rien ne peut le blesser."] },
     { cle: 'onde', nom: 'Onde de choc', details: ["Il frappe le sol de toutes ses forces : une onde part tout autour de lui.", "De grandes flammes jaillissent : les spectres sont brûlés, repoussés et sonnés."] }],
   sidonie: [{ cle: 'chercheuses', nom: 'Pelotes chercheuses', details: ["Dix pelotes enflammées jaillissent tout autour de Sidonie.", "Elles poursuivent les spectres jusqu'à les toucher et y mettent le feu."] },
     { cle: 'double', nom: 'Double pelote', details: ["Pendant 8 secondes, Sidonie lance toute seule des paires de pelotes enflammées.", "Elles visent le spectre le plus proche, et tes propres lancers sont doublés."] }],

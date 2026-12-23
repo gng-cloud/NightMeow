@@ -45,9 +45,60 @@
     }
   }
 
-  function image(...p) {
+  /* Le chat-ours du « Gros Matou » : la tête de Bouboule sur un corps d'ours, bosse, grosses pattes griffues et petite queue */
+  function dessinerOurs(d, s, k, q, b) {
+    const U = '#8a5630';
+    const visage = (x, y) => {
+      oeil(x - 6, y, 3.6, '#f0b820', 1); oeil(x + 6, y, 3.6, '#f0b820', -1);
+      P(`M${x - 12} ${y - 6} L${x - 1} ${y - 2} L${x - 2} ${y + .5} L${x - 12} ${y - 3} Z`, D, 0);
+      P(`M${x + 12} ${y - 6} L${x + 1} ${y - 2} L${x + 2} ${y + .5} L${x + 12} ${y - 3} Z`, D, 0);
+      E(x, y + 7, 8, 4.6, W, 1); E(x, y + 5, 2.6, 1.7, '#f08898', 0);
+      P(`M${x - 5} ${y + 8.5} Q${x} ${y + 15} ${x + 5} ${y + 8.5} Z`, '#7a1830', .8); L(`M${x - 3.5} ${y + 9} l1 2.6 M${x + 3.5} ${y + 9} l-1 2.6`, '#ffffff', 1.3);
+    };
+    /* La tête de chat, avec ses oreilles pointues */
+    const tete = (x, y) => {
+      P(`M${x - 13} ${y - 7} L${x - 17} ${y - 21} L${x - 3} ${y - 13} Z`, F); P(`M${x + 13} ${y - 7} L${x + 17} ${y - 21} L${x + 3} ${y - 13} Z`, F);
+      P(`M${x - 12} ${y - 10} L${x - 14} ${y - 17} L${x - 7} ${y - 13} Z`, d === 1 ? D : '#f08898', 0); P(`M${x + 12} ${y - 10} L${x + 14} ${y - 17} L${x + 7} ${y - 13} Z`, d === 1 ? D : '#f08898', 0);
+      P(`M${x} ${y - 15} C${x - 12} ${y - 15} ${x - 17} ${y - 7} ${x - 16} ${y} L${x - 21} ${y + 4} L${x - 14} ${y + 6} L${x - 16} ${y + 11} L${x - 8} ${y + 11} C${x - 4} ${y + 15} ${x + 4} ${y + 15} ${x + 8} ${y + 11} L${x + 16} ${y + 11} L${x + 14} ${y + 6} L${x + 21} ${y + 4} L${x + 16} ${y} C${x + 17} ${y - 7} ${x + 12} ${y - 15} ${x} ${y - 15} Z`, F);
+    };
+    const griffes = (x, y, r) => L(`M${x - r * .55} ${y + r * .45} l-1 4 M${x} ${y + r * .6} v4.5 M${x + r * .55} ${y + r * .45} l1 4`, '#ffffff', 1.8);
+    const patte = (x, y, r) => { E(x, y, r, r * .85, D); E(x, y + 1, r * .42, r * .34, '#f08898', 0); griffes(x, y, r); };
+    /* Debout comme un ours : deux jambes courtes et épaisses, et des bras qui pendent le long du corps */
+    const jambe = (x, haut) => { E(x, 51 - haut, 9, 9, U); patte(x, 56 - haut, 8); };
+    const bras = (x, y, c) => { P(`M${x - c * 4} ${y - 10} C${x + c * 9} ${y - 9} ${x + c * 12} ${y + 6} ${x + c * 8} ${y + 15} L${x - c * 3} ${y + 15} C${x - c * 7} ${y + 6} ${x - c * 8} ${y - 4} ${x - c * 4} ${y - 10} Z`, U); patte(x + c * 3, y + 16, 7.5); };
+    const poils = chemin => L(chemin, D, 2.2);
+    const torse = () => P(`M32 ${12 + b} C12 ${12 + b} 9 ${28 + b} 11 ${40 + b} C12 ${54 + b} 22 ${57 + b} 32 ${57 + b} C42 ${57 + b} 52 ${54 + b} 53 ${40 + b} C55 ${28 + b} 52 ${12 + b} 32 ${12 + b} Z`, U);
+
+    if (d === 0) {
+      jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4); torse(); E(32, 43 + b, 13, 12, '#b87a3e', 0);
+      if (k < 0) { bras(9, 29 + b - s * 2, -1); bras(55, 29 + b + s * 2, 1); } else bras(9, 29 + b, -1);
+      tete(32, 11 + b); L(`M32 ${-2 + b} v5 M27 ${-1 + b} l1 4 M37 ${-1 + b} l-1 4`, D, 2); visage(32, 12 + b);
+    } else if (d === 1) {
+      tete(32, 11 + b); jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4);
+      if (k < 0) { bras(9, 29 + b - s * 2, -1); bras(55, 29 + b + s * 2, 1); } else bras(9, 29 + b, -1);
+      torse(); poils(`M24 ${22 + b} l3 8 M32 ${20 + b} v10 M40 ${22 + b} l-3 8 M19 ${38 + b} l8 3 M45 ${38 + b} l-8 3`); E(32, 52 + b, 5 + q, 4.5, D);
+    } else {
+      E(11, 46 + b + q * 2, 5, 4.5, D);
+      jambe(22 + s * 5, 0);
+      P(`M30 ${13 + b} C12 ${14 + b} 8 ${30 + b} 12 ${42 + b} C15 ${54 + b} 26 ${57 + b} 34 ${56 + b} C46 ${54 + b} 48 ${44 + b} 46 ${32 + b} C45 ${20 + b} 40 ${13 + b} 30 ${13 + b} Z`, U);
+      E(37, 42 + b, 8, 11, '#b87a3e', 0); poils(`M17 ${24 + b} l6 4 M13 ${35 + b} l7 3 M17 ${45 + b} l6 2`);
+      jambe(39 - s * 5, 0);
+      tete(37, 11 + b); L(`M37 ${-2 + b} v5 M32 ${-1 + b} l1 4 M42 ${-1 + b} l-1 4`, D, 2); visage(39, 12 + b);
+      if (k < 0) bras(27 + s * 3, 29 + b, 1);
+    }
+    /* Le coup : un bras se lève et la grosse patte s'abat */
+    if (k >= 0) {
+      const r = [11, 13, 12, 9][k], vers = (x0, y0, x, y) => { T(`M${x0} ${y0} Q${(x0 + x) / 2 + 4} ${(y0 + y) / 2 - 4} ${x} ${y}`, U, 9); patte(x, y, r); };
+      if (d === 0) vers(50, 28 + b, [60, 52, 36, 50][k], [6, 40, 56, 48][k]);
+      if (d === 1) vers(50, 28 + b, [60, 50, 34, 48][k], [6, -2, 2, 18][k]);
+      if (d === 2) vers(36, 28 + b, [30, 62, 62, 52][k], [2, 26, 48, 50][k]);
+    }
+  }
+
+  function image(...p) { return dessinee(dessiner, p); }
+  function dessinee(dessin, p) {
     const [c, g] = toile(400, 384);
-    g.scale(4, 4); g.translate(18, 14); cible(g); dessiner(...p);
+    g.scale(4, 4); g.translate(18, 14); cible(g); dessin(...p);
     return pixeliser(c, PALETTE);
   }
 
@@ -83,7 +134,8 @@
     vie: 8, vitesse: 370, rayon: 34,
 
     /* Images : toile de 100 x 96, pieds à la ligne 73. Le côté gauche est le miroir du droit. */
-    echelle: 2.4, origine: [.5, 73 / 96],
+    /* « Gros Matou » prend une autre forme : les images `ours-...` */
+    echelle: 2.4, origine: [.5, 73 / 96], formeGeante: 'ours-',
     dessinerImages() {
       const images = {};
       ['bas', 'haut', 'cote'].forEach((nom, d) => {
@@ -91,6 +143,12 @@
           repos: [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * 6.283; return image(d, 0, -1, Math.sin(a) * .5, (1 - Math.cos(a)) * .8); }),
           marche: [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const s = Math.sin(i / 8 * 6.283); return image(d, s, -1, s, -Math.abs(s) * 2.5); }),
           attaque: [0, 1, 2, 3].map(k => image(d, 0, k, [-.6, .8, .5, 0][k], [2, -1, 0, 0][k])),
+        };
+        const ours = (...p) => dessinee(dessinerOurs, p);
+        images['ours-' + nom] = {
+          repos: [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * 6.283; return ours(d, 0, -1, Math.sin(a) * .5, (1 - Math.cos(a)) * .8); }),
+          marche: [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const s = Math.sin(i / 8 * 6.283); return ours(d, s, -1, s, -Math.abs(s) * 2.5); }),
+          attaque: [0, 1, 2, 3].map(k => ours(d, 0, k, [-.6, .8, .5, 0][k], [2, -1, 0, 0][k])),
         };
       });
       return images;
