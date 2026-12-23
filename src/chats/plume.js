@@ -88,7 +88,7 @@
 
     /* Attaque simple : coups de griffes très rapides */
     simple: {
-      bouton: 'Griffe', suite: .35,
+      bouton: 'Griffe', son: 'griffe', suite: .35,
       coups: [
         { elan: .04, duree: .15, portee: 120, ouverture: 1.1, degats: 8, recul: 200, force: .8 },
         { elan: .04, duree: .15, portee: 120, ouverture: 1.1, degats: 8, recul: 200, force: .8 },
@@ -98,7 +98,7 @@
 
     /* Attaque spéciale À VALIDER : une ruée éclair à travers les spectres */
     special: {
-      nom: 'Ruée éclair', bouton: 'Ruée', recharge: 4.5,
+      nom: 'Ruée éclair', bouton: 'Ruée', recharge: 4.5, son: 'ruee',
       lancer(combat, chat) {
         const ELAN = .09, COURSE = .24, FIN = .45, V = 2500;
         const proche = combat.spectreProche(chat, 700);
@@ -132,7 +132,7 @@
 
     /* Coup ultime (nom À VALIDER) : le temps ralentit et il frappe tous les spectres à la suite */
     ultime: {
-      nom: 'Surdose de café', bouton: 'CAFÉ', touches: 45,
+      nom: 'Surdose de café', bouton: 'CAFÉ', touches: 45, son: 'cafe_ultime',
       lancer(combat, chat) {
         const ELAN = .5, ECART = .085, TOURS = 3, sort = combat.nouveauSort(), vue = combat.cameras.main.worldView, x0 = chat.x, y0 = chat.y;
         const voile = combat.add.rectangle(0, 0, NM.L, NM.H, 0x3a1c04, 0).setOrigin(0).setDepth(NM.PROF.sol + 4);
@@ -150,7 +150,7 @@
               if (tour >= TOURS || !(liste = combat.spectres.filter(s => s.actif)).length) {
                 combat.effets.trainee(chat.sprite, 0xfff070); chat.x = x0; chat.y = y0; combat.lent = 1;
                 combat.tweens.add({ targets: voile, alpha: 0, duration: 250, onComplete: () => voile.destroy() });
-                combat.effets.secouer(2); return true;
+                combat.effets.secouer(2); NM.sons.jouer('cafe_final'); return true;
               }
               tour++;
             }
@@ -158,7 +158,7 @@
             const s = liste.shift(), cote = n++ % 2 ? 1 : -1;
             combat.effets.trainee(chat.sprite, 0xfff070);
             chat.x = Phaser.Math.Clamp(s.x + cote * 75, combat.decor.limites.x0, combat.decor.limites.x1); chat.y = s.y + 8; chat.orienter(cote > 0 ? Math.PI : 0);
-            combat.effets.griffure(chat, 1.5, n % 2 === 0, chat.niveaux.griffes);
+            combat.effets.griffure(chat, 1.5, n % 2 === 0, chat.niveaux.griffes); NM.sons.jouer('eclair');
             combat.coupDirect(s, { degats: 38, recul: 60, force: 1.4, etourdi: .8, ultime: sort, arret: 0 }, cote > 0 ? Math.PI : 0);
             suivant = t + ECART;
             return false;

@@ -23,6 +23,19 @@
     /* Miaou : la voix monte puis retombe, à travers un filtre qui s'ouvre et se referme */
     miaou: [{ o: 'miaou', de: 520, haut: 880, a: 430, t: .75, d: .95, v: .9 }],
     voix_mega: 'sons/mega-baffe.mp3',
+    /* Sidonie, la diva : miaulements longs qui tremblent, harpe, sifflement des pelotes qui tombent et explosions */
+    pelote: [{ o: 'triangle', de: 620, a: 180, t: .09, v: .5 }, { o: 'sine', de: 500, a: 1250, t: .12, d: .03, v: .35 }],
+    diva_pelote: [{ o: 'miaou', de: 700, haut: 1050, a: 640, t: .45, v: .8, vib: 30 }, { o: 'triangle', de: 220, a: 1100, t: .35, v: .4 }],
+    diva_ultime: [...notes('triangle', [523, 659, 784, 988, 1175, 1319, 1568, 1976], .045, .3, .35), { o: 'miaou', de: 620, haut: 1150, a: 560, t: 1.3, d: .1, v: 1, vib: 45 }],
+    sifflet: [{ o: 'sine', de: 1900, a: 480, t: .27, v: .35 }],
+    boum: [{ o: 'souffle', de: 6500, a: 180, t: .5, v: 1 }, { o: 'square', de: 240, a: 42, t: .4, v: .6 }, { o: 'triangle', de: 520, a: 60, t: .25, v: .7 }],
+    /* Plume, survoltée : petits coups secs, cris aigus et rapides */
+    griffe: [{ o: 'souffle', de: 6000, a: 1600, t: .07, v: .8 }, { o: 'triangle', de: 880, a: 1750, t: .06, v: .3 }],
+    ruee: [{ o: 'miaou', de: 1000, haut: 1500, a: 900, t: .22, v: .8 }, { o: 'sawtooth', de: 1700, a: 180, t: .28, v: .25 }, { o: 'souffle', de: 500, a: 6000, t: .25, v: .5 }],
+    cafe_ultime: [...notes('square', [880, 1320, 932, 1397, 988, 1480, 1047, 1568, 1109, 1661], .045, .07, .25),
+      ...[0, .16, .32].map((d, i) => ({ o: 'miaou', de: 900 + i * 150, haut: 1400 + i * 200, a: 850 + i * 150, t: .16, d, v: .9 })), { o: 'sawtooth', de: 180, a: 1900, t: .55, v: .25 }],
+    eclair: [{ o: 'souffle', de: 7000, a: 1200, t: .09, v: .9 }, { o: 'square', de: 1600, a: 220, t: .1, v: .35 }],
+    cafe_final: [{ o: 'souffle', de: 5000, a: 90, t: .9, v: 1 }, { o: 'sine', de: 150, a: 30, t: .8, v: 1 }, { o: 'square', de: 330, a: 50, t: .45, v: .5 }, { o: 'miaou', de: 800, haut: 1300, a: 500, t: .8, d: .25, v: .9, vib: 60 }],
     ultime_choc: [{ o: 'sine', de: 110, a: 24, t: 1.2, v: 1 }, { o: 'souffle', de: 2600, a: 60, t: 1.1, v: 1 }, { o: 'square', de: 90, a: 28, t: .5, v: .45 }],
     ultime_pret: notes('square', [523, 659, 784, 1047], .08, .16, .3),
     coup_recu: [{ o: 'sawtooth', de: 520, a: 130, t: .22, v: .42 }, { o: 'souffle', de: 1200, a: 300, t: .12, v: .4 }],
@@ -60,12 +73,14 @@
     return ctx;
   }
 
-  function miaou(de, haut, a, t, d, v) {
+  function miaou(de, haut, a, t, d, v, vib) {
     const t0 = ctx.currentTime + d, s = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.type = 'sawtooth'; s.frequency.setValueAtTime(de, t0); s.frequency.linearRampToValueAtTime(haut, t0 + t * .35); s.frequency.exponentialRampToValueAtTime(a, t0 + t);
     f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t0); f.frequency.linearRampToValueAtTime(2300, t0 + t * .4); f.frequency.exponentialRampToValueAtTime(800, t0 + t);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .08); g.gain.setValueAtTime(v, t0 + t * .6); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
     s.connect(f).connect(g).connect(voieBruits); s.start(t0); s.stop(t0 + t + .02);
+    /* vib : la voix qui tremble, en hertz d'écart */
+    if (vib) { const l = ctx.createOscillator(), p = ctx.createGain(); l.frequency.value = 8; p.gain.value = vib; l.connect(p).connect(s.frequency); l.start(t0); l.stop(t0 + t + .02); }
   }
 
   /* La voix passe devant : la musique et les bruitages s'effacent le temps qu'elle parle */
@@ -78,8 +93,8 @@
     s.start(t);
   }
 
-  function couche({ o, de, haut, a, t, d = 0, v }, hauteur) {
-    if (o === 'miaou') return miaou(de * hauteur, haut * hauteur, a * hauteur, t, d, v);
+  function couche({ o, de, haut, a, t, d = 0, v, vib }, hauteur) {
+    if (o === 'miaou') return miaou(de * hauteur, haut * hauteur, a * hauteur, t, d, v, vib);
     const t0 = ctx.currentTime + d, g = ctx.createGain();
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .005); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
     g.connect(voieBruits);

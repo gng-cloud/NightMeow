@@ -104,7 +104,7 @@
 
     /* Attaque simple : deux pelotes, puis trois en éventail */
     simple: {
-      bouton: 'Lancer', suite: .45, elan: 0, marche: .5, son: 'lancer',
+      bouton: 'Lancer', suite: .45, elan: 0, marche: .5, son: 'pelote',
       coups: [
         { elan: .08, duree: .27, portee: 600, vitesse: 1150, degats: 9, recul: 300, force: .9, eventail: [0] },
         { elan: .08, duree: .27, portee: 600, vitesse: 1150, degats: 9, recul: 300, force: .9, eventail: [0] },
@@ -115,7 +115,7 @@
 
     /* Attaque spéciale À VALIDER : une grande pelote qui ricoche de spectre en spectre */
     special: {
-      nom: 'Grande pelote', bouton: 'Pelote', recharge: 6,
+      nom: 'Grande pelote', bouton: 'Pelote', recharge: 6, son: 'diva_pelote',
       lancer(combat, chat) {
         const ELAN = .24, FIN = .45;
         const proche = combat.spectreProche(chat, 900);
@@ -138,7 +138,7 @@
 
     /* Coup ultime (nom À VALIDER) : une pluie de pelotes s'abat sur tous les spectres */
     ultime: {
-      nom: 'Tempête de pelotes', bouton: 'TEMPÊTE', touches: 36,
+      nom: 'Tempête de pelotes', bouton: 'TEMPÊTE', touches: 36, son: 'diva_ultime',
       lancer(combat, chat) {
         const ELAN = .6, PLUIE = 1.6, sort = combat.nouveauSort(), vue = combat.cameras.main.worldView;
         const voile = combat.add.rectangle(0, 0, NM.L, NM.H, 0x1a0430, 0).setOrigin(0).setDepth(NM.PROF.effets - 5);
@@ -162,8 +162,8 @@
             t += dt; chat.image = ['attaque', t < ELAN ? 0 : (t * 8 | 0) % 2 + 1];
             voile.setAlpha(Math.min(.5, t)); combat.figer(.4);
             if (t >= ELAN + salve * .36 && salve < 4) {
-              salve++; NM.sons.jouer('special_choc');
-              combat.time.delayedCall(260, () => { combat.effets.secouer(2); NM.sons.jouer('special_choc'); });
+              salve++; NM.sons.jouer('sifflet');
+              combat.time.delayedCall(260, () => { combat.effets.secouer(2); NM.sons.jouer('boum'); });
               /* Une sur chaque spectre, et d'autres au hasard pour remplir la pièce */
               for (const s of combat.spectres) if (s.actif) tomber(s.x, s.y, 45, salve === 4);
               for (let i = 0; i < 7; i++) tomber(Phaser.Math.Between(vue.x + 120, vue.right - 120), Phaser.Math.Between(400, 940), 30, false);

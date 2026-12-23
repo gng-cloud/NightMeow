@@ -127,9 +127,9 @@ NM.Chat = class {
       if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt * this.force('recharge'));
       if (avant < this.recharge && this.specialPret()) NM.sons.jouer('special_pret');
       if (!this.action?.intouchable && e.ultime && this.ultimePret()) {
-        this.jauge = 0; this.action = this.fiche.ultime.lancer(this.combat, this); NM.sons.jouer('ultime');
+        this.jauge = 0; this.action = this.fiche.ultime.lancer(this.combat, this); NM.sons.jouer(this.fiche.ultime.son ?? 'ultime');
       } else if (!this.action?.intouchable && e.special && this.specialPret()) {
-        this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
+        this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer(this.fiche.special.son ?? 'special');
       } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0 && this.charges > 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
