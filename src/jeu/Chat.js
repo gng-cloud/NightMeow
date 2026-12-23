@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -92,6 +92,15 @@ NM.Chat = class {
     };
   }
 
+  ultimePret() { return !!this.fiche.ultime && this.jauge >= this.fiche.ultime.touches; }
+
+  /* La jauge du coup ultime monte à chaque spectre touché */
+  chargerUltime(n) {
+    if (!this.fiche.ultime || !n || this.ultimePret()) return;
+    this.jauge = Math.min(this.fiche.ultime.touches, this.jauge + n);
+    if (this.ultimePret()) { NM.sons.jouer('ultime_pret'); this.combat.effets.halo(this.x, this.y - 50, 0xff60d0, 6, 700, 1); }
+  }
+
   specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
 
   blesser(x, y) {
@@ -109,7 +118,9 @@ NM.Chat = class {
       const avant = this.recharge;
       if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt * this.force('recharge'));
       if (avant < this.recharge && this.specialPret()) NM.sons.jouer('special_pret');
-      if (!this.action?.intouchable && e.special && this.specialPret()) {
+      if (!this.action?.intouchable && e.ultime && this.ultimePret()) {
+        this.jauge = 0; this.action = this.fiche.ultime.lancer(this.combat, this); NM.sons.jouer('ultime');
+      } else if (!this.action?.intouchable && e.special && this.specialPret()) {
         this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
       } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);

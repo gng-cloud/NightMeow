@@ -9,6 +9,7 @@ NM.scenes.Chargement = class extends Phaser.Scene {
       ...NM.listeChats.map(f => () => {
         const cle = Object.keys(NM.chats).find(k => NM.chats[k] === f);
         for (const [dir, anims] of Object.entries(f.dessinerImages())) for (const [anim, images] of Object.entries(anims)) images.forEach((c, i) => ajouter(`${cle}-${dir}-${anim}-${i}`, c));
+        if (f.ultime) ajouter(cle + '-ultime', f.ultime.dessiner());
       }),
       ...Object.entries(NM.spectres).map(([cle, f]) => () => {
         const [c, q] = NM.dessin.toile(130, 150); NM.dessin.cible(q); f.dessiner(q, 65, 75); ajouter('spectre-' + cle, c);

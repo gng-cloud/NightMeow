@@ -12,6 +12,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Baffe (trois coups à la suite) | A | Espace |
 | Saut écrasant (à valider) | X | Maj |
 | Dash, pour esquiver | B | E |
+| Méga Baffe, quand sa jauge est pleine | Y | R |
 | Pause | Menu | Échap |
 
 Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à jour à chaque push). Ajoutée à l'écran d'accueil, elle s'ouvre sans la barre de Safari.

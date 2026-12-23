@@ -47,9 +47,9 @@ Attaques proposées, à valider :
 | Sidonie | Lancers de pelote à distance | Grande pelote qui ricoche de spectre en spectre |
 | Plume | Coups de griffes très rapides | Ruée éclair à travers les spectres |
 
-Le coup ultime fait énormément de dégâts. Il a sa propre jauge, qui se remplit en battant des spectres, et il se vide après usage. Contre le boss, il enlève une grosse part de sa vie sans le tuer d'un coup.
+Le coup ultime fait énormément de dégâts. Il a sa propre jauge, qui se remplit chaque fois que le chat touche un spectre, et elle se vide après usage. Contre le boss, il enlève une grosse part de sa vie sans le tuer d'un coup.
 
-- Bouboule, « la Méga Baffe » (nom proposé) : une patte géante tombe du plafond et écrase la pièce.
+- Bouboule, « la Méga Baffe » (nom validé) : une patte géante tombe du plafond et écrase la pièce.
 - Sidonie, « la Tempête de pelotes » (nom proposé) : une pluie de pelotes s'abat sur tous les spectres.
 - Plume, « la Surdose de café » (nom proposé) : le temps ralentit et il frappe tous les spectres à la suite.
 

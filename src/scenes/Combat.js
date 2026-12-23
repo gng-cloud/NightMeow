@@ -37,7 +37,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
     if (this.pause) return;
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
-    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive']) if (e[a]) NM.entrees.presser(a); return; }
+    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
 
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(dt, this);
@@ -123,6 +123,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
 
+    if (!c.ultime) this.chat.chargerUltime(touches);
     if (c.onde) this.effets.halo(c.x, c.y, 0xffa040, 7, 420);
     if (!touches && !c.onde) return;
     NM.sons.jouer('impact');
@@ -130,6 +131,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (!c.onde) this.effets.onde(c.x + Math.cos(c.angle) * 90, c.y + Math.sin(c.angle) * 90, c.force * .8);
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
   }
+
+  /* Fige tous les spectres présents, même ceux qui sont en train d'apparaître */
+  figer(duree) { for (const s of this.spectres) { s.naissance = Math.min(s.naissance, 0); s.etourdi = Math.max(s.etourdi ?? 0, duree); } }
 
   vaincre(s) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
 

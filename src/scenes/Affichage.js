@@ -16,8 +16,9 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     NM.texte(this, this.m - 134, this.h + 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
     this.vague = NM.texte(this, this.d - 220, this.h + 45, '', '#f4e9c8', 10, 2.2);
     this.special = NM.texte(this, this.g + 24, this.h + 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
+    this.ultime = NM.texte(this, this.g + 24, this.h + 164, f.ultime ? f.ultime.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
     /* Bonus ramassés : en bas à gauche sur ordinateur, sous la recharge sur téléphone où le stick prend la place */
-    const xb = this.g + 50, yb = NM.tactile ? this.h + 162 : NM.H - 50;
+    const xb = this.g + 50, yb = NM.tactile ? this.h + (f.ultime ? 214 : 162) : NM.H - 50;
     this.bonus = Object.keys(NM.bonus).filter(cle => NM.bonus[cle].max).map(cle => ({ cle, image: this.add.image(0, yb, 'bonus-' + cle).setScale(2).setVisible(false), niveau: NM.texte(this, 0, yb + 6, '', '#ffe066', 11, 2).setOrigin(0, .5).setVisible(false) }));
     this.xb = xb;
     this.sommeil = combat.sommeil; this.secousse = 0;
@@ -31,10 +32,12 @@ NM.scenes.Affichage = class extends Phaser.Scene {
   boutons() {
     const g = this.stick = this.add.graphics(), e = NM.entrees, d = this.d, b = Math.min(0, 30 - NM.ecran.bas);
     const rond = (x, y, r, couleur, texte, action) => {
-      this.add.circle(x, y, r, couleur, .28).setStrokeStyle(5, 0xf4e9c8, .5).setInteractive().on('pointerdown', () => e.presser(action));
-      NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75);
+      return [this.add.circle(x, y, r, couleur, .28).setStrokeStyle(5, 0xf4e9c8, .5).setInteractive().on('pointerdown', () => e.presser(action)),
+        NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75)];
     };
     rond(d - 180, 890 + b, 120, 0xff8c30, 'Baffe', 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, 'Saut', 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
+    /* N'apparaît que quand la jauge est pleine */
+    if (this.combat.chat.fiche.ultime) this.boutonUltime = rond(d - 150, 640 + b, 105, 0xff60d0, 'MÉGA', 'ultime').map(o => o.setVisible(false));
     /* Stick : il se pose sous le pouce n'importe où dans la moitié gauche, et suit le pouce s'il sort du cercle.
        Pleine vitesse à COURSE, avant le bord du cercle, pour ne pas avoir à étirer le pouce. */
     const RAYON = 215, POUCE = 95, COURSE = 130, MORT = 20;
@@ -64,6 +67,13 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       const u = chat.recharge / chat.fiche.special.recharge, L = this.largeurVie;
       cadre(this.g + 24, this.h + 78, L, 20); g.fillStyle(u >= 1 ? 0xffe066 : chat.force('recharge') > 1 ? NM.bonus.herbe.couleur : 0xd8783c).fillRect(this.g + 29, this.h + 83, (L - 10) * u, 10);
       this.special.setColor(u >= 1 ? '#ffe066' : '#8a80b8');
+    }
+    if (chat.fiche.ultime) {
+      const u = chat.jauge / chat.fiche.ultime.touches, L = this.largeurVie, pret = u >= 1, bat = pret && Math.floor(this.time.now / 160) % 2;
+      cadre(this.g + 24, this.h + 130, L, 20); g.fillStyle(bat ? 0xffffff : 0xff60d0).fillRect(this.g + 29, this.h + 135, (L - 10) * u, 10);
+      const aide = NM.tactile ? '' : ' : Y ou R';
+      this.ultime.setText(chat.fiche.ultime.nom + (pret ? ' prête' + aide : '')).setColor(pret ? '#ff90e0' : '#8a80b8');
+      this.boutonUltime?.forEach(o => o.setVisible(pret && !c.fin)); if (bat) this.boutonUltime?.[0].setFillStyle(0xff60d0, .75); else this.boutonUltime?.[0].setFillStyle(0xff60d0, .45);
     }
     this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
       const n = chat.niveaux[b.cle];

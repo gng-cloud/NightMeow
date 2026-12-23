@@ -117,7 +117,52 @@
       },
     },
 
-    /* Coup ultime : pas encore réalisé, nom à valider. */
-    ultime: null,
+    /* Coup ultime : une patte géante tombe du plafond et écrase la pièce. La jauge se remplit à chaque spectre touché. */
+    ultime: {
+      nom: 'Méga Baffe', touches: 25,
+      /* La patte vue de dessus, au bout d'un bras assez long pour sortir de l'écran */
+      dessiner() {
+        const [c, g] = toile(960, 2000); g.scale(4, 4); cible(g);
+        P('M62 -10 C58 180 52 260 46 330 Q40 400 120 402 Q200 400 194 330 C188 260 182 180 178 -10 Z', F, 3);
+        for (let y = 20; y < 320; y += 52) { P(`M${60 - y * .03} ${y} q34 8 46 24 q-24 -4 -${47} -2 Z`, D, 0); P(`M${180 + y * .03} ${y + 20} q-34 8 -46 24 q24 -4 47 -2 Z`, D, 0); }
+        P('M40 372 Q36 330 76 322 Q120 306 164 322 Q204 330 200 372 Q206 440 120 444 Q34 440 40 372 Z', W, 3);
+        for (const [x, y] of [[50, 432], [96, 454], [144, 454], [190, 432]]) { P(`M${x - 7} ${y + 22} L${x} ${y + 44} L${x + 7} ${y + 22} Z`, '#ffffff', 2); E(x, y, 27, 29, W, 3); }
+        L('M73 414 Q72 436 74 446 M120 424 V452 M167 414 Q168 436 166 446', D, 3);
+        return pixeliser(c, PALETTE);
+      },
+      lancer(combat, chat) {
+        const ELAN = .75, CHUTE = .13, POSE = .55, LEVEE = .4, cam = combat.cameras.main, vue = cam.worldView;
+        const x = Phaser.Math.Clamp(vue.centerX, 500, NM.L - 500), y = Math.min(vue.centerY + 150, 800);
+        const voile = combat.add.rectangle(0, 0, NM.L, NM.H, 0x07041a, 0).setOrigin(0).setDepth(NM.PROF.effets - 5);
+        const ombre = combat.add.image(x, y, 'ombre').setScale(3).setAlpha(0).setDepth(NM.PROF.effets - 4);
+        const patte = combat.add.image(x, -200, 'bouboule-ultime').setOrigin(.5, .94).setScale(3.4).setDepth(NM.PROF.effets + 5);
+        combat.effets.mot(x, vue.y + 330, 'MÉGA BAFFE !', 1.5); combat.effets.halo(chat.x, chat.y - 50, 0xffc040, 7, 750, 1);
+        let t = 0, pose = false;
+        return {
+          intouchable: true,
+          maj(dt) {
+            t += dt; chat.image = ['attaque', t < ELAN ? 0 : 3];
+            if (t < ELAN) {
+              /* Tous les spectres se figent, l'ombre grandit : on sent le coup venir */
+              const u = t / ELAN; combat.figer(.5); voile.setAlpha(u * .6); ombre.setAlpha(u).setScale(3 + u * 17, 3 + u * 11); chat.tasser(1.15, .85); return false;
+            }
+            const v = (t - ELAN) / CHUTE;
+            if (v < 1) { patte.y = -200 + (y + 200) * v * v; return false; }
+            patte.y = y;
+            if (!pose) {
+              pose = true; voile.setAlpha(0); ombre.setAlpha(0);
+              combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .22, mot: 'BAAAM !!', onde: true, ultime: true });
+              combat.effets.cataclysme(x, y, 850); combat.sauterMeubles(x, y);
+              combat.tweens.add({ targets: patte, scaleX: { from: 4.3, to: 3.4 }, scaleY: { from: 2.7, to: 3.4 }, duration: 380, ease: 'Elastic.easeOut' });
+              combat.tweens.add({ targets: patte, y: -300, delay: POSE * 1000, duration: LEVEE * 1000, ease: 'Cubic.easeIn' });
+            }
+            if (t < ELAN + CHUTE + POSE) return false;
+            /* La patte remonte toute seule, le chat peut déjà repartir */
+            combat.time.delayedCall(LEVEE * 1000 + 300, () => patte.destroy()); voile.destroy(); ombre.destroy();
+            return true;
+          },
+        };
+      },
+    },
   };
 })();
