@@ -15,12 +15,13 @@ Pas encore fait : l'intro, le choix du chat, Sidonie et Plume avec leurs coups u
 - Les effets de frappe.
 - Le coup ultime de Bouboule, « la Méga Baffe », dont la jauge monte à chaque spectre touché.
 - Un seul dash avec recharge pour Bouboule, plusieurs d'affilée pour Plume.
+- La musique : une boucle 8 bits originale, préférée au morceau Suno dont la formule gratuite interdit l'usage commercial.
 - Le titre « Nightmeow » et le logo à lettres souples.
 
 ## Encore à valider
 
 - Les bonus laissés par les spectres, ajoutés à ma demande : la liste, leur effet et leur fréquence sont un premier essai. Bouboule est passé de 5 à 8 cœurs, le jeu étant trop difficile. Avec 8 cœurs et des bonus discrets, c'était un peu trop facile et les bonus ne se sentaient pas : les bonus sont devenus plus forts et visibles sur le chat, et les vagues plus fournies.
-- La musique « Guardian of the Night » (Suno, formule gratuite, usage non commercial) et les bruitages d'arcade générés par le code, faciles à remplacer.
+- Les bruitages d'arcade générés par le code, faciles à remplacer.
 - Les attaques spéciales, et les noms des coups ultimes de Sidonie et Plume. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
 
 ## Maquettes faites dans la conversation

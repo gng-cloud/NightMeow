@@ -34,8 +34,8 @@
     defaite: notes('triangle', [392, 330, 262, 196], .22, .32, .5),
     boss: [{ o: 'sawtooth', de: 90, a: 45, t: .9, v: .6 }],
   };
-  /* Boucle en secondes : la fin du morceau s'éteint, on repart juste avant. */
-  const MUSIQUES = { gardien: { fichier: 'sons/guardian-of-the-night.m4a', debut: 0, fin: 102.4 } };
+  /* duree : longueur exacte de la boucle, en secondes */
+  const MUSIQUES = { examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 } };
   const VOLUME = { musique: .34, bruitages: .5 };
 
   let ctx = null, sortie, voieMusique, voieBruits, souffle, voulue = null, enCours = null, secours = null, muet = false;
@@ -78,8 +78,10 @@
     try {
       const son = await charger(m.fichier);
       if (voulue !== nom) return;
-      const s = ctx.createBufferSource(); s.buffer = son; s.loop = true; s.loopStart = m.debut; s.loopEnd = Math.min(m.fin, son.duration);
-      s.connect(voieMusique); s.start(0, m.debut); enCours = { nom, source: s };
+      const s = ctx.createBufferSource(); s.buffer = son; s.loop = true; 
+      /* Certains navigateurs gardent le petit silence que l'AAC ajoute au début : on le saute pour que la boucle soit nette */
+      s.loopStart = son.duration > m.duree + .015 ? 1024 / 44100 : 0; s.loopEnd = Math.min(s.loopStart + m.duree, son.duration);
+      s.connect(voieMusique); s.start(0, s.loopStart); enCours = { nom, source: s };
     } catch {
       /* Page ouverte par double-clic : le navigateur refuse de lire le fichier en mémoire, un lecteur ordinaire prend le relais. */
       secours = new Audio(m.fichier); secours.loop = true; secours.volume = VOLUME.musique; secours.muted = muet; secours.play().catch(() => { enCours = null; });

@@ -34,4 +34,4 @@ Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vi
 
 ## Musique
 
-« Guardian of the Night » a été créée avec la formule gratuite de Suno, convertie en AAC pour Safari. Ses [conditions](https://suno.com/terms) la limitent à un usage personnel et non commercial : il faudra la remplacer avant de vendre le jeu ou d'en tirer de l'argent. Pour changer de morceau, déposer le fichier dans `sons/` et l'indiquer dans `MUSIQUES`, en haut de `src/sons.js`.
+La boucle 8 bits est une composition originale faite pour le jeu. Pour changer de morceau, déposer le fichier dans `sons/` et l'indiquer dans `MUSIQUES`, en haut de `src/sons.js`, avec sa durée exacte.
