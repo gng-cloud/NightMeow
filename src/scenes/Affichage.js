@@ -31,14 +31,19 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75);
     };
     rond(d - 180, 890 + b, 120, 0xff8c30, 'Baffe', 'attaque'); rond(d - 430, 960 + b, 90, 0x6f8cff, 'Saut', 'special'); rond(d - 390, 755 + b, 80, 0x60c8e0, 'Dash', 'esquive'); rond(d - 80, this.h + 150, 50, 0x8a80b8, 'II', 'pause');
+    /* Stick : il se pose sous le pouce n'importe où dans la moitié gauche, et suit le pouce s'il sort du cercle.
+       Pleine vitesse à COURSE, avant le bord du cercle, pour ne pas avoir à étirer le pouce. */
+    const RAYON = 215, POUCE = 95, COURSE = 130, MORT = 20;
     let doigt = null, x0 = 0, y0 = 0;
-    const tracer = (x, y) => { g.clear().fillStyle(0xf4e9c8, .14).fillCircle(x0, y0, 130).lineStyle(5, 0xf4e9c8, .4).strokeCircle(x0, y0, 130).fillStyle(0xf4e9c8, .45).fillCircle(x, y, 58); };
-    const repos = () => { doigt = null; x0 = this.g + 260; y0 = 850 + b; e.stick.x = e.stick.y = 0; tracer(x0, y0); };
+    const tracer = (x, y) => { g.clear().fillStyle(0xf4e9c8, .13).fillCircle(x0, y0, RAYON).lineStyle(6, 0xf4e9c8, .4).strokeCircle(x0, y0, RAYON).fillStyle(0xf4e9c8, .45).fillCircle(x, y, POUCE); };
+    const repos = () => { doigt = null; x0 = this.g + 280; y0 = 810 + b; e.stick.x = e.stick.y = 0; tracer(x0, y0); };
     this.input.on('pointerdown', p => { if (this.combat.fin) e.presser('valider'); if (doigt === null && p.x < this.m) { doigt = p.id; x0 = p.x; y0 = p.y; tracer(x0, y0); } });
     this.input.on('pointermove', p => {
       if (p.id !== doigt) return;
-      const dx = p.x - x0, dy = p.y - y0, n = Math.hypot(dx, dy), k = Math.min(n, 130) / (n || 1);
-      e.stick.x = n > 18 ? dx * k / 130 : 0; e.stick.y = n > 18 ? dy * k / 130 : 0; tracer(x0 + dx * k, y0 + dy * k);
+      const dx = p.x - x0, dy = p.y - y0, n = Math.hypot(dx, dy) || 1, v = n > MORT ? Math.min(n, COURSE) / COURSE : 0;
+      e.stick.x = dx / n * v; e.stick.y = dy / n * v;
+      if (n > RAYON) { x0 = p.x - dx / n * RAYON; y0 = p.y - dy / n * RAYON; }
+      tracer(p.x, p.y);
     });
     const lever = p => { if (p.id === doigt) repos(); };
     this.input.on('pointerup', lever); this.input.on('pointerupoutside', lever);
