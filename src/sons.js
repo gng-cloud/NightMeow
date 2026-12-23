@@ -68,6 +68,12 @@
     roulette: [{ o: 'sawtooth', de: 1500, a: 2300, t: .45, v: .16 }, { o: 'square', de: 2100, a: 1700, t: .45, v: .08 }],
     aiguille: [{ o: 'triangle', de: 2400, a: 600, t: .12, v: .35 }],
     reflet: notes('sine', [1568, 2093, 2637], .04, .14, .25),
+    /* Le cauchemar du jardin */
+    tonnerre: [{ o: 'souffle', de: 5000, a: 60, t: 1.3, v: 1 }, { o: 'sine', de: 90, a: 28, t: 1.1, v: .8 }],
+    croa: [{ o: 'sawtooth', de: 420, a: 260, t: .16, v: .3 }, { o: 'sawtooth', de: 390, a: 230, t: .18, d: .2, v: .3 }],
+    terre: [{ o: 'souffle', de: 900, a: 90, t: .4, v: .8 }, { o: 'sine', de: 140, a: 50, t: .3, v: .5 }],
+    graines: [{ o: 'square', de: 900, a: 300, t: .09, v: .2 }, { o: 'souffle', de: 4000, a: 900, t: .1, v: .3 }],
+    paille: [{ o: 'souffle', de: 3000, a: 1200, t: .25, v: .35 }],
     /* Le cauchemar de la cave */
     toile: [{ o: 'souffle', de: 3200, a: 900, t: .16, v: .35 }, { o: 'sine', de: 900, a: 300, t: .16, v: .25 }],
     englue: [{ o: 'triangle', de: 200, a: 90, t: .25, v: .5 }, { o: 'souffle', de: 900, a: 200, t: .2, v: .4 }],

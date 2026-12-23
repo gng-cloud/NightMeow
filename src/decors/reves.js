@@ -51,6 +51,15 @@
     for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { disc(x, y, 12, 10, '#140c18'); disc(x + 9, y + 6, 8, 7, '#241420'); disc(x - 3, y - 3, 3, 3, '#ff6020'); }
   }
 
+  /* Les souvenirs du jardin : outils, pots de fleurs et citrouilles */
+  function champ(q) {
+    for (const [x, y] of [[70, 90], [190, 46], [430, 70], [606, 140], [36, 240], [590, 250], [120, 338], [500, 342]]) {
+      q.save(); q.translate(x, y); q.rotate(rnd() * 1.6 - .8); R(-9, -2, 18, 14, '#c06840'); R(-11, -6, 22, 5, '#e08850'); R(-1, -18, 2, 12, '#3f9a48'); disc(0, -19, 6, 6, rnd() > .5 ? '#ff6890' : '#ffe066'); disc(0, -19, 2, 2, '#8a3c20'); q.restore();
+    }
+    for (const [x, y, a] of [[150, 100, .5], [480, 36, -.4], [320, 60, .1]]) { q.save(); q.translate(x, y); q.rotate(a); R(-28, -2, 44, 4, '#a86c38'); R(16, -9, 4, 18, '#8a86a8'); for (const i of [-9, -1, 7]) R(20, i, 9, 3, '#c4c0d8'); q.restore(); }
+    for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { disc(x - 5, y, 9, 10, '#e86818'); disc(x + 5, y, 9, 10, '#c85010'); disc(x, y, 7, 11, '#ff8020'); R(x - 1, y - 15, 3, 6, '#386020'); }
+  }
+
   const fabriquer = souvenirs => NM.fabriquerDecor({
     lumiere, fond: q => fond(q, souvenirs), meubles: {},
     limites: { x0: 180, x1: 1740, y0: 420, y1: 940 },
@@ -64,4 +73,5 @@
   NM.decors.reves = fabriquer(ecole);
   NM.decors.cabinet = fabriquer(cabinet);
   NM.decors.chaufferie = fabriquer(chaufferie);
+  NM.decors.champ = fabriquer(champ);
 })();

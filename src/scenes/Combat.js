@@ -93,7 +93,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.flaques = this.flaques.filter(f => f.vie > 0);
     this.tremper(dt);
     this.depetrer(dt);
-    if (!this.fin) { if (this.sortie) this.guetterSortie(); else this.conduireVagues(dt); }
+    /* Le boss battu à cette image : c'est la mise en scène qui clôt la partie, sinon les points de victoire comptaient deux fois */
+    if (!this.fin && !this.triomphe) { if (this.sortie) this.guetterSortie(); else this.conduireVagues(dt); }
   }
 
   /* --- vagues --- */
@@ -207,7 +208,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       o.setScale(Math.min(4.6, large * .86 / o.width, 240 / o.height)).setText('');
       m.bulle = { fond, o, mots };
       /* Le jeu baisse tout seul la musique pendant qu'une voix parle */
-      NM.sons.jouer(s.fiche.entree.voix);
+      if (s.fiche.entree.voix) NM.sons.jouer(s.fiche.entree.voix);
     }
     if (m.bulle) {
       m.bulle.o.setText(m.bulle.mots.slice(0, Math.floor((t - 3.8) * 17)));
@@ -222,7 +223,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   /* Le boss s'évapore : tout ce qu'il avait appelé disparaît avec lui */
   vaincreBoss(s) {
-    for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); }
+    for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); o.carotte?.destroy(); o.fil?.destroy(); }
     for (const g of this.encres) g.vie = 0;
     for (const f of this.flaques) f.image.destroy();
     this.flaques = [];
@@ -418,6 +419,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   vaincre(s) {
     s.parti = true; this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu');
     this.marquer(s);
+    s.fiche.mourir?.(s, this);
     if (s.fiche.boss) this.vaincreBoss(s); else this.laisserBonus(s);
   }
 

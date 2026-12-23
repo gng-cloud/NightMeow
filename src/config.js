@@ -15,11 +15,11 @@ NM.difficultes = [
   { nom: 'Nuit blanche', texte: 'Pour les bons chats', nombre: 1.9, vie: 2.2, allure: 1.38, sommeil: 1.85, coeurs: -2 },
 ];
 
-/* Pour essayer sans tout rejouer : ?niveau=2 ou ?niveau=3 ouvre ce niveau après le choix du chat, &salle=4 va droit à sa
-   quatrième salle (le boss) ; &salle=diplome, &salle=sourire et &salle=cave montrent les trois photos. */
+/* Pour essayer sans tout rejouer : ?niveau=2, 3 ou 4 ouvre ce niveau après le choix du chat, &salle=4 va droit à sa
+   quatrième salle (le boss) ; &salle=diplome, &salle=sourire, &salle=cave et &salle=jardin montrent les photos. */
 NM.essai = (() => {
   const p = new URLSearchParams(location.search), monde = Number(p.get('niveau')) - 1, salle = p.get('salle');
-  return monde === 1 || monde === 2 ? { monde, piece: Phaser.Math.Clamp((Number(salle) || 1) - 1, 0, 3), photo: ['diplome', 'sourire', 'cave'].includes(salle) ? salle : null } : null;
+  return [1, 2, 3].includes(monde) ? { monde, piece: Phaser.Math.Clamp((Number(salle) || 1) - 1, 0, 3), photo: ['diplome', 'sourire', 'cave', 'jardin'].includes(salle) ? salle : null } : null;
 })();
 
 /* Texte façon pixel : écrit petit puis agrandi. */
@@ -30,4 +30,4 @@ NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.
   }).setOrigin(.5).setScale(echelle);
 
 /* Affichée sur l'accueil. À changer à chaque mise en ligne, avec les ?v= d'index.html, pour que le navigateur ne garde pas l'ancienne version. */
-NM.version = '1.25';
+NM.version = '1.26';

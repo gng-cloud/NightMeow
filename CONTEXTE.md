@@ -12,6 +12,8 @@ La version 1.22 met les musiques que j'ai choisies pour le monde 3 : « Sur la p
 
 La version 1.25 ajoute les pouvoirs offerts, à ma demande : un nouveau tous les deux niveaux, gardé ensuite, le premier avant la cave. Les trois premiers sont des propositions, à valider : Bouboule géant (mon idée), les pelotes chercheuses de Sidonie, la traînée de café de Plume. Pas encore joués par une personne.
 
+La version 1.26 ajoute le monde 4, le cauchemar du jardin, lancé le 23 décembre : l'épouvantail vu par la fenêtre, le jardin de nuit, le potager, la chambre puis le monde des rêves, et à la fin une image de l'humain et de son chat qui jardinent en plein soleil. Les spectres (corbeaux, chauves-souris, taupes, citrouilles, lucioles) et les trois attaques de l'épouvantail sont ceux que j'ai validés. La réplique écrite du boss, l'équilibrage et l'ombre d'épouvantail vers laquelle les lucioles attirent dans les salles sont des propositions. Les musiques du monde 1 sont là en attendant que je choisisse parmi les propositions ; pas de voix pour le boss sans mon accord. Pas encore joué par une personne.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
