@@ -20,9 +20,8 @@
     special_pret: notes('triangle', [740, 1110], .06, .12, .35),
     ultime: [{ o: 'sawtooth', de: 70, a: 420, t: .8, v: .32 }, { o: 'square', de: 140, a: 850, t: .8, v: .16 }, { o: 'souffle', de: 200, a: 3000, t: .85, v: .3 }],
     /* Miaou : la voix monte puis retombe, à travers un filtre qui s'ouvre et se referme */
-    miaou: [{ o: 'miaou', de: 520, haut: 880, a: 430, t: .75, d: .12, v: .9 }],
-    /* La voix « Méga baffe ! » : remplacer [] par le chemin du fichier choisi, par exemple 'sons/mega-baffe.m4a' */
-    voix_mega: [],
+    miaou: [{ o: 'miaou', de: 520, haut: 880, a: 430, t: .75, d: .95, v: .9 }],
+    voix_mega: 'sons/mega-baffe.mp3',
     ultime_choc: [{ o: 'sine', de: 110, a: 24, t: 1.2, v: 1 }, { o: 'souffle', de: 2600, a: 60, t: 1.1, v: 1 }, { o: 'square', de: 90, a: 28, t: .5, v: .45 }],
     ultime_pret: notes('square', [523, 659, 784, 1047], .08, .16, .3),
     coup_recu: [{ o: 'sawtooth', de: 520, a: 130, t: .22, v: .42 }, { o: 'souffle', de: 1200, a: 300, t: .12, v: .4 }],
@@ -102,7 +101,7 @@
   }
 
   /* Les navigateurs n'autorisent le son qu'après un geste : chaque appui réveille le son s'il dort. */
-  const reveiller = () => { if (!ouvrir()) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); lancerMusique(); };
+  const reveiller = () => { if (!ouvrir()) return; if (ctx.state !== 'running') ctx.resume().catch(() => {}); lancerMusique(); for (const r of Object.values(BRUITAGES)) if (typeof r === 'string') charger(r).catch(() => {}); };
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, reveiller, { capture: true, passive: true });
   /* Silence quand on quitte la page ou qu'on verrouille le téléphone */
   document.addEventListener('visibilitychange', () => {
@@ -128,7 +127,9 @@
       dernier[nom] = ctx.currentTime;
       const hauteur = .94 + Math.random() * .12;
       if (Array.isArray(r)) r.forEach(c => couche(c, c.o === 'souffle' || r.length < 3 ? hauteur : 1));
-      else charger(r).then(b => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(voieBruits); s.start(); }).catch(() => {});
+      else charger(r).then(b => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 1.8; s.connect(g).connect(voieBruits); s.start(); })
+        /* Page ouverte par double-clic : comme pour la musique, un lecteur ordinaire prend le relais */
+        .catch(() => new Audio(r).play().catch(() => {}));
     },
     musique(nom) { voulue = nom; if (nom) lancerMusique(); else { enCours?.source?.stop(); secours?.pause(); enCours = null; } },
     /* Pour les tests */

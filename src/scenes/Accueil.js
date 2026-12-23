@@ -14,6 +14,8 @@ NM.scenes.Accueil = class extends Phaser.Scene {
     this.tweens.add({ targets: t, alpha: .25, duration: 700, yoyo: true, repeat: -1 });
     if (!NM.tactile) NM.texte(this, NM.L / 2, 950, 'Manette : stick, A baffe, X saut écrasant, B dash, Y Méga Baffe\nClavier : flèches ou ZQSD, Espace baffe, Maj saut écrasant, E dash, R Méga Baffe, M son', '#b8b0e0', 11, 2.4).setDepth(NM.PROF.ecran + 1);
     if (!NM.tactile) this.aideSon = NM.texte(this, NM.L / 2, 1035, 'Clique une fois dans la page pour avoir le son', '#6fe6ff', 11, 2.4).setDepth(NM.PROF.ecran + 1);
+    /* Mention demandée par la licence de la base de voix utilisée pour « Méga baffe ! » */
+    NM.texte(this, NM.L - 20, NM.H - 14, 'Voix : Chatterbox, d\'après CREMA-D (licence ODbL)', '#8a84b8', 7, 2).setOrigin(1, 1).setDepth(NM.PROF.ecran + 1);
     NM.entrees.vider();
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
   }
