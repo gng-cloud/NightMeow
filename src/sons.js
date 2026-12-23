@@ -35,6 +35,7 @@
     fanfare_boss: 'sons/fanfare-boss.mp3',
     voix_titre: 'sons/night-meow.mp3',
     voix_boss: 'sons/boss-zero.mp3',
+    voix_dentiste: 'sons/boss-dentiste.mp3',
     /* Sidonie, la diva : miaulements longs qui tremblent, harpe, sifflement des pelotes qui tombent et explosions */
     pelote: [{ o: 'triangle', de: 620, a: 180, t: .09, v: .5 }, { o: 'sine', de: 500, a: 1250, t: .12, d: .03, v: .35 }],
     diva_pelote: [{ o: 'miaou', de: 700, haut: 1050, a: 640, t: .45, v: .8, vib: 30 }, { o: 'triangle', de: 220, a: 1100, t: .35, v: .4 }],
@@ -182,8 +183,6 @@
         /* Page ouverte par double-clic : comme pour la musique, un lecteur ordinaire prend le relais */
         .catch(() => new Audio(r).play().catch(() => {}));
     },
-    /* Baisse la musique le temps d'une réplique qui n'a pas d'enregistrement */
-    baisser(duree) { if (ctx) effacer(voieMusique, VOLUME.musique, duree); },
     musique(nom) { voulue = nom; if (nom) lancerMusique(); else { enCours?.source?.stop(); secours?.pause(); enCours = null; } },
     /* Pour les tests */
     etat: () => ({ contexte: ctx?.state, musique: enCours?.nom, boucle: !!enCours?.source, secours: !!secours && !secours.paused, muet }),

@@ -204,11 +204,6 @@ NM.scenes.Combat = class extends Phaser.Scene {
       m.bulle = { fond, o, mots };
       /* Le jeu baisse tout seul la musique pendant qu'une voix parle */
       NM.sons.jouer(s.fiche.entree.voix);
-      /* Sans enregistrement, la musique se baisse quand même et un babil accompagne la bulle */
-      if (s.fiche.entree.voix === 'parole') {
-        NM.sons.baisser(s.fiche.entree.parole);
-        for (let i = 1; i < s.fiche.entree.parole - .5; i++) this.time.delayedCall(i * 900, () => NM.sons.jouer('parole'));
-      }
     }
     if (m.bulle) {
       m.bulle.o.setText(m.bulle.mots.slice(0, Math.floor((t - 3.8) * 17)));
