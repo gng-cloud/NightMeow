@@ -14,6 +14,8 @@
     },
     maj(s, dt, combat) {
       const c = combat.chat, dx = c.x - s.x, dy = c.y - s.y, d = Math.hypot(dx, dy) || 1;
+      /* La plupart des réveils vont sonner aux oreilles du dormeur, sauf si le chat passe tout près */
+      if (s.veilleur && d > 190 && s.etat !== 'sonne' && s.etat !== 'charge') { return s.assaillirDormeur(dt * .55, combat, 5, 1); }
       s.minuteur -= dt;
       if (s.etat === 'sonne') {
         s.tremble = 9;

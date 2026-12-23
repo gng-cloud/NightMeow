@@ -26,8 +26,9 @@
         s.vers(s.cap[0], s.cap[1], dt, 640); s.elan -= dt;
         if (s.toucheChat(combat, -12)) combat.blesserChat(s.x, s.y);
         if (s.elan <= 0) { s.etat = 'plane'; s.repos = Phaser.Math.FloatBetween(1.4, 2.4); }
-      } else if (d < 240 && s.repos <= 0) { s.etat = 'guette'; s.elan = .38; combat.effets.bulle(s, '!'); }
-      else s.assaillirDormeur(dt, combat, 2, 1.8);
+      } /* La plupart des copies visent le dormeur et ne sautent sur le chat que s'il leur barre la route */
+      else if (d < (s.veilleur ? 130 : 240) && s.repos <= 0) { s.etat = 'guette'; s.elan = .38; combat.effets.bulle(s, '!'); }
+      else s.assaillirDormeur(dt, combat, 3, 1.6);
     },
   };
 })();

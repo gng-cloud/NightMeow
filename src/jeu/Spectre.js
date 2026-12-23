@@ -2,7 +2,7 @@
 NM.Spectre = class {
   constructor(combat, cle, x, y) {
     const f = NM.spectres[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: Math.round(f.vie * (combat.piece.renfort?.[combat.vague] ?? 1)), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, allure: combat.piece.allure?.[combat.vague] ?? 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: Math.round(f.vie * (combat.piece.renfort?.[combat.vague] ?? 1)), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, veilleur: Math.random() < .7, allure: combat.piece.allure?.[combat.vague] ?? 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.2).setDepth(NM.PROF.sol + 1).setAlpha(0);
     this.sprite = combat.add.image(x, y, 'spectre-' + cle).setOrigin(.5, .9).setAlpha(0);
   }
