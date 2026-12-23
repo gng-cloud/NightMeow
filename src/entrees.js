@@ -21,6 +21,9 @@
   addEventListener('keyup', e => tenues.delete(TOUCHES[e.code]));
   addEventListener('blur', () => tenues.clear());
 
+  /* Certaines pages intégrées interdisent la manette : le jeu continue alors au clavier. */
+  const manettes = () => { try { return navigator.getGamepads?.() ?? []; } catch { return []; } };
+
   NM.entrees = {
     stick: { x: 0, y: 0 },
     presser(action) { appuis.add(action); },
@@ -29,7 +32,7 @@
       let x = this.stick.x + tenues.has('droite') - tenues.has('gauche');
       let y = this.stick.y + tenues.has('bas') - tenues.has('haut');
       const maintenant = {};
-      for (const m of navigator.getGamepads?.() ?? []) {
+      for (const m of manettes()) {
         if (!m?.connected) continue;
         if (Math.hypot(m.axes[0], m.axes[1]) > .25) { x += m.axes[0]; y += m.axes[1]; }
         const b = i => m.buttons[i]?.pressed ? 1 : 0;
