@@ -54,7 +54,7 @@
   /* duree : longueur exacte de la boucle, en secondes */
   const MUSIQUES = {
     examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 },
-    boss: { fichier: 'sons/nightmeow-boss-8bits.m4a', duree: 48 },
+    boss: { fichier: 'sons/nightmeow-boss2-8bits.m4a', duree: 40.8511 },
   };
   const VOLUME = { musique: .34, bruitages: .5 };
 
