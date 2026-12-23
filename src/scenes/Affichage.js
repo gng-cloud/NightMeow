@@ -26,7 +26,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.titre = NM.texte(this, this.m, 440, '', '#ffe066', 16, 5.5).setVisible(false);
     this.detail = NM.texte(this, this.m, 590, '', '#f4e9c8', 12, 3).setVisible(false);
     this.invite = NM.texte(this, this.m, 730, '', '#b8b0e0', 11, 2.8).setVisible(false);
-    if (NM.tactile) this.boutons();
+    if (NM.tactile) this.boutons(); else this.aideSon = NM.texte(this, this.m, NM.H - 28, 'Clique une fois dans la page pour avoir le son', '#6fe6ff', 10, 2);
   }
 
   boutons() {
@@ -76,6 +76,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.ultime.setText(chat.fiche.ultime.nom + (pret ? ' prête' + aide : '')).setColor(pret ? '#ff90e0' : '#8a80b8');
       this.boutonUltime?.forEach(o => o.setVisible(pret && !c.fin)); if (bat) this.boutonUltime?.[0].setFillStyle(0xff60d0, .75); else this.boutonUltime?.[0].setFillStyle(0xff60d0, .45);
     }
+    this.aideSon?.setVisible(NM.sons.bloque);
     this.boutonSon?.forEach(o => o.setAlpha(NM.sons.muet ? .35 : .85));
     this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
       const n = chat.niveaux[b.cle];

@@ -81,6 +81,37 @@ NM.Effets = class {
     this.halo(c.x, c.y - 45, f.couleur, 6, 650, 1); this.onde(c.x, c.y, 1.6); this.etincelles.explode(36, c.x, c.y - 50); c.tasser(.65, 1.45); c.eclat = .12;
   }
 
+  /* Début d'une vague : la pièce tremble et rougit un instant */
+  debutVague() {
+    const s = this.scene;
+    s.cameras.main.shake(260, .006);
+    this.ephemere(s.add.rectangle(0, 0, NM.L, NM.H, 0xff2850, .22).setOrigin(0).setDepth(NM.PROF.ecran - 1), { alpha: 0 }, 600);
+  }
+
+  /* Impact de la Méga Baffe : éclair blanc, ondes qui traversent la pièce, sol fendu de partout, débris et secousses */
+  megaImpact(x, y) {
+    const s = this.scene, P = NM.PROF;
+    this.cataclysme(x, y, 850);
+    this.ephemere(s.add.rectangle(0, 0, NM.L, NM.H, 0xffffff, .85).setOrigin(0).setDepth(P.ecran), { alpha: 0 }, 420, 'Quad.easeIn');
+    for (let i = 0; i < 5; i++) s.time.delayedCall(i * 110, () => {
+      this.ephemere(s.add.image(x, y, 'onde').setScale(1).setDepth(P.effets - 3).setTint(i % 2 ? 0xffffff : 0xffc040), { scale: 24 - i * 2, alpha: 0 }, 620, 'Cubic.easeOut');
+    });
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.283 + .3, fx = x + Math.cos(a) * 520, fy = y + Math.sin(a) * 260;
+      s.time.delayedCall(70 + i * 30, () => {
+        const f = s.add.image(fx, fy, 'fissures').setScale(2.6).setAngle(Math.random() * 360).setDepth(P.effetsSol - 1);
+        s.tweens.add({ targets: f, alpha: 0, delay: 1600, duration: 900, onComplete: () => f.destroy() });
+        this.halo(fx, fy - 40, 0xff7020, 4, 500, .9); this.nuage.explode(9, fx, fy); this.eclats.explode(6, fx, fy); this.papiers.explode(5, fx, fy - 30);
+        this.etincelles.explode(14, fx, fy - 30);
+      });
+    }
+    for (let i = -2; i <= 2; i++) this.ephemere(s.add.image(x + i * 230, y - 40 - Math.abs(i) * 60, 'etoile').setScale(2).setDepth(P.effets + 3), { scale: 9, alpha: 0, angle: 40 * i }, 380);
+    s.cameras.main.shake(900, .03, true);
+    s.tweens.add({ targets: s.cameras.main, zoom: { from: s.cameras.main.zoom * 1.07, to: s.cameras.main.zoom }, duration: 450, ease: 'Cubic.easeOut' });
+    const t = NM.texte(s, x, y - 260, 'BOUM !!', '#ffe066', 15, 1).setAngle(-8).setDepth(P.textes + 2);
+    s.tweens.chain({ targets: t, tweens: [{ scale: 11, duration: 130, ease: 'Back.easeOut' }, { scale: 9, duration: 110 }, { alpha: 0, delay: 650, duration: 300 }], onComplete: () => t.destroy() });
+  }
+
   dissiper(s) {
     this.ames.explode(26, s.x, s.y - 60); this.papiers.explode(9, s.x, s.y - 60); this.halo(s.x, s.y - 60, s.fiche.lueur, 2.6, 380);
     const i = this.scene.add.image(s.sprite.x, s.sprite.y, s.sprite.texture.key).setOrigin(.5, .9).setScale(s.sprite.scaleX, s.sprite.scaleY).setDepth(s.y).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);

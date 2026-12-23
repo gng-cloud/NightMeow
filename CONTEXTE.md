@@ -22,6 +22,7 @@ Pas encore fait : l'intro, le choix du chat, Sidonie et Plume avec leurs coups u
 
 - Les bonus laissés par les spectres, ajoutés à ma demande : la liste, leur effet et leur fréquence sont un premier essai. Bouboule est passé de 5 à 8 cœurs, le jeu étant trop difficile. Avec 8 cœurs et des bonus discrets, c'était un peu trop facile et les bonus ne se sentaient pas : les bonus sont devenus plus forts et visibles sur le chat, et les vagues plus fournies.
 - Les bruitages d'arcade générés par le code, faciles à remplacer.
+- Huit vagues en groupes, de plus en plus nombreuses (demandé le 23 décembre), et une Méga Baffe avec beaucoup d'effets, un miaou et une voix « Méga baffe ! » (voix en cours).
 - Les attaques spéciales, et les noms des coups ultimes de Sidonie et Plume. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
 
 ## Maquettes faites dans la conversation

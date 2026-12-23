@@ -40,7 +40,7 @@
         for (const i in MANETTE) if (b(i)) {
           const cle = m.index + ':' + i;
           maintenant[cle] = true;
-          if (!avant[cle]) appuis.add(MANETTE[i]);
+          if (!avant[cle]) { appuis.add(MANETTE[i]); if (NM.sons.bloque) NM.sons.reveiller(); }
         }
       }
       avant = maintenant;

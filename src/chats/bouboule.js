@@ -151,8 +151,9 @@
             patte.y = y;
             if (!pose) {
               pose = true; NM.sons.jouer('ultime_choc'); voile.setAlpha(0); ombre.setAlpha(0);
-              combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .22, mot: 'BAAAM !!', onde: true, ultime: true });
-              combat.effets.cataclysme(x, y, 850); combat.sauterMeubles(x, y);
+              combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .3, onde: true, ultime: true });
+              combat.effets.megaImpact(x, y); combat.sauterMeubles(x, y); NM.sons.jouer('miaou'); NM.sons.jouer('voix_mega');
+              combat.time.delayedCall(260, () => { combat.sauterMeubles(x, y); NM.sons.jouer('special_choc'); });
               combat.tweens.add({ targets: patte, scaleX: { from: 4.3, to: 3.4 }, scaleY: { from: 2.7, to: 3.4 }, duration: 380, ease: 'Elastic.easeOut' });
               combat.tweens.add({ targets: patte, y: -300, delay: POSE * 1000, duration: LEVEE * 1000, ease: 'Cubic.easeIn' });
             }

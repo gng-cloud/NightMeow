@@ -1,6 +1,6 @@
 # Nightmeow
 
-Premier prototype jouable : Bouboule défend la chambre contre quatre vagues de spectres, avec musique et bruitages.
+Premier prototype jouable : Bouboule défend la chambre contre huit vagues de spectres, avec musique et bruitages.
 
 ## Jouer
 

@@ -19,6 +19,10 @@
     special_choc: [{ o: 'sine', de: 130, a: 32, t: .6, v: 1 }, { o: 'souffle', de: 1500, a: 90, t: .55, v: .8 }],
     special_pret: notes('triangle', [740, 1110], .06, .12, .35),
     ultime: [{ o: 'sawtooth', de: 70, a: 420, t: .8, v: .32 }, { o: 'square', de: 140, a: 850, t: .8, v: .16 }, { o: 'souffle', de: 200, a: 3000, t: .85, v: .3 }],
+    /* Miaou : la voix monte puis retombe, à travers un filtre qui s'ouvre et se referme */
+    miaou: [{ o: 'miaou', de: 520, haut: 880, a: 430, t: .75, d: .12, v: .9 }],
+    /* La voix « Méga baffe ! » : remplacer [] par le chemin du fichier choisi, par exemple 'sons/mega-baffe.m4a' */
+    voix_mega: [],
     ultime_choc: [{ o: 'sine', de: 110, a: 24, t: 1.2, v: 1 }, { o: 'souffle', de: 2600, a: 60, t: 1.1, v: 1 }, { o: 'square', de: 90, a: 28, t: .5, v: .45 }],
     ultime_pret: notes('square', [523, 659, 784, 1047], .08, .16, .3),
     coup_recu: [{ o: 'sawtooth', de: 520, a: 130, t: .22, v: .42 }, { o: 'souffle', de: 1200, a: 300, t: .12, v: .4 }],
@@ -56,7 +60,16 @@
     return ctx;
   }
 
-  function couche({ o, de, a, t, d = 0, v }, hauteur) {
+  function miaou(de, haut, a, t, d, v) {
+    const t0 = ctx.currentTime + d, s = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.type = 'sawtooth'; s.frequency.setValueAtTime(de, t0); s.frequency.linearRampToValueAtTime(haut, t0 + t * .35); s.frequency.exponentialRampToValueAtTime(a, t0 + t);
+    f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t0); f.frequency.linearRampToValueAtTime(2300, t0 + t * .4); f.frequency.exponentialRampToValueAtTime(800, t0 + t);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .08); g.gain.setValueAtTime(v, t0 + t * .6); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
+    s.connect(f).connect(g).connect(voieBruits); s.start(t0); s.stop(t0 + t + .02);
+  }
+
+  function couche({ o, de, haut, a, t, d = 0, v }, hauteur) {
+    if (o === 'miaou') return miaou(de * hauteur, haut * hauteur, a * hauteur, t, d, v);
     const t0 = ctx.currentTime + d, g = ctx.createGain();
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .005); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
     g.connect(voieBruits);
@@ -99,6 +112,9 @@
   NM.sons = {
     noms: Object.keys(BRUITAGES),
     get muet() { return muet; },
+    /* Vrai tant que le navigateur attend un clic, une touche ou un contact pour laisser sortir le son */
+    get bloque() { return ctx?.state !== 'running'; },
+    reveiller,
     couper(oui = !muet) {
       muet = oui; if (sortie) sortie.gain.value = muet ? 0 : 1; if (secours) secours.muted = muet;
       try { localStorage.setItem('nightmeow-muet', muet ? '1' : '0'); } catch {}

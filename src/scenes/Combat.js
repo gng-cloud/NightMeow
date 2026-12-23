@@ -10,7 +10,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], bonus: [], sansBonus: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
+    Object.assign(this, { spectres: [], encres: [], bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
     this.lit = this.meubles.lit; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -55,14 +55,22 @@ NM.scenes.Combat = class extends Phaser.Scene {
   conduireVagues(dt) {
     this.attente -= dt;
     if (this.file.length) {
-      if (this.attente > 0) return;
-      this.attente = this.piece.rythme; this.apparaitre(this.file.shift());
+      if (this.duGroupe <= 0) {
+        /* Souffle entre deux groupes */
+        this.patience -= dt;
+        if (this.spectres.length > 2 && this.patience > 0) return;
+        this.duGroupe = this.piece.groupes?.[this.vague] ?? 99; this.patience = this.piece.patience ?? 0; this.attente = Math.max(this.attente, .9);
+      }
+      if (this.attente > 0 || this.spectres.length >= (this.piece.ensemble ?? 99)) return;
+      this.attente = this.piece.rythme; this.duGroupe--; this.apparaitre(this.file.shift());
     } else if (!this.spectres.length && this.attente <= 0) {
       if (this.vague + 1 >= this.piece.vagues.length) return this.finir('victoire');
+      if (this.vague >= 0) this.sommeil = Math.min(100, this.sommeil + (this.piece.repos ?? 0));
       this.vague++;
       this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(n).fill(cle)));
-      this.attente = 1.4; NM.sons.jouer('vague');
-      this.annoncer(`Vague ${this.vague + 1}`);
+      this.duGroupe = this.piece.groupes?.[this.vague] ?? 99; this.patience = this.piece.patience ?? 0;
+      this.attente = 1.6; NM.sons.jouer('vague'); this.effets.debutVague();
+      this.annoncer(this.vague + 1 === this.piece.vagues.length ? 'Dernière vague !' : `Vague ${this.vague + 1}`);
     }
   }
 
