@@ -14,7 +14,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Dash, pour esquiver | B | E |
 | Pause | Menu | Échap |
 
-Sur téléphone, les boutons s'affichent à l'écran.
+Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à jour à chaque push). Ajoutée à l'écran d'accueil, elle s'ouvre sans la barre de Safari.
 
 ## Où sont les choses
 
