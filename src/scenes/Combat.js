@@ -16,7 +16,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor, decalages);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, sortie: null, parti: false });
+    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
     this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
@@ -63,6 +63,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
     if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
 
+    if (this.entree) return this.jouerEntree(dt);
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     /* `lent` ralentit les spectres et l'encre, pas le chat */
     const ds = dt * this.lent;
@@ -123,10 +124,45 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   appelerBoss() {
     const lit = this.decor.lit, s = new NM.Spectre(this, this.piece.boss, lit.x - 640, lit.y + 400);
-    s.naissance = 1.6;
+    s.naissance = 0; s.haut = 1500;
     this.boss = s; this.spectres.push(s);
-    NM.sons.jouer('boss'); this.annoncer(s.fiche.nom + ' !'); this.effets.debutVague(); this.cameras.main.shake(900, .012);
-    this.effets.halo(s.x, s.y - 150, s.fiche.lueur, 9, 1500, 1); this.effets.cataclysme(s.x, s.y, 380);
+    /* La mise en scène : bandes de cinéma et pièce plongée dans le noir */
+    const l = NM.ecran.l, P = NM.PROF;
+    const noir = this.add.rectangle(0, 0, NM.L, NM.H, 0x0a0420, 0).setOrigin(0).setDepth(P.sol + 2);
+    const bandes = [[-300, 0], [NM.H + 300, 1]].map(([y, o]) => this.add.rectangle(l / 2, y, l * 2, 300, 0x05030c).setOrigin(.5, o).setScrollFactor(0).setDepth(P.ecran + 1));
+    this.entree = { t: 0, etape: 0, noir, bandes, textes: [] };
+    if (NM.tactile) { this.cameras.main.stopFollow(); this.cameras.main.pan(s.x, s.y - 150, 500, 'Sine.easeInOut'); }
+    NM.sons.jouer('boss'); this.cameras.main.shake(1400, .004);
+  }
+
+  /* L'arrivée du boss, réglée sur l'horloge du combat : personne ne bouge tant qu'elle dure */
+  jouerEntree(dt) {
+    const m = this.entree, s = this.boss, l = NM.ecran.l, P = NM.PROF, t = m.t += dt;
+    const rien = { x: 0, y: 0 };
+    this.chat.maj(dt, rien);
+    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (3.8 - t) / .4));
+    m.noir.setAlpha(.6 * ouvert);
+    m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
+    /* Il tombe de très haut, son ombre grossit avant lui */
+    const chute = Math.min(1, Math.max(0, (t - 1) / .5));
+    s.haut = 1500 * (1 - chute * chute); s.temps += dt; s.afficher();
+    s.ombre.setScale(2 + 7 * Math.min(1, t / 1.5)).setAlpha(Math.min(1, t / .5));
+    if (m.etape === 0 && t >= 1.5) {
+      m.etape = 1; s.haut = 0; NM.sons.jouer('special_choc'); NM.sons.jouer('ultime_choc');
+      this.effets.cataclysme(s.x, s.y, 420); this.effets.halo(s.x, s.y - 150, s.fiche.lueur, 11, 1600, 1); this.cameras.main.shake(600, .025, true);
+    }
+    if (m.etape === 1 && t >= 1.85) {
+      m.etape = 2; NM.sons.jouer('boss');
+      for (const [texte, y, taille, couleur] of [[s.fiche.nom + ' !', 215, 8, '#ff5a78'], [s.fiche.devise, 325, 3.6, '#ffe066']]) {
+        const o = NM.texte(this, l / 2, y, texte, couleur, 16, 1).setDepth(P.ecran + 2).setScrollFactor(0);
+        this.tweens.add({ targets: o, scale: taille, duration: 220, ease: 'Back.easeOut' }); m.textes.push(o);
+      }
+    }
+    for (const o of m.textes) o.setAlpha(Math.min(1, Math.max(0, (3.6 - t) / .3)));
+    if (t < 3.8) return;
+    for (const o of [m.noir, ...m.bandes, ...m.textes]) o.destroy();
+    if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
+    this.entree = null; this.effets.debutVague();
   }
 
   /* Le boss s'évapore : tout ce qu'il avait appelé disparaît avec lui */

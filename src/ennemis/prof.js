@@ -60,7 +60,7 @@
   const ORDRE = ['regle', 'zeros', 'appel', 'saut', 'zeros', 'regle', 'saut'];
 
   NM.spectres.prof = {
-    nom: 'LE PROF', boss: true, vie: 1500, vitesse: 62, rayon: 140, poids: 60, tenace: true, echelle: 3.2, lueur: 0x9060ff,
+    nom: 'LE PROF', devise: 'Sortez une feuille !', boss: true, vie: 1500, vitesse: 62, rayon: 140, poids: 60, tenace: true, echelle: 3.2, lueur: 0x9060ff,
     toile: [190, 176],
     dessiner(q) {
       const x = 98, y = 88;
