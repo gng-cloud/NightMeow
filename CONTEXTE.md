@@ -6,7 +6,9 @@ La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre 
 
 La version 1.18 ajoute le monde 2, le cauchemar du dentiste, demandé le 23 décembre, avec les musiques que j'ai choisies : « La fraise » pour les salles, « La salle d'attente » pour le boss. Les spectres, les pièces, le boss et l'équilibrage sont un premier essai, pas encore joué.
 
-Pas fait : un monde 3 (les factures ne sont qu'un exemple dans le cahier des charges).
+La version 1.21 ajoute le monde 3, le cauchemar de la cave, lancé le 23 décembre : il suit la photo du sourire et finit, comme les autres, par la chambre puis le monde des rêves. Les attaques et la faiblesse de la vieille chaudière, et le fait que les flaques vident les jauges puis coûtent un cœur, sont mes propositions, à valider. Pas encore joué par une personne.
+
+Les musiques du monde 3 restent à choisir : quatre propositions dans `propositions/` (https://gng-cloud.github.io/NightMeow/propositions/). En attendant, le monde 3 reprend celles du monde 1.
 
 ## Ce que j'ai validé
 

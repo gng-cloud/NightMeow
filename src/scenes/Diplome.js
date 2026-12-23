@@ -1,5 +1,6 @@
 /* Les photos souvenir, avec le chat. Après le monde 1, le dormeur pose diplôme en main ; après le monde 2 (`sourire`),
-   il montre des dents qui brillent. `apres` dit où aller ensuite : rejouer le niveau ou changer de chat. */
+   il montre des dents qui brillent ; après le monde 3 (`cave`), il pose balai en main dans sa cave rangée.
+   `photo` dit laquelle ; `apres` dit où aller ensuite : continuer (monde suivant, ou rejouer le dernier) ou changer de chat. */
 NM.scenes.Diplome = class extends Phaser.Scene {
   constructor() { super('Diplome'); }
 
@@ -43,11 +44,37 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     });
   }
 
+  /* Dans la cave, un foulard sur la tête, une trace de poussière et le balai à la main */
+  dessinerCave() {
+    return NM.portrait(105, ['#1a0c14', '#f2b286', '#d88a66', '#321a28', '#7a4230', '#3f8a7a', '#6ac0a8', '#fff6e2', '#e8404c', '#e8b850'], ({ P, E, L, eye }) => {
+      P('M50 305 C50 225 70 200 105 196 C140 200 160 225 160 305 Z', '#3f8a7a');
+      P('M82 222 L128 222 L136 305 L74 305 Z', '#fff6e2', 3); L('M82 224 L92 200 M128 224 L118 200', '#fff6e2', 6);
+      E(105, 190, 14, 14, '#d88a66', 3);
+      E(63, 140, 9, 12, '#f2b286'); E(147, 140, 9, 12, '#f2b286');
+      E(105, 135, 43, 48, '#f2b286');
+      P('M62 128 C66 100 90 96 105 100 C132 94 146 110 148 130 C130 110 80 110 62 128 Z', '#321a28', 0);
+      P('M56 120 C56 76 90 68 105 70 C132 68 156 84 154 120 C130 98 80 98 56 120 Z', '#e8404c'); P('M150 108 L176 96 L170 122 Z', '#e8404c', 3);
+      for (const [x, y] of [[82, 90], [108, 82], [132, 92]]) E(x, y, 4, 4, '#fff6e2', 0);
+      eye(89, 137, 9, 1, 1, '#4a2414', .55); eye(121, 137, 9, -1, 1, '#4a2414', .55);
+      L('M76 121 Q88 114 99 121 M111 121 Q122 114 134 121', '#1a0c14', 4);
+      E(105, 151, 6, 5, '#d88a66', 0); P('M84 160 Q105 190 126 160 Z', '#fff6e2', 3); L('M128 150 L142 146 M130 156 L140 155', '#7a4230', 4);
+      /* Le balai, tenu droit */
+      L('M172 78 L172 262', '#1a0c14', 13); L('M172 78 L172 262', '#e8b850', 7);
+      P('M154 258 L190 258 L202 303 L142 303 Z', '#e8b850'); L('M160 270 L154 300 M172 268 L172 300 M184 270 L190 300', '#7a4230', 3); P('M154 252 L190 252 L190 264 L154 264 Z', '#e8404c', 3);
+      E(172, 214, 13, 13, '#f2b286', 3);
+    });
+  }
+
   create() {
-    const { choix, sourire } = this.donnees, image = sourire ? 'sourire' : 'diplome', l = NM.ecran.l, m = l / 2;
+    const { choix, photo: image = 'diplome' } = this.donnees, sourire = image === 'sourire', l = NM.ecran.l, m = l / 2;
+    const { titre, merci, dessin } = {
+      diplome: { titre: 'DIPLÔME EN POCHE !', merci: 'Examen réussi !', dessin: () => this.dessinerDiplome() },
+      sourire: { titre: 'QUEL SOURIRE !', merci: 'Même pas mal !', dessin: () => this.dessinerSourire() },
+      cave: { titre: 'CAVE IMPECCABLE !', merci: 'La cave est rangée !', dessin: () => this.dessinerCave() },
+    }[image];
     this.cameras.main.setSize(l, NM.H);
     NM.ecran.ecouter(this, () => this.scene.restart(this.donnees));
-    if (!this.textures.exists(image)) this.textures.addCanvas(image, sourire ? this.dessinerSourire() : this.dessinerDiplome());
+    if (!this.textures.exists(image)) this.textures.addCanvas(image, dessin());
     this.add.rectangle(0, 0, l, NM.H, 0x1e1246).setOrigin(0);
     const rayons = this.add.graphics({ x: m, y: 520 }).fillStyle(0x301e68);
     for (let k = 0; k < 20; k++) { const a = k * Math.PI / 10; rayons.fillTriangle(0, 0, 2400 * Math.cos(a), 2400 * Math.sin(a), 2400 * Math.cos(a + .15), 2400 * Math.sin(a + .15)); }
@@ -56,11 +83,16 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     /* La photo, dans son cadre, qui tombe sur la table */
     const photo = this.add.container(m, 535);
     const cadre = this.add.graphics();
-    cadre.fillStyle(0x140618, .4).fillRect(-450, -330, 940, 760).fillStyle(0xfff8ec).fillRect(-470, -360, 940, 760).fillStyle(0x7ab4e0).fillRect(-435, -325, 870, 610).fillStyle(0xf4d8a0).fillRect(-435, 130, 870, 155);
+    cadre.fillStyle(0x140618, .4).fillRect(-450, -330, 940, 760).fillStyle(0xfff8ec).fillRect(-470, -360, 940, 760).fillStyle(image === 'cave' ? 0x6a5a78 : 0x7ab4e0).fillRect(-435, -325, 870, 610).fillStyle(image === 'cave' ? 0x8a7a80 : 0xf4d8a0).fillRect(-435, 130, 870, 155);
+    /* Derrière, les étagères de bocaux bien alignés */
+    if (image === 'cave') for (const y of [-190, -70]) {
+      cadre.fillStyle(0x6a3c24).fillRect(-435, y, 870, 16);
+      for (let i = 0; i < 12; i++) { const x = -415 + i * 72; cadre.fillStyle(0xd8e8f8).fillRect(x, y - 62, 46, 62).fillStyle([0xe05050, 0xe8a030, 0x70b050, 0x8a4a9a][(i + (y < -100)) % 4]).fillRect(x + 5, y - 46, 36, 42).fillStyle(0xc89858).fillRect(x + 4, y - 72, 38, 10); }
+    }
     photo.add(cadre);
     photo.add(this.add.image(-150, -20, image).setScale(1.55));
     photo.add(this.add.image(215, 75, 'portrait-' + choix.chat).setScale(1.05));
-    photo.add(NM.texte(this, 0, 342, (sourire ? 'Même pas mal !  Merci, ' : 'Examen réussi !  Merci, ') + NM.chats[choix.chat].nom + '.', '#3a1c50', 12, 1).setStroke('#fff8ec', 0).setShadow());
+    photo.add(NM.texte(this, 0, 342, merci + '  Merci, ' + NM.chats[choix.chat].nom + '.', '#3a1c50', 12, 1).setStroke('#fff8ec', 0).setShadow());
     const legende = photo.list.at(-1); legende.setScale(Math.min(3, 860 / legende.width));
     /* Les éclats sur les dents */
     if (sourire && !this.textures.exists('eclat')) {
@@ -77,7 +109,7 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     photo.setScale(2.4).setAlpha(0).setAngle(12);
     this.tweens.add({ targets: photo, scale: Math.min(.85, l / 1100), alpha: 1, angle: -3, duration: 650, ease: 'Back.easeOut', onComplete: () => { this.cameras.main.shake(200, .008); this.cameras.main.flash(300, 255, 250, 230); NM.sons.jouer('victoire'); } });
 
-    NM.texte(this, m, 75, sourire ? 'QUEL SOURIRE !' : 'DIPLÔME EN POCHE !', '#ffe066', 16, 5);
+    NM.texte(this, m, 75, titre, '#ffe066', 16, 5);
     this.add.particles(m, -40, 'papier', { x: { min: -l / 2, max: l / 2 }, speedY: { min: 120, max: 300 }, speedX: { min: -60, max: 60 }, rotate: { min: 0, max: 720 }, lifespan: 6000, frequency: 90, scale: 2.4, tint: [0xff5a78, 0xffe066, 0x6fd6ff, 0x80e060] });
     this.invite = NM.texte(this, m, 1020 - (NM.ecran.bas || 0), NM.tactile ? "Touche l'écran pour continuer" : 'A pour continuer', '#ffe066', 11, 2.8).setVisible(false);
 
@@ -94,12 +126,13 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     this.invite.setVisible(true);
     if (!e.valider) return;
     this.parti = true; NM.sons.jouer('valider');
-    const { choix, etat, sourire, apres } = this.donnees;
+    const { choix, etat, photo = 'diplome', apres } = this.donnees;
     this.cameras.main.fadeOut(700, 5, 3, 15);
     this.time.delayedCall(750, () => {
-      if (!sourire) return this.scene.start('Cinematique', { ...choix, monde: 1, piece: 0, etat, depart: etat });
-      if (apres === 'rejouer') this.scene.start('Combat', { ...choix, piece: 0, etat: choix.depart ?? null });
-      else this.scene.start('Choix');
+      if (photo === 'diplome') return this.scene.start('Cinematique', { ...choix, monde: 1, piece: 0, etat, depart: etat });
+      if (apres !== 'continuer') return this.scene.start('Choix');
+      if (NM.listeMondes[choix.monde + 1] && etat) this.scene.start('Cinematique', { ...choix, monde: choix.monde + 1, piece: 0, etat, depart: etat });
+      else this.scene.start('Combat', { ...choix, piece: 0, etat: choix.depart ?? null });
     });
   }
 };

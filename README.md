@@ -6,6 +6,10 @@ Puis le monde 2, le cauchemar du dentiste : la photo du diplômé, une cinémati
 
 Pour essayer le monde 2 sans finir le premier : ajouter `?niveau=2` à l'adresse, `?niveau=2&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=2&salle=diplome` ou `?niveau=2&salle=sourire` pour les deux photos.
 
+Puis le monde 3, le cauchemar de la cave : une cinématique, l'escalier, la réserve de bocaux, la chambre et la vieille chaudière. Les araignées engluent le chat (un dash le libère), les fantômes s'effacent par moments, les flaques de la serpillière vident les jauges puis coûtent un cœur. La chaudière (une proposition) crache de la vapeur et lance des braises, puis surchauffe : frapper du côté de sa vanne rouge.
+
+Pour l'essayer : `?niveau=3` à l'adresse, `?niveau=3&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=3&salle=cave` pour la photo.
+
 ## Jouer
 
 Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.

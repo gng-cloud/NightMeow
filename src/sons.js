@@ -67,6 +67,11 @@
     roulette: [{ o: 'sawtooth', de: 1500, a: 2300, t: .45, v: .16 }, { o: 'square', de: 2100, a: 1700, t: .45, v: .08 }],
     aiguille: [{ o: 'triangle', de: 2400, a: 600, t: .12, v: .35 }],
     reflet: notes('sine', [1568, 2093, 2637], .04, .14, .25),
+    /* Le cauchemar de la cave */
+    toile: [{ o: 'souffle', de: 3200, a: 900, t: .16, v: .35 }, { o: 'sine', de: 900, a: 300, t: .16, v: .25 }],
+    englue: [{ o: 'triangle', de: 200, a: 90, t: .25, v: .5 }, { o: 'souffle', de: 900, a: 200, t: .2, v: .4 }],
+    plouf: [{ o: 'sine', de: 420, a: 130, t: .12, v: .35 }, { o: 'souffle', de: 1400, a: 500, t: .1, v: .25 }],
+    vapeur: [{ o: 'souffle', de: 7000, a: 2000, t: .7, v: .7 }, { o: 'sine', de: 300, a: 180, t: .5, v: .2 }],
   };
   /* duree : longueur exacte de la boucle, en secondes */
   const MUSIQUES = {

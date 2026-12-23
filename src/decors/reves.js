@@ -42,6 +42,15 @@
     for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { R(x - 14, y - 6, 26, 12, '#eceafa'); R(x + 12, y - 3, 6, 6, '#e0303c'); R(x - 10, y - 2, 18, 4, '#e0303c'); }
   }
 
+  /* Les souvenirs de cave : bocaux, boulets de charbon et vieux tuyaux */
+  function chaufferie(q) {
+    for (const [x, y] of [[70, 90], [190, 46], [430, 70], [606, 140], [36, 240], [590, 250], [120, 338], [500, 342]]) {
+      q.save(); q.translate(x, y); q.rotate(rnd() * 1.6 - .8); R(-10, -12, 20, 26, '#d8e8f8'); R(-8, -6, 16, 18, rnd() > .5 ? '#e05050' : '#e8a030'); R(-11, -16, 22, 5, '#c89858'); q.restore();
+    }
+    for (const [x, y, a] of [[150, 100, .5], [480, 36, -.4], [320, 60, .1]]) { q.save(); q.translate(x, y); q.rotate(a); R(-28, -4, 56, 8, '#c06830'); R(-28, -4, 56, 2, '#ffd890'); for (const i of [-28, 22]) R(i, -6, 6, 12, '#8a3c20'); q.restore(); }
+    for (const [x, y] of [[260, 30], [618, 50], [20, 150]]) { disc(x, y, 12, 10, '#140c18'); disc(x + 9, y + 6, 8, 7, '#241420'); disc(x - 3, y - 3, 3, 3, '#ff6020'); }
+  }
+
   const fabriquer = souvenirs => NM.fabriquerDecor({
     lumiere, fond: q => fond(q, souvenirs), meubles: {},
     limites: { x0: 180, x1: 1740, y0: 420, y1: 940 },
@@ -54,4 +63,5 @@
   });
   NM.decors.reves = fabriquer(ecole);
   NM.decors.cabinet = fabriquer(cabinet);
+  NM.decors.chaufferie = fabriquer(chaufferie);
 })();

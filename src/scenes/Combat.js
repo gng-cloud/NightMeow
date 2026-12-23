@@ -16,7 +16,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor, decalages);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, flaques: [], vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
+    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, flaques: [], trempe: 0, englue: 0, filet: null, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
     this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
@@ -89,6 +89,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.bonus = this.bonus.filter(b => b.vie > 0 || b.detruire());
     for (const f of this.flaques) if ((f.vie -= ds) <= 0) f.image.destroy(); else f.image.setAlpha(Math.min(.75, f.vie));
     this.flaques = this.flaques.filter(f => f.vie > 0);
+    this.tremper(dt);
+    this.depetrer(dt);
     if (!this.fin) { if (this.sortie) this.guetterSortie(); else this.conduireVagues(dt); }
   }
 
@@ -501,14 +503,59 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   tirer(x, y, angle, genre) { this.encres.push(new NM.Encre(this, x, y, angle, genre)); NM.sons.jouer(genre?.son ?? 'encre'); }
 
-  /* Une flaque collante laissée par la plaque dentaire */
-  coller(x, y) {
-    if (this.flaques.length >= 9) this.flaques.shift().image.destroy();
-    this.flaques.push({ x, y, vie: 7, image: this.add.ellipse(x, y, 190, 110, 0x9cb020, .75).setStrokeStyle(6, 0xd8e860, .8).setDepth(NM.PROF.effetsSol) });
+  /* Les flaques au sol : collantes (plaque dentaire), toiles d'araignée, ou eau de la serpillière */
+  poser(x, y, image, vie, eau = false) {
+    if (this.flaques.length >= 11) this.flaques.shift().image.destroy();
+    this.flaques.push({ x, y, vie, eau, image: image.setDepth(NM.PROF.effetsSol) });
   }
 
-  /* 1 sur sol propre, moins dans une flaque */
-  adherence(x, y) { return this.flaques.some(f => Math.hypot(x - f.x, (y - f.y) * 1.7) < 100) ? .5 : 1; }
+  coller(x, y) { this.poser(x, y, this.add.ellipse(x, y, 190, 110, 0x9cb020, .75).setStrokeStyle(6, 0xd8e860, .8), 7); }
+  mouiller(x, y) { this.poser(x, y, this.add.ellipse(x, y, 190, 110, 0x3090e0, .7).setStrokeStyle(6, 0xa0e0ff, .9), 8, true); }
+  tisser(x, y) {
+    const g = this.add.graphics({ x, y }).lineStyle(4, 0xeef6ff, .9);
+    for (let i = 0; i < 8; i++) g.lineBetween(0, 0, Math.cos(i * .785) * 100, Math.sin(i * .785) * 58);
+    for (const r of [.35, .65, .95]) g.strokeEllipse(0, 0, 200 * r, 116 * r);
+    this.poser(x, y, g, 5);
+  }
+
+  surFlaque(f, x, y) { return Math.hypot(x - f.x, (y - f.y) * 1.7) < 100; }
+
+  /* 1 sur sol propre, moins dans une flaque, bien moins englué */
+  adherence(x, y) { return this.englue > 0 ? .3 : this.flaques.some(f => this.surFlaque(f, x, y)) ? .5 : 1; }
+
+  /* La toile attrape le chat, sans le blesser. Un dash en cours passe au travers. */
+  engluer() {
+    if (this.fin || this.chat.action?.intouchable) return false;
+    this.englue = 1.8; NM.sons.jouer('englue'); this.chat.tasser(1.2, .8);
+    this.effets.mot(this.chat.x, this.chat.y - 190, 'ENGLUÉ !', 1);
+    return true;
+  }
+
+  depetrer(dt) {
+    const c = this.chat;
+    this.englue = c.action?.intouchable ? 0 : Math.max(0, this.englue - dt);
+    if (this.englue > 0) {
+      if (!this.filet) {
+        this.filet = this.add.graphics().lineStyle(5, 0xeef6ff, .85);
+        for (let i = 0; i < 4; i++) this.filet.lineBetween(Math.cos(i * .785) * -70, Math.sin(i * .785) * -70, Math.cos(i * .785) * 70, Math.sin(i * .785) * 70);
+        this.filet.strokeCircle(0, 0, 34).strokeCircle(0, 0, 58);
+      }
+      this.filet.setPosition(c.x, c.y - 55).setDepth(c.y + 1);
+    } else if (this.filet) { this.filet.destroy(); this.filet = null; }
+  }
+
+  /* L'eau vide les deux jauges ; au bout de deux secondes les pattes dedans, elle coûte un cœur */
+  tremper(dt) {
+    const c = this.chat, f = c.hauteur < 40 && !c.action?.intouchable && this.flaques.find(f => f.eau && this.surFlaque(f, c.x, c.y));
+    if (!f || this.fin) { this.trempe = Math.max(0, this.trempe - dt); this.goutte = 0; return; }
+    if (c.fiche.special) c.recharge = Math.max(0, c.recharge - dt * 4);
+    if (c.fiche.ultime) c.jauge = Math.max(0, c.jauge - dt * c.fiche.ultime.touches * .12);
+    if ((this.goutte -= dt) <= 0) {
+      this.goutte = .6; NM.sons.jouer('plouf'); this.effets.eclabousser(c.x, c.y - 10);
+      this.effets.ephemere(NM.texte(this, c.x, c.y - 170, '- énergie', '#6fd6ff', 11, 2.4).setDepth(NM.PROF.textes), { y: c.y - 230, alpha: 0 }, 550);
+    }
+    if ((this.trempe += dt) >= 2) { this.trempe = 0; this.blesserChat(f.x, f.y); }
+  }
 
   blesserChat(x, y) {
     if (this.fin || this.triomphe || !this.chat.blesser(x, y)) return false;

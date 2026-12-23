@@ -8,7 +8,7 @@ NM.scenes.Choix = class extends Phaser.Scene {
     NM.ecran.ecouter(this, () => this.scene.restart());
     this.add.rectangle(0, 0, l, NM.H, 0x241850).setOrigin(0);
     NM.texte(this, l / 2, 85, 'CHOISIS TON GARDIEN !', '#ffe066', 16, 4.6);
-    if (NM.essai) NM.texte(this, l / 2, 145, 'ESSAI DU NIVEAU 2', '#6fe6ff', 11, 2.4);
+    if (NM.essai) NM.texte(this, l / 2, 145, 'ESSAI DU NIVEAU ' + (NM.essai.monde + 1), '#6fe6ff', 11, 2.4);
     const large = Math.min(520, (l - 100) / n), echelle = large / 520;
     this.cartes = liste.map((cle, i) => {
       const f = NM.chats[cle], x = l / 2 + (i - (n - 1) / 2) * large, carte = this.add.container(x, 570);
@@ -82,7 +82,7 @@ NM.scenes.Choix = class extends Phaser.Scene {
       try { localStorage.setItem('nightmeow-difficulte', this.difficulte); } catch {}
       this.cameras.main.flash(250, 255, 240, 200);
       const { monde = 0, piece = 0, photo } = NM.essai ?? {}, suite = { chat: NM.dernierChat, monde, piece, difficulte: this.difficulte, etat: null };
-      this.time.delayedCall(350, () => photo ? this.scene.start('Diplome', photo === 'sourire' ? { choix: suite, sourire: true, apres: 'choix' } : { choix: { ...suite, monde: 0 }, etat: null })
+      this.time.delayedCall(350, () => photo ? this.scene.start('Diplome', photo === 'diplome' ? { choix: { ...suite, monde: 0 }, etat: null } : { choix: suite, photo, apres: 'choix' })
         : this.scene.start(piece ? 'Combat' : 'Cinematique', suite));
       return;
     }
