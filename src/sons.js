@@ -107,13 +107,15 @@
   }
 
   /* La voix passe devant : la musique et les bruitages s'effacent le temps qu'elle parle */
+  function effacer(voie, v, duree) {
+    const t = ctx.currentTime, fin = t + duree;
+    voie.gain.cancelScheduledValues(t); voie.gain.setValueAtTime(v * .3, t); voie.gain.setValueAtTime(v * .3, fin); voie.gain.linearRampToValueAtTime(v, fin + .4);
+  }
   function parler(b) {
-    const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, fin = t + b.duration;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b; g.gain.value = 1.2; s.connect(g).connect(sortie);
-    for (const [voie, v] of [[voieMusique, VOLUME.musique], [voieBruits, VOLUME.bruitages]]) {
-      voie.gain.cancelScheduledValues(t); voie.gain.setValueAtTime(v * .3, t); voie.gain.setValueAtTime(v * .3, fin); voie.gain.linearRampToValueAtTime(v, fin + .4);
-    }
-    s.start(t);
+    effacer(voieMusique, VOLUME.musique, b.duration); effacer(voieBruits, VOLUME.bruitages, b.duration);
+    s.start();
   }
 
   function couche({ o, de, haut, a, t, d = 0, v, vib }, hauteur) {
@@ -180,6 +182,8 @@
         /* Page ouverte par double-clic : comme pour la musique, un lecteur ordinaire prend le relais */
         .catch(() => new Audio(r).play().catch(() => {}));
     },
+    /* Baisse la musique le temps d'une réplique qui n'a pas d'enregistrement */
+    baisser(duree) { if (ctx) effacer(voieMusique, VOLUME.musique, duree); },
     musique(nom) { voulue = nom; if (nom) lancerMusique(); else { enCours?.source?.stop(); secours?.pause(); enCours = null; } },
     /* Pour les tests */
     etat: () => ({ contexte: ctx?.state, musique: enCours?.nom, boucle: !!enCours?.source, secours: !!secours && !secours.paused, muet }),

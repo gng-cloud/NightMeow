@@ -81,8 +81,8 @@ NM.scenes.Choix = class extends Phaser.Scene {
       this.parti = true; NM.sons.jouer('valider'); NM.sons.jouer('miaou');
       try { localStorage.setItem('nightmeow-difficulte', this.difficulte); } catch {}
       this.cameras.main.flash(250, 255, 240, 200);
-      const { monde = 0, piece = 0, diplome } = NM.essai ?? {}, suite = { chat: NM.dernierChat, monde, piece, difficulte: this.difficulte, etat: null };
-      this.time.delayedCall(350, () => diplome ? this.scene.start('Diplome', { choix: { ...suite, monde: 0 }, etat: null })
+      const { monde = 0, piece = 0, photo } = NM.essai ?? {}, suite = { chat: NM.dernierChat, monde, piece, difficulte: this.difficulte, etat: null };
+      this.time.delayedCall(350, () => photo ? this.scene.start('Diplome', photo === 'sourire' ? { choix: suite, sourire: true, apres: 'choix' } : { choix: { ...suite, monde: 0 }, etat: null })
         : this.scene.start(piece ? 'Combat' : 'Cinematique', suite));
       return;
     }

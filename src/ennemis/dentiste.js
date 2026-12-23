@@ -88,7 +88,8 @@
   NM.spectres.dentiste = {
     nom: 'DOCTEUR QUENOTTE', devise: 'Ouvrez grand !', boss: true, vie: 1200, vitesse: 62, rayon: 140, poids: 60, tenace: true, echelle: 3.2, lueur: 0x40d0c0,
     toile: [190, 176],
-    entree: { mots: 'N\'ayez pas peur,\nvous ne sentirez\npresque rien !', voix: 'parole', tampon: 'AÏE !' },
+    /* `parole` : secondes pendant lesquelles il parle. `voix` : mettre ici le son enregistré quand il existera. */
+    entree: { mots: 'Ouvrez grand !\nPersonne ne sortira\nd\'ici avec\ntoutes ses dents !', voix: 'parole', parole: 4.8, tampon: 'AÏE !' },
     triomphe: { avant: '32 caries', apres: '0 carie !', texte: "Docteur Quenotte s'est évaporé. Même plus peur du dentiste !" },
     annonce: 'Esquive sa roulette, puis frappe !',
     dessiner(q) {

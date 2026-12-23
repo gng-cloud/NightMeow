@@ -58,7 +58,7 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     const points = NM.texte(this, xb, 955 - (NM.tactile ? 170 : 0), `SCORE ${NM.score.ecrire(score)}`, '#ffffff', 16, 4);
     NM.texte(this, xb, points.y + 70, record ? 'NOUVEAU RECORD !' : `Record : ${NM.score.ecrire(NM.score.record())}`, record ? '#5cff7a' : '#f4e9c8', 12, 2.6);
     NM.texte(this, xb, 660, `${texte}\n${NM.difficultes[choix.difficulte ?? 1].nom}`, '#f4e9c8', 12, 2).setWordWrapWidth(large / 2);
-    const apres = !!NM.listeMondes[choix.monde + 1];
+    const apres = !!NM.listeMondes[choix.monde + 1] || !!NM.listeMondes[choix.monde].sourire;
     this.invite = NM.texte(this, xb, 800 - (NM.tactile ? 40 : 0), apres ? (NM.tactile ? "Touche l'écran pour continuer" : 'A pour continuer, B pour changer de chat') : NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat', '#ffe066', 11, 2.4).setVisible(false);
     if (NM.tactile) NM.texte(this, xb, 975, 'Changer de chat', '#6fe6ff', 12, 3).setInteractive().on('pointerdown', () => NM.entrees.presser('esquive'));
     /* Des étincelles de gloire */
@@ -83,9 +83,11 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     if (!e.esquive && !e.valider) return;
     this.parti = true;
     const { choix, bilan } = this.donnees, apres = !!NM.listeMondes[choix.monde + 1];
-    const suite = !e.valider ? 'choix' : apres ? 'diplome' : 'rejouer';
+    /* Après le dentiste, la photo du sourire passe avant de rejouer ou de changer de chat */
+    const suite = NM.listeMondes[choix.monde].sourire ? (e.valider ? 'sourire-rejouer' : 'sourire-choix') : !e.valider ? 'choix' : apres ? 'diplome' : 'rejouer';
     if (e.valider) NM.sons.jouer('valider');
     if (bilan && NM.score.qualifie(bilan.score)) this.scene.start('Classement', { choix, bilan, suite, etat: this.donnees.suite });
+    else if (suite.startsWith('sourire')) this.scene.start('Diplome', { choix, sourire: true, apres: suite.split('-')[1] });
     else if (suite === 'diplome') this.scene.start('Diplome', { choix, etat: this.donnees.suite });
     else if (suite === 'rejouer') this.scene.start('Combat', { ...choix, piece: 0, etat: choix.depart ?? null });
     else this.scene.start('Choix');

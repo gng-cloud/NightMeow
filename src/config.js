@@ -16,10 +16,10 @@ NM.difficultes = [
 ];
 
 /* Pour essayer sans tout rejouer : ?niveau=2 ouvre le niveau 2 après le choix du chat, ?niveau=2&salle=4 va droit à sa
-   quatrième salle (le boss), et ?niveau=2&salle=diplome montre la photo du diplômé. */
+   quatrième salle (le boss) ; ?niveau=2&salle=diplome et ?niveau=2&salle=sourire montrent les deux photos. */
 NM.essai = (() => {
   const p = new URLSearchParams(location.search), monde = Number(p.get('niveau')) - 1, salle = p.get('salle');
-  return monde === 1 ? { monde, piece: Phaser.Math.Clamp((Number(salle) || 1) - 1, 0, 3), diplome: salle === 'diplome' } : null;
+  return monde === 1 ? { monde, piece: Phaser.Math.Clamp((Number(salle) || 1) - 1, 0, 3), photo: ['diplome', 'sourire'].includes(salle) ? salle : null } : null;
 })();
 
 /* Texte façon pixel : écrit petit puis agrandi. */
@@ -30,4 +30,4 @@ NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.
   }).setOrigin(.5).setScale(echelle);
 
 /* Affichée sur l'accueil. À changer à chaque mise en ligne, avec les ?v= d'index.html, pour que le navigateur ne garde pas l'ancienne version. */
-NM.version = '1.18';
+NM.version = '1.19';

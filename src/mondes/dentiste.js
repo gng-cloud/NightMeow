@@ -3,6 +3,8 @@
 NM.mondes.dentiste = {
   nom: 'Le cauchemar du dentiste',
   cinematique: NM.cinematiques.dentiste, musique: 'dentiste', musiqueBoss: 'boss-dentiste',
+  /* La photo aux dents qui brillent, après la victoire */
+  sourire: true,
   pieces: [{
     nom: 'Entrée', decor: 'entree',
     vagues: [{ carie: 5 }, { carie: 5, seringue: 2 }, { carie: 5, roulette: 2, seringue: 1 }, { carie: 6, roulette: 2, seringue: 2, miroir: 1 }],

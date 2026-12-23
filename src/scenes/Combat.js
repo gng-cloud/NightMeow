@@ -158,7 +158,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const m = this.entree, s = this.boss, l = NM.ecran.l, P = NM.PROF, t = m.t += dt;
     const rien = { x: 0, y: 0 };
     this.chat.maj(dt, rien);
-    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (7.8 - t) / .4));
+    /* Le temps de sa réplique, puis l'arrivée se referme */
+    const fin = 3.9 + (s.fiche.entree.parole ?? 3.9);
+    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (fin - t) / .4));
     m.noir.setAlpha(.6 * ouvert);
     m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
     /* Il tombe de très haut, son ombre grossit avant lui */
@@ -202,12 +204,17 @@ NM.scenes.Combat = class extends Phaser.Scene {
       m.bulle = { fond, o, mots };
       /* Le jeu baisse tout seul la musique pendant qu'une voix parle */
       NM.sons.jouer(s.fiche.entree.voix);
+      /* Sans enregistrement, la musique se baisse quand même et un babil accompagne la bulle */
+      if (s.fiche.entree.voix === 'parole') {
+        NM.sons.baisser(s.fiche.entree.parole);
+        for (let i = 1; i < s.fiche.entree.parole - .5; i++) this.time.delayedCall(i * 900, () => NM.sons.jouer('parole'));
+      }
     }
     if (m.bulle) {
       m.bulle.o.setText(m.bulle.mots.slice(0, Math.floor((t - 3.8) * 17)));
-      for (const o of [m.bulle.fond, m.bulle.o]) o.setAlpha(Math.min(1, Math.max(0, (7.6 - t) / .3)));
+      for (const o of [m.bulle.fond, m.bulle.o]) o.setAlpha(Math.min(1, Math.max(0, (fin - .2 - t) / .3)));
     }
-    if (t < 7.8) return;
+    if (t < fin) return;
     if (m.bulle) { m.bulle.fond.destroy(); m.bulle.o.destroy(); }
     for (const o of [m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
