@@ -33,6 +33,7 @@
     voix_cafe: 'sons/surdose-de-cafe.mp3',
     /* La même à chaque boss battu */
     fanfare_boss: 'sons/fanfare-boss.mp3',
+    voix_titre: 'sons/night-meow.mp3',
     /* Sidonie, la diva : miaulements longs qui tremblent, harpe, sifflement des pelotes qui tombent et explosions */
     pelote: [{ o: 'triangle', de: 620, a: 180, t: .09, v: .5 }, { o: 'sine', de: 500, a: 1250, t: .12, d: .03, v: .35 }],
     diva_pelote: [{ o: 'miaou', de: 700, haut: 1050, a: 640, t: .45, v: .8, vib: 30 }, { o: 'triangle', de: 220, a: 1100, t: .35, v: .4 }],
@@ -65,6 +66,7 @@
   const MUSIQUES = {
     examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 },
     boss: { fichier: 'sons/nightmeow-boss2-8bits.m4a', duree: 40.8511 },
+    cinematique: { fichier: 'sons/cinematique-coeur.mp3', duree: 18.051 },
   };
   const VOLUME = { musique: .34, bruitages: .5 };
 

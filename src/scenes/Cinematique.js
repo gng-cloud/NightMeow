@@ -18,6 +18,7 @@ NM.scenes.Cinematique = class extends Phaser.Scene {
     cadrer(); NM.ecran.ecouter(this, cadrer);
     NM.texte(this, NM.ecran.l - 40, NM.H - 30, NM.tactile ? 'Touche pour passer' : 'A pour passer', '#8a84b8', 9, 2.4).setOrigin(1, .5);
     this.t = 0; this.parti = false; this.son = 0;
+    NM.sons.musique('cinematique');
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
     NM.entrees.vider();
   }

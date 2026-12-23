@@ -17,7 +17,7 @@ NM.scenes.Accueil = class extends Phaser.Scene {
     this.tweens.add({
       targets: logo, scale: .62, duration: 280, ease: 'Quad.easeIn',
       onComplete: () => {
-        this.cameras.main.flash(260, 255, 245, 225); this.cameras.main.shake(420, .018); NM.sons.jouer('ultime_choc');
+        this.cameras.main.flash(260, 255, 245, 225); this.cameras.main.shake(420, .018); NM.sons.jouer('ultime_choc'); NM.sons.jouer('voix_titre');
         this.add.particles(m, 380, 'etincelle', { speed: { min: 260, max: 1300 }, lifespan: { min: 500, max: 1300 }, scale: { start: 4, end: .5 }, gravityY: 900, tint: [0xfffadc, 0xffc846, 0xff6e28, 0xa08cff], emitting: false }).setDepth(P + 2).explode(130);
         this.tweens.add({ targets: logo, y: 394, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       },
