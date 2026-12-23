@@ -22,6 +22,17 @@ NM.scenes.Intro = class extends Phaser.Scene {
     this.passer = NM.texte(this, 0, NM.H - 28, NM.tactile ? 'Touche pour passer' : 'A pour passer', '#8a84b8', 9, 2.4).setDepth(P + 3).setOrigin(.5);
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
     NM.entrees.vider();
+    NM.sons.musique('examen');
+    /* Le navigateur n'autorise le son qu'après un geste : sans lui, l'intro serait muette. On l'attend donc avant de la lancer. */
+    this.porte = null;
+    if (NM.sons.bloque && !NM.sons.muet) {
+      const l = NM.ecran.l;
+      this.porte = [
+        this.add.rectangle(0, 0, l, NM.H, 0x0c001c).setOrigin(0).setDepth(P + 5),
+        NM.texte(this, l / 2, NM.H / 2, NM.tactile ? "Touche l'écran" : 'Clique ou appuie sur Espace', '#ffe066', 14, 4).setDepth(P + 6),
+      ];
+      this.tweens.add({ targets: this.porte[1], alpha: .25, duration: 600, yoyo: true, repeat: -1 });
+    }
   }
 
   /* Vrai une seule fois, au premier passage après l'instant t */
@@ -38,6 +49,11 @@ NM.scenes.Intro = class extends Phaser.Scene {
   update(_, ms) {
     if (this.parti) return;
     const e = NM.entrees.lire();
+    /* Ce premier appui ouvre seulement le son : il ne passe pas l'intro */
+    if (this.porte) {
+      if (e.valider || e.pause || e.esquive) { this.porte.forEach(o => o.destroy()); this.porte = null; }
+      return;
+    }
     this.t += Math.min(ms, 50) / 1000;
     const t = this.t, n = this.chats.length, DEBUT = 4.4, FIN = DEBUT + n + 1.1, cam = this.cameras.main, sortie = u => 1 - (1 - Phaser.Math.Clamp(u, 0, 1)) ** 3;
     if (e.valider || e.pause || e.esquive || t >= FIN) { this.parti = true; this.scene.start('Accueil'); return; }

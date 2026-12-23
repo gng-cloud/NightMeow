@@ -35,6 +35,7 @@ NM.scenes.Accueil = class extends Phaser.Scene {
     NM.texte(this, l - 20, NM.H - 14, 'Voix : Chatterbox, d\'après CREMA-D (licence ODbL)', '#8a84b8', 7, 2).setOrigin(1, 1).setDepth(P + 1);
     this.attente = .4;
     NM.entrees.vider();
+    NM.sons.musique('examen');
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
   }
 
