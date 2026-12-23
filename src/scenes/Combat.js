@@ -16,7 +16,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor, decalages);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, sortie: null, parti: false });
+    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
     this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
@@ -65,6 +65,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
 
     if (this.entree) return this.jouerEntree(dt);
+    if (this.triomphe) return this.jouerTriomphe(dt);
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     /* `lent` ralentit les spectres et l'encre, pas le chat */
     const ds = dt * this.lent;
@@ -184,7 +185,78 @@ NM.scenes.Combat = class extends Phaser.Scene {
   vaincreBoss(s) {
     for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); }
     for (const g of this.encres) g.vie = 0;
-    this.effets.megaImpact(s.x, s.y - 120); NM.sons.jouer('ultime_choc');
+    this.nettoyer();
+    if (this.fin) return;
+    for (const t of this.tirs) t.detruire();
+    this.tirs = [];
+    this.effets.megaImpact(s.x, s.y - 120); NM.sons.jouer('ultime_choc'); NM.sons.musique(null);
+    /* Une copie du boss reste en scène le temps de la cinématique */
+    const P = NM.PROF, l = NM.ecran.l;
+    const corps = this.add.image(s.x, s.y - 4, s.sprite.texture.key).setOrigin(.5, .9).setScale(s.fiche.echelle).setDepth(s.y);
+    const noir = this.add.rectangle(0, 0, NM.L, NM.H, 0x0a0420, 0).setOrigin(0).setDepth(P.sol + 2);
+    const bandes = [[-300, 0], [NM.H + 300, 1]].map(([y, o]) => this.add.rectangle(l / 2, y, l * 2, 300, 0x05030c).setOrigin(.5, o).setScrollFactor(0).setDepth(P.ecran + 1));
+    this.triomphe = { t: 0, etape: 0, eclat: 0, fusee: 0, x: s.x, y: s.y, corps, noir, bandes, textes: [] };
+    if (NM.tactile) { this.cameras.main.stopFollow(); this.cameras.main.pan(s.x, s.y - 150, 500, 'Sine.easeInOut'); }
+  }
+
+  /* Le boss est battu : il se fissure, explose, sa note est corrigée et le chat fête ça */
+  jouerTriomphe(dt) {
+    const m = this.triomphe, l = NM.ecran.l, P = NM.PROF, t = m.t += dt, hasard = Phaser.Math.Between;
+    this.chat.maj(dt, { x: 0, y: 0 });
+    const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (6.2 - t) / .4));
+    m.noir.setAlpha(.6 * ouvert);
+    m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
+    const texte = (mot, x, y, couleur, taille, duree = 220) => {
+      const o = NM.texte(this, x, y, mot, couleur, 16, 1).setDepth(P.ecran + 3).setScrollFactor(0);
+      this.tweens.add({ targets: o, scale: Math.min(taille, l * .85 / o.width), duration: duree, ease: 'Back.easeOut' }); m.textes.push(o);
+      return o;
+    };
+    /* Il tremble, clignote et des explosions le secouent, de plus en plus vite */
+    if (t < 2.4) {
+      m.corps.setPosition(m.x + hasard(-14, 14) * t / 2, m.y - 4 + hasard(-6, 6) - 40 * t / 2.4);
+      if (Math.floor(t * (6 + 8 * t)) % 2) m.corps.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else m.corps.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+      if ((m.eclat -= dt) <= 0) {
+        m.eclat = .34 - .1 * t;
+        const x = m.x + hasard(-130, 130), y = m.y - hasard(30, 300);
+        this.effets.impact(x, y, 1.6); this.effets.halo(x, y, hasard(0, 1) ? 0xffa040 : 0xffffff, 3, 260, 1); NM.sons.jouer('special_choc'); this.cameras.main.shake(140, .008);
+      }
+    }
+    if (m.etape === 0 && t >= 2.4) {
+      m.etape = 1;
+      this.effets.megaImpact(m.x, m.y - 150); NM.sons.jouer('ultime_choc'); NM.sons.jouer('boss'); this.cameras.main.shake(900, .03, true);
+      this.effets.explosion(m.x, m.y, 320);
+      for (let i = 0; i < 12; i++) this.effets.papiers.explode(14, m.x + hasard(-260, 260), m.y - hasard(0, 320));
+      /* Il rétrécit en tourbillonnant jusqu'à disparaître */
+      this.tweens.add({ targets: m.corps, scale: 0, angle: 1080, y: m.y - 320, duration: 900, ease: 'Cubic.easeIn', onComplete: () => this.effets.halo(m.x, m.y - 320, 0xffffff, 8, 500, 1) });
+    }
+    /* Son zéro est barré, et le dormeur récolte un 20 sur 20 */
+    if (m.etape === 1 && t >= 3.3) {
+      m.etape = 2; NM.sons.jouer('impact');
+      m.note = texte('0/20', l / 2, 560, '#ff3040', 14, 160);
+    }
+    if (m.etape === 2 && t >= 3.8) {
+      m.etape = 3; NM.sons.jouer('impact'); this.cameras.main.shake(200, .012);
+      m.note.setText('20/20').setColor('#5cff7a').setScale(20).setAngle(-10);
+      this.tweens.add({ targets: m.note, scale: 14, duration: 180, ease: 'Quad.easeIn' });
+      this.effets.halo(m.x, m.y - 100, 0x5cff7a, 7, 700);
+    }
+    if (m.etape === 3 && t >= 4.3) {
+      m.etape = 4; NM.sons.jouer('victoire'); NM.sons.jouer('miaou');
+      texte('BOSS VAINCU !', l / 2, 270, '#ffe066', 8);
+      this.tweens.add({ targets: this.chat.sprite, y: '-=90', duration: 220, yoyo: true, repeat: 3, ease: 'Quad.easeOut' });
+    }
+    /* Feu d'artifice */
+    if (t > 4.3 && t < 5.8 && (m.fusee -= dt) <= 0) {
+      m.fusee = .16;
+      const x = m.x + hasard(-520, 520), y = m.y - hasard(120, 460);
+      this.effets.etincelles.explode(40, x, y); this.effets.halo(x, y, [0xff60d0, 0x60d0ff, 0xffe066, 0x5cff7a][hasard(0, 3)], 3.5, 500, 1);
+      NM.sons.jouer('bonus');
+    }
+    for (const o of m.textes) o.setAlpha(Math.min(1, Math.max(0, (6.1 - t) / .3)));
+    if (t < 6.2) return;
+    for (const o of [m.corps, m.noir, ...m.bandes, ...m.textes]) o.destroy();
+    if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
+    this.triomphe = null; NM.sons.musique(NM.listeMondes[this.choix.monde].musique);
     this.finir('victoire', "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles.");
   }
 
@@ -356,7 +428,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   tirer(x, y, angle) { this.encres.push(new NM.Encre(this, x, y, angle)); NM.sons.jouer('encre'); }
 
   blesserChat(x, y) {
-    if (this.fin || !this.chat.blesser(x, y)) return false;
+    if (this.fin || this.triomphe || !this.chat.blesser(x, y)) return false;
     NM.sons.jouer('coup_recu'); this.gel = .08; this.effets.secouer(1.4); this.effets.halo(this.chat.x, this.chat.y - 50, 0xff3050, 2.5, 300);
     if (this.chat.vie <= 0) { NM.sons.jouer('chat_ko'); this.finir('defaite', 'Bouboule est K.O.'.replace('Bouboule', this.chat.fiche.nom)); }
     return true;
