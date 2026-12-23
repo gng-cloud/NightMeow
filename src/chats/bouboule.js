@@ -2,7 +2,7 @@
 (() => {
   const { encre, toile, cible, pixeliser } = NM.dessin;
   const { P, E, L, T, oeil } = encre;
-  const PALETTE = ['#1a0c14', '#b87a3e', '#8a5630', '#4a2a1c', '#fff2d8', '#f08898', '#ffffff', '#f0b820', '#7a1830', '#3468d8', '#22448c', '#78a8f8'];
+  const PALETTE = ['#1a0c14', '#b87a3e', '#8a5630', '#4a2a1c', '#fff2d8', '#f08898', '#ffffff', '#f0b820', '#7a1830', '#32303c', '#1e1c26', '#545064'];
   const F = '#b87a3e', D = '#4a2a1c', W = '#fff2d8';
   const patte = (x, y, r, coussinet) => { E(x, y, r, r * .85, W); if (coussinet) E(x, y, r * .36, r * .3, '#f08898', 0); };
 
@@ -45,9 +45,9 @@
     }
   }
 
-  /* Le chat-ours du « Gros Matou » : la tête de Bouboule dans une combinaison d'ours bleue, à grosses pattes griffues */
+  /* Le chat-ours du « Gros Matou » : la tête de Bouboule dans une combinaison d'ours noire, à grosses pattes griffues */
   function dessinerOurs(d, s, k, q, b) {
-    const U = '#3468d8', N = '#22448c';
+    const U = '#32303c', N = '#1e1c26', C = '#6c6880';
     const visage = (x, y) => {
       oeil(x - 6, y, 3.6, '#f0b820', 1); oeil(x + 6, y, 3.6, '#f0b820', -1);
       P(`M${x - 12} ${y - 6} L${x - 1} ${y - 2} L${x - 2} ${y + .5} L${x - 12} ${y - 3} Z`, D, 0);
@@ -66,11 +66,11 @@
     /* Debout comme un ours : deux jambes courtes et épaisses, et des bras qui pendent le long du corps */
     const jambe = (x, haut) => { E(x, 51 - haut, 9, 9, U); patte(x, 56 - haut, 8); };
     const bras = (x, y, c) => { P(`M${x - c * 4} ${y - 10} C${x + c * 9} ${y - 9} ${x + c * 12} ${y + 6} ${x + c * 8} ${y + 15} L${x - c * 3} ${y + 15} C${x - c * 7} ${y + 6} ${x - c * 8} ${y - 4} ${x - c * 4} ${y - 10} Z`, U); patte(x + c * 3, y + 16, 7.5); };
-    const coutures = chemin => L(chemin, N, 2.2);
+    const coutures = chemin => L(chemin, C, 1.8);
     const torse = () => P(`M32 ${12 + b} C12 ${12 + b} 9 ${28 + b} 11 ${40 + b} C12 ${54 + b} 22 ${57 + b} 32 ${57 + b} C42 ${57 + b} 52 ${54 + b} 53 ${40 + b} C55 ${28 + b} 52 ${12 + b} 32 ${12 + b} Z`, U);
 
     if (d === 0) {
-      jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4); torse(); E(32, 43 + b, 13, 12, '#78a8f8', 0); L(`M32 ${31 + b} v22`, N, 1.8); E(32, 31 + b, 1.8, 2.4, '#f0b820', .6);
+      jambe(19, Math.max(0, s) * 4); jambe(45, Math.max(0, -s) * 4); torse(); E(32, 43 + b, 13, 12, '#545064', 0); L(`M32 ${31 + b} v22`, N, 1.8); E(32, 31 + b, 1.8, 2.4, '#f0b820', .6);
       if (k < 0) { bras(9, 29 + b - s * 2, -1); bras(55, 29 + b + s * 2, 1); } else bras(9, 29 + b, -1);
       tete(32, 11 + b); L(`M32 ${-2 + b} v5 M27 ${-1 + b} l1 4 M37 ${-1 + b} l-1 4`, D, 2); visage(32, 12 + b);
     } else if (d === 1) {
@@ -81,7 +81,7 @@
       E(11, 46 + b + q * 2, 5, 4.5, N);
       jambe(22 + s * 5, 0);
       P(`M30 ${13 + b} C12 ${14 + b} 8 ${30 + b} 12 ${42 + b} C15 ${54 + b} 26 ${57 + b} 34 ${56 + b} C46 ${54 + b} 48 ${44 + b} 46 ${32 + b} C45 ${20 + b} 40 ${13 + b} 30 ${13 + b} Z`, U);
-      E(37, 42 + b, 8, 11, '#78a8f8', 0); coutures(`M17 ${24 + b} l6 4 M13 ${35 + b} l7 3 M17 ${45 + b} l6 2`);
+      E(37, 42 + b, 8, 11, '#545064', 0); coutures(`M17 ${24 + b} l6 4 M13 ${35 + b} l7 3 M17 ${45 + b} l6 2`);
       jambe(39 - s * 5, 0);
       tete(37, 11 + b); L(`M37 ${-2 + b} v5 M32 ${-1 + b} l1 4 M42 ${-1 + b} l-1 4`, D, 2); visage(39, 12 + b);
       if (k < 0) bras(27 + s * 3, 29 + b, 1);

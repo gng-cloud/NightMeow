@@ -61,6 +61,8 @@ La version 1.48, à ma demande, transforme Bouboule en chat-ours (tête de chat,
 
 La version 1.49, à ma demande, donne au chat-ours une autre couleur, comme une combinaison : le corps est bleu (couleur proposée), le visage garde celle de Bouboule.
 
+La version 1.50 passe la combinaison du chat-ours en noir, la couleur que j'ai choisie.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
