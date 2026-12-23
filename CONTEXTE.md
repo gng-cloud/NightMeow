@@ -18,6 +18,8 @@ La version 1.27 met les musiques que j'ai choisies pour le monde 4 : « La ronde
 
 La version 1.28 donne sa voix à l'épouvantail : « Qui ose piétiner mon potager ? ».
 
+La version 1.29 rend l'épouvantail lisible, sans le rendre plus dur : une attaque à la fois avec une pause, une consigne à chaque attaque, le regard du chat dessiné au sol, une flèche quand il approche dans le dos, « FIGÉ » et « ÉTOURDI » bien marqués, plus de lucioles pendant le combat.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

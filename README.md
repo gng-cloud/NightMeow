@@ -12,7 +12,7 @@ Avant la cave, chaque chat reçoit un pouvoir qu'il garde ensuite, et il en rece
 
 Pour l'essayer : `?niveau=3` à l'adresse, `?niveau=3&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=3&salle=cave` pour la photo.
 
-Puis le monde 4, le cauchemar du jardin : une cinématique, le jardin de nuit, le potager, la chambre et l'épouvantail. Les taupes surgissent des carottes (cercle rouge), les citrouilles éclatent en graines, les lucioles tirent le chat vers l'épouvantail. Le boss : il avance dans le dos du chat (se retourner le fige), lâche un mur de corbeaux avec un trou, puis s'enfonce en terre (s'écarter de l'ombre) ; il reste alors étourdi deux secondes, c'est là qu'on frappe.
+Puis le monde 4, le cauchemar du jardin : une cinématique, le jardin de nuit, le potager, la chambre et l'épouvantail. Les taupes surgissent des carottes (cercle rouge), les citrouilles éclatent en graines, les lucioles tirent le chat vers l'épouvantail. Le boss : il avance dans le dos du chat (le cône au sol montre le regard ; en se tournant vers lui on le fige, et il renonce vite), lâche un mur de corbeaux avec un trou, puis s'enfonce en terre (s'écarter de l'ombre) ; il reste alors étourdi deux secondes, c'est là qu'on frappe.
 
 Pour l'essayer : `?niveau=4` à l'adresse, `?niveau=4&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=4&salle=jardin` pour l'image de fin.
 
