@@ -36,6 +36,7 @@
     voix_titre: 'sons/night-meow.mp3',
     voix_boss: 'sons/boss-zero.mp3',
     voix_dentiste: 'sons/boss-dentiste.mp3',
+    voix_chaudiere: 'sons/boss-chaudiere.mp3',
     /* Sidonie, la diva : miaulements longs qui tremblent, harpe, sifflement des pelotes qui tombent et explosions */
     pelote: [{ o: 'triangle', de: 620, a: 180, t: .09, v: .5 }, { o: 'sine', de: 500, a: 1250, t: .12, d: .03, v: .35 }],
     diva_pelote: [{ o: 'miaou', de: 700, haut: 1050, a: 640, t: .45, v: .8, vib: 30 }, { o: 'triangle', de: 220, a: 1100, t: .35, v: .4 }],

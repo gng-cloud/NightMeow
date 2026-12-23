@@ -73,7 +73,7 @@
   NM.spectres.chaudiere = {
     nom: 'LA VIEILLE CHAUDIÈRE', devise: 'Ça va chauffer !', boss: true, vie: 1650, vitesse: 56, rayon: 140, poids: 60, tenace: true, echelle: 3.2, lueur: 0xff7020,
     toile: [190, 176],
-    entree: { mots: 'Cent ans qu\'on\nm\'oublie au fond\nde la cave !\nJe vais tout\nfaire sauter !', voix: 'parole', parole: 4.8, tampon: 'PSCHH !' },
+    entree: { mots: 'Ça chauffe !\nJe vais vous\nréduire\nen cendres !', voix: 'voix_chaudiere', parole: 4.4, tampon: 'PSCHH !' },
     triomphe: { avant: 'PRESSION : DANGER', apres: 'ÉTEINTE !', texte: 'La vieille chaudière refroidit. La cave est calme !' },
     annonce: 'Quand la vanne rouge s\'ouvre, frappe de ce côté !',
     dessiner(q) {
