@@ -16,6 +16,8 @@ La version 1.26 ajoute le monde 4, le cauchemar du jardin, lancé le 23 décembr
 
 La version 1.27 met les musiques que j'ai choisies pour le monde 4 : « La ronde des taupes » (salles) et « Ne te retourne pas » (boss).
 
+La version 1.28 donne sa voix à l'épouvantail : « Qui ose piétiner mon potager ? ».
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

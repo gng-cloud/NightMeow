@@ -125,8 +125,7 @@
   NM.spectres.epouvantail = {
     nom: "L'ÉPOUVANTAIL", devise: 'Personne ne sort du jardin !', boss: true, vie: 1150, vitesse: 70, rayon: 120, poids: 60, tenace: true, echelle: 3, lueur: 0xb060ff,
     toile: [170, 190],
-    /* PROPOSITION de réplique, écrite seulement : pas de voix sans accord */
-    entree: { mots: 'Reste donc\nau jardin...\nLes corbeaux\nont faim !', parole: 3.6, tampon: 'BOUH !' },
+    entree: { mots: 'Qui ose piétiner\nmon potager ?', voix: 'voix_epouvantail', parole: 4.2, tampon: 'BOUH !' },
     triomphe: { avant: 'JARDIN HANTÉ', apres: 'EN FLEURS !', texte: "L'épouvantail est tombé. Le jardin est à vous !" },
     annonce: "Frappe-le quand il est étourdi !",
     dessiner(q) {
