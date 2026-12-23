@@ -5,6 +5,9 @@ NM.scenes.Cinematique = class extends Phaser.Scene {
 
   create() {
     const fabrique = NM.listeMondes[this.suite.monde].cinematique, chat = this.suite.chat;
+    /* Un niveau qui apporte un nouveau pouvoir commence par le cadeau */
+    const monde = this.suite.monde;
+    if (this.suite.cadeau !== monde && NM.pouvoirsDe(chat, monde).length > NM.pouvoirsDe(chat, monde - 1).length) return this.scene.start('Pouvoir', { ...this.suite, cadeau: monde });
     if (!fabrique) return this.scene.start('Combat', this.suite);
     const image = n => this.textures.get(`${chat}-bas-repos-${n}`).getSourceImage();
     this.film = fabrique([image(0), image(2)], NM.chats[chat].nom);

@@ -3,6 +3,9 @@ NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
     Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, vieMax: f.vie, dashs: f.esquive.charges ?? 1, ronron: 1, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
+    /* Les pouvoirs offerts à ce niveau. Le géant arrive prêt dans chaque salle. */
+    this.pouvoirs = new Set(NM.pouvoirsDe(cle, combat.choix.monde).map(p => p.cle));
+    Object.assign(this, { geant: 0, rechargeGeant: NM.GEANT.recharge, taille: 1, pas: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -109,8 +112,34 @@ NM.Chat = class {
 
   specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
 
+  geantPret() { return this.pouvoirs.has('geant') && this.geant <= 0 && this.rechargeGeant >= NM.GEANT.recharge; }
+
+  grandir() {
+    const effets = this.combat.effets;
+    this.geant = NM.GEANT.duree; this.rechargeGeant = 0; this.pas = .25; this.tasser(.6, 1.4);
+    effets.mot(this.x, this.y - 330, 'GROS MATOU !', 1.5); effets.halo(this.x, this.y - 90, 0xffc040, 8, 700, 1); effets.onde(this.x, this.y, 2);
+    NM.sons.jouer('ultime'); NM.sons.jouer('miaou');
+  }
+
+  /* Tant qu'il est géant, tout ce qui se trouve sous lui est écrasé, plus fort quand il marche */
+  ecraser(dt) {
+    if (!this.pouvoirs.has('geant')) return;
+    const c = this.combat;
+    if (this.geant <= 0) { this.rechargeGeant = Math.min(NM.GEANT.recharge, this.rechargeGeant + dt); if (this.geantPret() && !this.annonceGeant) NM.sons.jouer('special_pret'); this.annonceGeant = this.geantPret(); }
+    else if ((this.geant -= dt) <= 0) { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); }
+    else if ((this.pas -= dt) <= 0) {
+      const marche = Math.hypot(this.vx, this.vy) > 60;
+      this.pas = .34;
+      c.frapper({ x: this.x, y: this.y, angle: this.angle, portee: 120, ouverture: Math.PI, degats: marche ? 18 : 10, recul: 750, force: 1.2, etourdi: .4, arret: 0, ecrase: true });
+      /* Il aplatit aussi les flaques et les toiles */
+      c.flaques = c.flaques.filter(f => Math.hypot(this.x - f.x, this.y - f.y) > 170 || f.image.destroy());
+      if (marche) { c.effets.poudre(this.x, this.y, 6); c.effets.secouer(.4); c.sauterMeubles(this.x, this.y); NM.sons.jouer('boum'); }
+    }
+    this.taille += ((this.geant > 0 ? NM.GEANT.taille : 1) - this.taille) * Math.min(1, dt * 12);
+  }
+
   blesser(x, y) {
-    if (this.repit > 0 || this.action?.intouchable || this.vie <= 0) return false;
+    if (this.geant > 0 || this.repit > 0 || this.action?.intouchable || this.vie <= 0) return false;
     this.vie--; this.repit = 1.1; this.eclat = .14; this.action = null; this.tasser(1.25, .75);
     const a = Math.atan2(this.y - y, this.x - x);
     this.px = Math.cos(a) * 620; this.py = Math.sin(a) * 620;
@@ -133,6 +162,8 @@ NM.Chat = class {
       } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0 && this.charges > 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
+      if (e.pouvoir && this.geantPret() && !this.action?.intouchable) this.grandir();
+
       const bouge = Math.hypot(e.x, e.y) > .15;
       if (this.action) {
         const a = this.action;
@@ -147,6 +178,7 @@ NM.Chat = class {
     this.avancer(this.px * dt, this.py * dt);
     /* Vitesse réelle, que les spectres utilisent pour viser devant lui */
     if (dt > 0) { this.vx = (this.x - x0) / dt; this.vy = (this.y - y0) / dt; }
+    if (this.vie > 0) this.ecraser(dt);
     const f = Math.exp(-9 * dt); this.px *= f; this.py *= f;
     const g = Math.exp(-11 * dt); this.sx = 1 + (this.sx - 1) * g; this.sy = 1 + (this.sy - 1) * g;
     this.afficher(); this.montrerPouvoirs(dt);
@@ -154,12 +186,12 @@ NM.Chat = class {
 
   afficher() {
     const [anim, n] = this.image ?? ['repos', Math.floor(this.temps * 6) % 8], cote = this.dir === 'gauche' || this.dir === 'droite';
-    const e = this.fiche.echelle, s = this.sprite;
+    const e = this.fiche.echelle * this.taille, s = this.sprite;
     s.setTexture(`${this.cle}-${cote ? 'cote' : this.dir}-${anim}-${n}`).setFlipX(this.dir === 'gauche')
       .setPosition(this.x, this.y - this.hauteur).setScale(e * this.sx, e * this.sy).setDepth(this.y)
       .setAlpha(this.vie > 0 && this.repit > 0 && Math.floor(this.repit * 14) % 2 ? .45 : 1);
     if (this.vie <= 0) s.setAngle(90).setOrigin(.5, .6);
     if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
-    this.ombre.setPosition(this.x, this.y + 2).setScale(2.6 * (1 - .45 * Math.min(1, this.hauteur / 420)));
+    this.ombre.setPosition(this.x, this.y + 2).setScale(2.6 * this.taille * (1 - .45 * Math.min(1, this.hauteur / 420)));
   }
 };

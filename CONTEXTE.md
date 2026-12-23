@@ -10,6 +10,8 @@ La version 1.21 ajoute le monde 3, le cauchemar de la cave, lancé le 23 décemb
 
 La version 1.22 met les musiques que j'ai choisies pour le monde 3 : « Sur la pointe des marches » (salles) et « Le vieux foyer » (boss). La version 1.23 donne sa voix à la chaudière pendant son arrivée. La version 1.24 remet à zéro les bonus, les améliorations et la jauge du coup ultime au début de chaque niveau, à ma demande ; ils restent gardés d'une salle à l'autre.
 
+La version 1.25 ajoute les pouvoirs offerts, à ma demande : un nouveau tous les deux niveaux, gardé ensuite, le premier avant la cave. Les trois premiers sont des propositions, à valider : Bouboule géant (mon idée), les pelotes chercheuses de Sidonie, la traînée de café de Plume. Pas encore joués par une personne.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

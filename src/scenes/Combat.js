@@ -16,6 +16,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor, decalages);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
+    this.cafe = new NM.Cafe(this);
     Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, flaques: [], trempe: 0, englue: 0, filet: null, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
@@ -68,7 +69,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       return;
     }
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
-    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
+    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime', 'pouvoir']) if (e[a]) NM.entrees.presser(a); return; }
 
     if (this.entree) return this.jouerEntree(dt);
     if (this.triomphe) return this.jouerTriomphe(dt);
@@ -77,7 +78,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const ds = dt * this.lent;
     this.tempsCombo = Math.max(0, this.tempsCombo - dt);
     if (!this.fin) this.temps += dt;
-    for (const s of this.spectres) if (!this.fin) s.maj(ds, this);
+    this.cafe.maj(dt);
+    for (const s of this.spectres) if (!this.fin) s.maj(ds * this.cafe.allure(s), this);
     for (const t of this.tirs) t.maj(dt, this);
     this.tirs = this.tirs.filter(t => t.vie > 0 || t.detruire());
     this.nettoyer();
@@ -226,6 +228,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.flaques = [];
     s.fiche.ranger?.(s);
     this.nettoyer();
+    this.cafe.vider();
     if (this.fin) return;
     for (const t of this.tirs) t.detruire();
     this.tirs = [];
@@ -344,8 +347,10 @@ NM.scenes.Combat = class extends Phaser.Scene {
   /* --- coups --- */
   /* Les bonus du chat s'appliquent à tous ses coups */
   adapter(coup) {
-    const f = this.chat.force('degats');
-    return { ...coup, portee: coup.portee && coup.portee * this.chat.force('portee'), degats: Math.round(coup.degats * f), degatsLoin: coup.degatsLoin && Math.round(coup.degatsLoin * f) };
+    /* Le géant frappe plus fort et plus loin, sans que ses griffes grossissent à l'écran */
+    const g = this.chat.geant > 0 ? NM.GEANT : { degats: 1, portee: 1 };
+    const f = this.chat.force('degats') * g.degats;
+    return { ...coup, portee: coup.portee && coup.portee * this.chat.force('portee') * g.portee, degats: Math.round(coup.degats * f), degatsLoin: coup.degatsLoin && Math.round(coup.degatsLoin * f) };
   }
 
   /* Un numéro par coup ultime : le boss limite ce qu'un même ultime peut lui enlever */
@@ -374,7 +379,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.nettoyer();
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
 
-    if (!c.ultime) this.chat.chargerUltime(touches);
+    if (!c.ultime && !c.ecrase) this.chat.chargerUltime(touches);
     if (c.onde) this.effets.halo(c.x, c.y, 0xffa040, 7, 420);
     if (!touches && !c.onde) return;
     NM.sons.jouer('impact');
@@ -525,7 +530,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   /* La toile attrape le chat, sans le blesser. Un dash en cours passe au travers. */
   engluer() {
-    if (this.fin || this.chat.action?.intouchable) return false;
+    if (this.fin || this.chat.action?.intouchable || this.chat.geant > 0) return false;
     this.englue = 1.8; NM.sons.jouer('englue'); this.chat.tasser(1.2, .8);
     this.effets.mot(this.chat.x, this.chat.y - 190, 'ENGLUÉ !', 1);
     return true;
@@ -546,7 +551,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   /* L'eau vide les deux jauges ; au bout de deux secondes les pattes dedans, elle coûte un cœur */
   tremper(dt) {
-    const c = this.chat, f = c.hauteur < 40 && !c.action?.intouchable && this.flaques.find(f => f.eau && this.surFlaque(f, c.x, c.y));
+    const c = this.chat, f = c.hauteur < 40 && !c.action?.intouchable && c.geant <= 0 && this.flaques.find(f => f.eau && this.surFlaque(f, c.x, c.y));
     if (!f || this.fin) { this.trempe = Math.max(0, this.trempe - dt); this.goutte = 0; return; }
     if (c.fiche.special) c.recharge = Math.max(0, c.recharge - dt * 4);
     if (c.fiche.ultime) c.jauge = Math.max(0, c.jauge - dt * c.fiche.ultime.touches * .12);

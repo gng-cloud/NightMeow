@@ -11,6 +11,7 @@ NM.Tir = class {
   maj(dt, combat) {
     this.age += dt;
     const pas = this.vitesse * dt, l = combat.decor.limites;
+    if (this.cherche) this.suivre(dt, combat);
     this.x += Math.cos(this.angle) * pas; this.y += Math.sin(this.angle) * pas; this.fait += pas;
     for (const s of combat.spectres) {
       if (!s.actif || this.touches.has(s) || (s.fiche.boss && this.bossTouche) || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + this.rayon) continue;
@@ -41,6 +42,17 @@ NM.Tir = class {
       this.trait.strokePath();
     }
     if (this.vie <= 0) combat.effets.halo(this.x, this.y - 50, 0xff80a0, this.rayon / 24, 200, .7);
+  }
+
+  /* Pelote chercheuse : elle tourne peu à peu vers le spectre le plus proche devant elle */
+  suivre(dt, combat) {
+    let but = null, min = 460;
+    for (const s of combat.spectres) {
+      if (!s.actif || this.touches.has(s) || (s.fiche.boss && this.bossTouche)) continue;
+      const d = Math.hypot(s.x - this.x, s.y - this.y), ecart = Phaser.Math.Angle.Wrap(Math.atan2(s.y - this.y, s.x - this.x) - this.angle);
+      if (d < min && Math.abs(ecart) < 2) { min = d; but = ecart; }
+    }
+    if (but !== null) this.angle += Phaser.Math.Clamp(but, -9 * dt, 9 * dt);
   }
 
   /* Repart vers le spectre le plus proche qu'elle n'a pas encore touché ; s'il n'y en a plus, vers n'importe lequel */
