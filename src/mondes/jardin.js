@@ -1,9 +1,8 @@
 /* Monde 4 : le cauchemar du jardin. Le jardin de nuit, le potager, puis la chambre et le portail vers l'épouvantail.
-   Musiques : celles du monde 1 en attendant le choix (voir propositions/).
    Même principe que le monde 1 : voir src/mondes/examen.js pour le sens de chaque réglage. */
 NM.mondes.jardin = {
   nom: 'Le cauchemar du jardin',
-  cinematique: NM.cinematiques.jardin, musique: 'examen', musiqueBoss: 'boss',
+  cinematique: NM.cinematiques.jardin, musique: 'jardin', musiqueBoss: 'boss-jardin',
   /* La photo au jardin, en plein soleil, après la victoire */
   photo: 'jardin',
   pieces: [{

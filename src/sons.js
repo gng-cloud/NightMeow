@@ -90,6 +90,9 @@
     /* Niveau 3 : « Sur la pointe des marches » pour les salles, « Le vieux foyer » pour la chaudière. `marge` : le silence que l'AAC ajoute au début. */
     cave: { fichier: 'sons/stage3-sur-la-pointe-des-marches.m4a', duree: 2194286 / 32000, marge: 2112 / 32000 },
     'boss-cave': { fichier: 'sons/stage3-le-vieux-foyer.m4a', duree: 64, marge: 2112 / 32000 },
+    /* Niveau 4 : « La ronde des taupes » pour les salles, « Ne te retourne pas » pour l'épouvantail. */
+    jardin: { fichier: 'sons/stage4-la-ronde-des-taupes.m4a', duree: 1861818 / 32000, marge: 2112 / 32000 },
+    'boss-jardin': { fichier: 'sons/stage4-ne-te-retourne-pas.m4a', duree: 80, marge: 2112 / 32000 },
     cinematique: { fichier: 'sons/cinematique-coeur.mp3', duree: 18.051 },
   };
   const VOLUME = { musique: .34, bruitages: .5 };
