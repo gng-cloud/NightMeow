@@ -142,7 +142,7 @@
       lancer(combat, chat) {
         const ELAN = .6, PLUIE = 1.6, sort = combat.nouveauSort(), vue = combat.cameras.main.worldView;
         const voile = combat.add.rectangle(0, 0, NM.L, NM.H, 0x1a0430, 0).setOrigin(0).setDepth(NM.PROF.effets - 5);
-        combat.effets.mot(vue.centerX, vue.y + 330, 'TEMPÊTE DE PELOTES !', 1.3); combat.effets.halo(chat.x, chat.y - 50, 0xff60a0, 7, 750, 1);
+        combat.effets.mot(vue.centerX, vue.y + 330, 'TEMPÊTE DE PELOTES !', 1.3); NM.sons.jouer('voix_tempete'); combat.effets.halo(chat.x, chat.y - 50, 0xff60a0, 7, 750, 1);
         /* Une pelote tombe du plafond et éclate */
         const tomber = (x, y, degats, grosse) => {
           const ombre = combat.add.image(x, y, 'ombre').setScale(1).setDepth(NM.PROF.sol + 3);

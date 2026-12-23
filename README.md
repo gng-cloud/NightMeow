@@ -40,7 +40,7 @@ Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, les t
 
 ## Voix
 
-« Méga baffe ! » (`sons/mega-baffe.mp3`) a été générée avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Cette voix imite un vrai acteur : la remplacer avant de vendre le jeu.
+Les trois cris, « Méga baffe ! » (`sons/mega-baffe.mp3`), « Tempête de pelotes ! » (`sons/tempete-de-pelotes.mp3`) et « Surdose de café ! » (`sons/surdose-de-cafe.mp3`), ont été générés avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ces voix imitent de vrais acteurs : les remplacer avant de vendre le jeu.
 
 > Voix générée avec Chatterbox (Resemble AI, licence MIT). Contains information from CREMA-D, which is made available under the Open Database License (ODbL).
 
