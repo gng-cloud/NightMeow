@@ -257,7 +257,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     for (const o of [m.corps, m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.triomphe = null; NM.sons.musique(NM.listeMondes[this.choix.monde].musique);
-    this.finir('victoire', "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles.");
+    this.scene.start('Fierte', { choix: this.choix, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
   }
 
   /* La difficulté change le nombre de spectres */
