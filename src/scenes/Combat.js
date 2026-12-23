@@ -79,11 +79,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.tempsCombo = Math.max(0, this.tempsCombo - dt);
     if (!this.fin) this.temps += dt;
     this.cafe.maj(dt);
-    for (const s of this.spectres) if (!this.fin) s.maj(ds * this.cafe.allure(s), this);
+    for (const s of this.spectres) if (!this.fin) s.maj(ds, this);
     for (const t of this.tirs) t.maj(dt, this);
     this.tirs = this.tirs.filter(t => t.vie > 0 || t.detruire());
     this.nettoyer();
     this.consumer(dt);
+    if (!this.fin) this.cafe.bruler(ds);
     this.ecarter(dt);
     for (const g of this.encres) g.maj(ds, this);
     this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
@@ -400,7 +401,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   toucher(s, c, a, degats) {
-    const feu = this.chat.niveaux.griffes ?? 0;
+    const feu = Math.max(this.chat.niveaux.griffes ?? 0, c.feu ?? 0);
     degats = s.encaisser(degats, c);
     if (c.etourdi && !s.fiche.boss) s.etourdi = c.etourdi;
     s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);

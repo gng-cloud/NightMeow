@@ -121,7 +121,9 @@ NM.Chat = class {
   declencher() {
     const effets = this.combat.effets;
     this.reste = NM.ACTIFS[this.actif].duree; this.charge = 0;
-    const annonce = { cafe: ['CAFÉ !', 0xc8905c, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'] }[this.actif];
+    const annonce = { cafe: ['CAFÉ EN FEU !', 0xff7a20, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'] }[this.actif];
+    /* Un pouvoir qui agit d'un coup est décrit dans la fiche du chat */
+    this.fiche.pouvoir?.(this.combat, this);
     if (annonce) {
       const [mot, couleur, son] = annonce;
       effets.mot(this.x, this.y - 190, mot, 1); effets.halo(this.x, this.y - 50, couleur, 4, 500, .9); NM.sons.jouer(son);

@@ -28,6 +28,10 @@ La version 1.32 fait de même pour les pelotes chercheuses de Sidonie, à ma dem
 
 La version 1.33 donne sa voix au vieux coffre : « Ouvre-moi donc, si tu l'oses », la troisième prise, que j'ai choisie.
 
+La version 1.34 change le pouvoir de Sidonie, à ma demande : un appui lance une dizaine de pelotes chercheuses enflammées.
+
+La même version met la traînée de café de Plume en feu, à ma demande : ce qui passe dessus brûle, elle protège la zone, et elle ne ralentit plus.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

@@ -1,6 +1,7 @@
-/* La traînée de café de Plume : de petites flaques derrière lui, qui ralentissent les spectres. Le chat n'y glisse pas. */
+/* La traînée de café en feu de Plume : de petites flaques enflammées derrière lui. Tout spectre qui passe dessus brûle,
+   et l'encre qui les survole s'évapore. Plume, lui, ne craint rien. */
 NM.Cafe = class {
-  constructor(combat) { this.combat = combat; this.taches = []; this.x = null; this.y = null; }
+  constructor(combat) { this.combat = combat; this.taches = []; this.x = null; this.y = null; this.flamme = 0; }
 
   maj(dt) {
     const c = this.combat.chat;
@@ -10,8 +11,8 @@ NM.Cafe = class {
       if (d > 45) {
         /* Un grand bond (l'ultime le fait surgir ailleurs) ne laisse pas de tache */
         if (d < 220) {
-          const image = this.combat.add.ellipse(c.x, c.y, 80, 44, 0x3c1c08, .85).setStrokeStyle(4, 0xa87048, .8).setDepth(NM.PROF.effetsSol - 1);
-          this.taches.push({ x: c.x, y: c.y, vie: 2.6, image });
+          const image = this.combat.add.ellipse(c.x, c.y, 80, 44, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1);
+          this.taches.push({ x: c.x, y: c.y, vie: 4, image });
           if (this.taches.length > 45) this.taches.shift().image.destroy();
         }
         this.x = c.x; this.y = c.y;
@@ -19,11 +20,31 @@ NM.Cafe = class {
     }
     for (const t of this.taches) if ((t.vie -= dt) <= 0) t.image.destroy(); else t.image.setAlpha(Math.min(1, t.vie));
     this.taches = this.taches.filter(t => t.vie > 0);
+    /* De petites flammes sur toute la traînée */
+    if (this.taches.length && (this.flamme -= dt) <= 0) {
+      this.flamme = .02;
+      const t = Phaser.Utils.Array.GetRandom(this.taches);
+      this.combat.effets.flammes[1].emitParticleAt(t.x + Phaser.Math.Between(-28, 28), t.y + Phaser.Math.Between(-12, 8), 1);
+    }
   }
 
-  /* Allure d'un spectre : 1 au sec, moins les pieds dans le café. Un boss est moins gêné. */
-  allure(s) {
-    return this.taches.some(t => Math.hypot(s.x - t.x, (s.y - t.y) * 1.7) < 40 + s.rayon * .7) ? (s.fiche.boss ? .8 : .45) : 1;
+  dessus(o, rayon) { return this.taches.some(t => Math.hypot(o.x - t.x, (o.y - t.y) * 1.7) < 40 + rayon * .7); }
+
+  /* Brûle tout ce qui est sur la traînée ou au-dessus. Un boss souffre moins. */
+  bruler(dt) {
+    const combat = this.combat;
+    if (!this.taches.length) return;
+    for (const g of combat.encres) if (this.dessus(g, 14)) { g.vie = 0; combat.effets.eclabousser(g.x, g.y - 50); }
+    for (const s of [...combat.spectres]) {
+      s.grille = (s.grille ?? 0) - dt;
+      if (!s.actif || s.grille > 0 || !this.dessus(s, s.rayon)) continue;
+      s.grille = .4;
+      const degats = s.encaisser(s.fiche.boss ? 5 : 9, { force: 1 });
+      /* Il reste en feu un instant après en être sorti */
+      s.feu = Math.max(s.feu ?? 0, 1); s.resteFeu = Math.max(s.resteFeu ?? 0, .8); s.tic ??= .5;
+      s.eclat = .08; if (degats) combat.effets.degats(s.x, s.y - 130, Math.ceil(degats), false);
+      if (s.vie <= 0 && !s.parti) combat.vaincre(s);
+    }
   }
 
   vider() { for (const t of this.taches) t.image.destroy(); this.taches = []; }
