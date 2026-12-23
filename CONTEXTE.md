@@ -24,6 +24,8 @@ La version 1.30 ajoute le monde 5, le cauchemar du grenier, préparé avec moi l
 
 La version 1.31 fait de la traînée de café de Plume un pouvoir que je déclenche, quelques secondes à la fois, à ma demande : elle n'est plus active en permanence.
 
+La version 1.32 fait de même pour les pelotes chercheuses de Sidonie, à ma demande : je les déclenche, avec une barre qui remonte, comme pour le géant.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

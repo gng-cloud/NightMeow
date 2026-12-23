@@ -121,9 +121,10 @@ NM.Chat = class {
   declencher() {
     const effets = this.combat.effets;
     this.reste = NM.ACTIFS[this.actif].duree; this.charge = 0;
-    if (this.actif === 'cafe') {
-      effets.mot(this.x, this.y - 190, 'CAFÉ !', 1); effets.halo(this.x, this.y - 50, 0xc8905c, 4, 500, .9);
-      NM.sons.jouer('miaou_plume');
+    const annonce = { cafe: ['CAFÉ !', 0xc8905c, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'] }[this.actif];
+    if (annonce) {
+      const [mot, couleur, son] = annonce;
+      effets.mot(this.x, this.y - 190, mot, 1); effets.halo(this.x, this.y - 50, couleur, 4, 500, .9); NM.sons.jouer(son);
       return;
     }
     this.pas = .25; this.tasser(.6, 1.4);

@@ -60,7 +60,7 @@
   /* Une pelote lancée, qui touche le premier spectre rencontré */
   const lancerPelote = (combat, chat, angle, coup, plus = {}) => combat.lancer({
     x: chat.x + Math.cos(angle) * 55, y: chat.y + Math.sin(angle) * 40, angle, image: 'sidonie-pelote', echelle: 2.6, rayon: 16,
-    vitesse: coup.vitesse, distance: coup.portee, fil: 0xffc0d0, coup, cherche: chat.pouvoirs.has('chercheuses'), ...plus,
+    vitesse: coup.vitesse, distance: coup.portee, fil: 0xffc0d0, coup, cherche: chat.actif === 'chercheuses' && chat.reste > 0, ...plus,
   });
 
   NM.chats.sidonie = {
