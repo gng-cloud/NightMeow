@@ -25,6 +25,7 @@ NM.Tir = class {
       break;
     }
     for (const g of combat.encres) if (Math.hypot(g.x - this.x, g.y - this.y) < this.rayon + 16) { g.vie = 0; combat.effets.eclabousser(g.x, g.y - 50); }
+    if (this.braises && (this.braise = (this.braise ?? 0) - dt) <= 0) { this.braise = .05; combat.effets.flammes[0].emitParticleAt(this.x, this.y - 50, 1); }
     if (this.traque) {
       /* Enflammée : de petites flammes la suivent, et les murs ne l'arrêtent pas */
       if ((this.braise = (this.braise ?? 0) - dt) <= 0) { this.braise = .05; combat.effets.flammes[0].emitParticleAt(this.x, this.y - 50, 1); }

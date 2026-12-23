@@ -7,9 +7,9 @@ NM.pouvoirs = {
   bouboule: [{ cle: 'geant', nom: 'Gros Matou', details: ["Bouboule devient un chat géant qui écrase les spectres sous ses pattes.", "Tant qu'il est géant, rien ne peut le blesser."] },
     { cle: 'onde', nom: 'Onde de choc', details: ["Il frappe le sol de toutes ses forces : une onde part tout autour de lui.", "Elle blesse, repousse et sonne les spectres, et balaie les flaques et l'encre."] }],
   sidonie: [{ cle: 'chercheuses', nom: 'Pelotes chercheuses', details: ["Dix pelotes enflammées jaillissent tout autour de Sidonie.", "Elles poursuivent les spectres jusqu'à les toucher et y mettent le feu."] },
-    { cle: 'double', nom: 'Double pelote', details: ["Pendant 8 secondes, chaque lancer part en deux pelotes côte à côte.", "Les lancers simples comme la Grande pelote sont doublés."] }],
+    { cle: 'double', nom: 'Double pelote', details: ["Pendant 8 secondes, Sidonie lance toute seule des paires de pelotes enflammées.", "Elles visent le spectre le plus proche, et tes propres lancers sont doublés."] }],
   plume: [{ cle: 'cafe', nom: 'Traînée de café', details: ["En courant, Plume laisse derrière lui une traînée de café en feu.", "Tout spectre qui passe dessus brûle, et l'encre s'évapore."] },
-    { cle: 'dash', nom: 'Dash enflammé', details: ["Ses dashs reviennent tous d'un coup et s'enflamment pendant 7 secondes.", "Ils brûlent les spectres traversés et laissent du feu au sol."] }],
+    { cle: 'dash', nom: 'Dash enflammé', details: ["Plume prend feu et file tout seul partout dans la pièce, à toute vitesse.", "Il enflamme tout ce qu'il touche, et ne craint rien pendant sa course."] }],
 };
 /* Ceux que ce chat possède dans ce monde (0 = premier niveau) */
 NM.pouvoirsDe = (chat, monde) => NM.pouvoirs[chat].slice(0, Math.floor(monde / 2));
@@ -20,7 +20,7 @@ NM.ACTIFS = {
   cafe: { nom: 'Traînée de café', bouton: 'Traînée', duree: 5, recharge: 12 },
   onde: { nom: 'Onde de choc', bouton: 'Onde', duree: .5, recharge: 12 },
   double: { nom: 'Double pelote', bouton: 'Double', duree: 8, recharge: 16 },
-  dash: { nom: 'Dash enflammé', bouton: 'Feu', duree: 7, recharge: 14 },
+  dash: { nom: 'Dash enflammé', bouton: 'Feu', duree: 3, recharge: 14 },
 };
 /* Le géant : taille du dessin, et ce qu'il ajoute à ses coups */
 NM.GEANT = { taille: 2.1, degats: 1.4, portee: 1.4 };

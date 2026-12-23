@@ -120,9 +120,9 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
           const sens = i ? 1 : -1, depart = 700 + i * 600;
           this.time.delayedCall(depart, () => {
             attaque(300); NM.sons.jouer('pelote');
-            for (const dy of [-42, 42]) { const b = this.add.image(m + sens * 80, 540 + dy, 'sidonie-pelote').setScale(3.4).setDepth(800); this.tweens.add({ targets: b, x: o.x - sens * 40, angle: sens * 900, duration: 420, onComplete: () => b.destroy() }); }
+            for (const dy of [-42, 42]) { const b = this.add.image(m + sens * 80, 540 + dy, 'sidonie-pelote').setScale(3.4).setTint(0xffa040).setDepth(800); this.tweens.add({ targets: b, x: o.x - sens * 40, angle: sens * 900, duration: 420, onUpdate: () => this.flammes.emitParticleAt(b.x, b.y, 1), onComplete: () => b.destroy() }); }
           });
-          this.vaincre(o, depart + 420, sens * 220);
+          this.vaincre(o, depart + 420, sens * 220, -90, true);
         });
       },
       cafe: () => {
@@ -144,15 +144,15 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
       },
       dash: () => {
         const s = [-380, 380, -200].map((dx, i) => this.spectre(m + dx, 600 + i * 20));
-        const arrets = [m - 480, m + 480, m - 300, m];
+        const arrets = [m - 480, m + 480, m - 300, m + 360, m - 420, m];
         h.setFlipX(false);
-        arrets.forEach((x, i) => this.time.delayedCall(600 + i * 320, () => {
+        arrets.forEach((x, i) => this.time.delayedCall(600 + i * 220, () => {
           const x0 = h.x, sens = x > x0 ? 1 : -1;
           this.image = ['cote', 'marche']; h.setFlipX(sens < 0); NM.sons.jouer('esquive');
           this.tweens.add({ targets: h, x, duration: 170, onComplete: () => { if (i === arrets.length - 1) { this.image = ['bas', 'repos']; h.setFlipX(false); } } });
           for (let k = 1; k <= 7; k++) this.time.delayedCall(k * 22, () => this.flammes.explode(4, x0 + (x - x0) * k / 7, 610));
         }));
-        s.forEach((o, i) => this.vaincre(o, 700 + i * 320, 0, -140, true));
+        s.forEach((o, i) => this.vaincre(o, 700 + i * 220, 0, -140, true));
       },
     })[this.cle]();
   }

@@ -85,7 +85,7 @@ NM.Chat = class {
   esquiver(e) {
     const f = this.fiche.esquive, effets = this.combat.effets;
     if (Math.hypot(e.x, e.y) > .15) this.orienter(Math.atan2(e.y, e.x));
-    const a = this.angle, enflamme = this.reste('dash') > 0, brules = new Set();
+    const a = this.angle;
     let t = 0, trace = 0;
     if (this.charges === this.dashs) this.recharged = f.duree + f.recharge;
     this.charges--; this.attenteEsquive = f.duree + .05; this.tasser(1.35, .75);
@@ -96,8 +96,7 @@ NM.Chat = class {
         t += dt; trace -= dt;
         this.avancer(Math.cos(a) * f.vitesse * dt, Math.sin(a) * f.vitesse * dt);
         this.image = ['marche', 2];
-        if (trace <= 0) { trace = .035; effets.trainee(this.sprite, enflamme ? 0xff7a20 : 0x90c8ff); }
-        if (enflamme) this.embraser(brules);
+        if (trace <= 0) { trace = .035; effets.trainee(this.sprite, 0x90c8ff); }
         return t >= f.duree;
       },
     };
@@ -130,8 +129,7 @@ NM.Chat = class {
     }[p.cle];
     /* Un pouvoir qui agit d'un coup est décrit dans la fiche du chat */
     this.fiche.pouvoir?.(this.combat, this, p.cle);
-    /* Les dashs enflammés partent d'une réserve pleine */
-    if (p.cle === 'dash') this.charges = this.dashs;
+    if (p.cle === 'dash') this.action = this.rueeDeFeu();
     if (annonce) {
       const [mot, couleur, son] = annonce;
       effets.mot(this.x, this.y - 190, mot, 1); effets.halo(this.x, this.y - 50, couleur, 4, 500, .9); NM.sons.jouer(son);
@@ -142,13 +140,48 @@ NM.Chat = class {
     NM.sons.jouer('ultime'); NM.sons.jouer('miaou');
   }
 
-  /* Le dash enflammé : il laisse du feu au sol et brûle au passage tout spectre traversé, une fois par dash */
-  embraser(brules) {
+  /* Le dash enflammé, tout seul dès l'appui : il file partout dans l'écran à toute vitesse, d'un spectre à l'autre et
+     d'un bout à l'autre de la pièce, et enflamme tout ce qu'il touche. Un même spectre n'est frappé que trois fois. */
+  rueeDeFeu() {
+    const VITESSE = 2700, c = this.combat, duree = NM.ACTIFS.dash.duree, brules = new Set(), coups = new Map();
+    let t = 0, etape = 0, reste = 0, trace = 0;
+    const viser = () => {
+      const l = c.decor.limites, v = c.cameras.main.worldView, x0 = Math.max(l.x0, v.x + 60), x1 = Math.min(l.x1, v.right - 60);
+      /* Une course sur deux va sur un spectre et le dépasse, l'autre traverse la pièce */
+      const proies = c.spectres.filter(s => s.actif && (coups.get(s) ?? 0) < 3), s = etape % 2 === 0 && Phaser.Utils.Array.GetRandom(proies);
+      let x, y, essais = 0;
+      if (s) ({ x, y } = s);
+      else do { x = Phaser.Math.Between(x0, x1); y = Phaser.Math.Between(l.y0, l.y1); } while (Math.hypot(x - this.x, y - this.y) < 600 && ++essais < 8);
+      etape++; brules.clear();
+      this.orienter(Math.atan2(y - this.y, x - this.x));
+      reste = (Math.hypot(x - this.x, y - this.y) + (s ? 160 : 0)) / VITESSE;
+      this.tasser(1.5, .7); NM.sons.jouer('esquive'); c.effets.halo(this.x, this.y - 50, 0xff7a20, 3.5, 250, .9);
+    };
+    return {
+      intouchable: true,
+      maj: dt => {
+        t += dt; trace -= dt; this.image = ['marche', 2];
+        if (reste <= 0) viser();
+        reste -= dt;
+        this.avancer(Math.cos(this.angle) * VITESSE * dt, Math.sin(this.angle) * VITESSE * dt);
+        if (trace <= 0) { trace = .018; c.effets.trainee(this.sprite, 0xff7a20); }
+        c.effets.flammes[2].explode(3, this.x, this.y - 40);
+        this.embraser(brules, coups);
+        if (t < duree) return false;
+        this.repit = .8; this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14);
+        return true;
+      },
+    };
+  }
+
+  /* Il laisse du feu au sol et brûle au passage tout spectre traversé, une fois par course */
+  embraser(brules, coups) {
     const c = this.combat;
     c.cafe.semer(this.x, this.y);
     for (const s of [...c.spectres]) {
-      if (!s.actif || brules.has(s) || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + 70) continue;
-      brules.add(s); c.coupDirect(s, { degats: 25, recul: 300, force: 1, feu: 1, arret: 0 }, this.angle);
+      if (!s.actif || brules.has(s) || (coups.get(s) ?? 0) >= 3 || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + 75) continue;
+      brules.add(s); coups.set(s, (coups.get(s) ?? 0) + 1);
+      c.coupDirect(s, { degats: 22, recul: 250, force: 1, feu: 1, arret: 0 }, this.angle);
     }
     c.nettoyer();
   }
@@ -159,6 +192,8 @@ NM.Chat = class {
     for (const p of this.actifs) {
       const a = NM.ACTIFS[p.cle];
       if (p.reste <= 0) { p.charge = Math.min(a.recharge, p.charge + dt); if (this.pouvoirPret(p) && !p.annonce) NM.sons.jouer('special_pret'); p.annonce = this.pouvoirPret(p); }
+      /* « Double pelote » : elle lance toute seule tant que le pouvoir dure */
+      else if (p.cle === 'double' && (this.cadence = (this.cadence ?? 0) - dt) <= 0 && p.reste > dt) { p.reste -= dt; this.cadence = .3; this.fiche.salve?.(c, this); }
       else if ((p.reste -= dt) <= 0) { if (p.cle === 'geant') { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); } }
       else if (p.cle === 'geant' && (this.pas -= dt) <= 0) {
         const marche = Math.hypot(this.vx, this.vy) > 60;

@@ -27,11 +27,11 @@ NM.Cafe = class {
   poser(x, y, vie = 4) {
     const image = this.combat.add.ellipse(x, y, 80, 44, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1);
     this.taches.push({ x, y, vie, image });
-    if (this.taches.length > 45) this.taches.shift().image.destroy();
+    if (this.taches.length > 120) this.taches.shift().image.destroy();
   }
 
   /* Comme `poser`, sans empiler les taches les unes sur les autres */
-  semer(x, y) { if (!this.taches.some(t => Math.hypot(x - t.x, y - t.y) < 45)) this.poser(x, y, 3); }
+  semer(x, y) { if (!this.taches.some(t => Math.hypot(x - t.x, y - t.y) < 38)) this.poser(x, y, 3); }
 
   dessus(o, rayon) { return this.taches.some(t => Math.hypot(o.x - t.x, (o.y - t.y) * 1.7) < 40 + rayon * .7); }
 

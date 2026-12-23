@@ -49,6 +49,8 @@ La version 1.42 ajoute le second pouvoir, offert avant le niveau 5 et gardé ens
 
 La version 1.43 nomme la race de Plume « Sphynx » sur l'écran de choix, à ma demande.
 
+La version 1.44 fait marcher chaque pouvoir avec son seul bouton, à ma demande : le dash enflammé part tout seul et file partout dans l'écran en enflammant ce qu'il touche, et la double pelote se lance toute seule, enflammée.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
