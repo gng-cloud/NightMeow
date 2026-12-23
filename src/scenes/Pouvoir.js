@@ -92,6 +92,7 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
   /* Le chat montre son pouvoir */
   demontrer() {
     const m = this.m, h = this.heros, base = this.fiche.echelle * 1.7, attaque = duree => { this.image = ['bas', 'attaque']; this.time.delayedCall(duree, () => this.image = ['bas', 'repos']); };
+    this.time.delayedCall(600, () => NM.sons.jouer('pouvoir_' + this.cle));
     const autour = (rx, ry, n) => Array.from({ length: n }, (_, i) => { const b = i / n * 6.283 + .5; return this.spectre(m + Math.cos(b) * rx, 560 + Math.sin(b) * ry); });
     ({
       geant: () => {

@@ -10,7 +10,17 @@
      t  durée en secondes, d  départ différé, v  volume de 0 à 1 */
 (() => {
   const notes = (o, hauteurs, pas, t, v) => hauteurs.map((h, i) => ({ o, de: h, a: h, t, d: i * pas, v }));
+  /* Des crépitements de feu : n petits claquements répartis sur la durée, à partir de `d` */
+  const crepite = (n, duree, v, d = 0) => Array.from({ length: n }, (_, i) => ({ o: 'souffle', de: 3500 + i * 977 % 3000, a: 1200, t: .045, d: d + (i + (i * 7 % 5) / 5) * duree / n, v }));
   const BRUITAGES = {
+    /* Le déclenchement des pouvoirs offerts, et la course en feu de Plume */
+    pouvoir_geant: [{ o: 'sawtooth', de: 45, a: 320, t: .65, v: .5 }, { o: 'souffle', de: 150, a: 2500, t: .65, v: .5 }, { o: 'sine', de: 140, a: 28, t: .9, d: .55, v: 1 }, { o: 'souffle', de: 1800, a: 70, t: .8, d: .55, v: .9 }],
+    pouvoir_chercheuses: [...notes('triangle', [660, 880, 1175, 1568, 2093], .055, .16, 0.72), { o: 'souffle', de: 400, a: 5500, t: .55, v: 1 }, ...crepite(10, .7, 0.8, .15)],
+    pouvoir_cafe: [{ o: 'souffle', de: 250, a: 3200, t: .6, v: 1 }, ...notes('sine', [260, 390, 310, 520, 420, 680], .07, .09, 0.8), ...crepite(14, 1.1, 0.8, .2)],
+    pouvoir_onde: [{ o: 'sine', de: 170, a: 24, t: 1.1, v: 0.8 }, { o: 'square', de: 95, a: 28, t: .55, v: 0.4 }, { o: 'souffle', de: 5000, a: 70, t: 1, v: 0.8 }, { o: 'souffle', de: 1800, a: 100, t: .6, d: .14, v: 0.64 }, { o: 'sine', de: 90, a: 30, t: .6, d: .28, v: 0.56 }, ...crepite(12, .8, 0.44, .1)],
+    pouvoir_double: [{ o: 'square', de: 260, a: 1500, t: .28, v: 0.48 }, ...notes('square', [988, 1319, 988, 1319, 1976], .06, .08, 0.4), { o: 'souffle', de: 500, a: 4500, t: .5, d: .1, v: 1 }, ...crepite(8, .5, 0.72, .3)],
+    pouvoir_dash: [{ o: 'sawtooth', de: 90, a: 950, t: .4, v: .4 }, { o: 'souffle', de: 400, a: 6500, t: .7, v: 1 }, { o: 'sine', de: 120, a: 35, t: .5, v: .9 }, ...crepite(40, 2.8, .5, .2)],
+    course_feu: [{ o: 'souffle', de: 6500, a: 500, t: .24, v: .8 }, { o: 'sawtooth', de: 700, a: 150, t: .2, v: .2 }],
     valider: notes('square', [660, 990], .07, .1, .3),
     lancer: [{ o: 'triangle', de: 340, a: 980, t: .12, v: .4 }, { o: 'souffle', de: 900, a: 3000, t: .1, v: .3 }],
     baffe: [{ o: 'souffle', de: 2600, a: 500, t: .12, v: .9 }],

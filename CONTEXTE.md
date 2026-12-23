@@ -55,6 +55,8 @@ La version 1.45, à ma demande, rend les effets plus spectaculaires : grandes fl
 
 La version 1.46 met les cinématiques de la double pelote et du dash enflammé à l'image de ce qu'ils font en jeu.
 
+La version 1.47 ajoute, à ma demande, un effet sonore au déclenchement de chaque pouvoir (sons synthétisés).
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

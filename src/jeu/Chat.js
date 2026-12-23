@@ -125,10 +125,11 @@ NM.Chat = class {
     p.reste = NM.ACTIFS[p.cle].duree; p.charge = 0;
     const annonce = {
       cafe: ['CAFÉ EN FEU !', 0xff7a20, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'],
-      onde: ['ONDE DE CHOC !', 0xffc040, 'special_choc'], double: ['DOUBLE PELOTE !', 0xff60a0, 'diva_pelote'], dash: ['DASH EN FEU !', 0xff7a20, 'miaou_plume'],
+      onde: ['ONDE DE CHOC !', 0xffc040, 'miaou_bouboule'], double: ['DOUBLE PELOTE !', 0xff60a0, 'diva_pelote'], dash: ['DASH EN FEU !', 0xff7a20, 'miaou_plume'],
     }[p.cle];
     /* Un pouvoir qui agit d'un coup est décrit dans la fiche du chat */
     this.fiche.pouvoir?.(this.combat, this, p.cle);
+    NM.sons.jouer('pouvoir_' + p.cle);
     if (p.cle === 'dash') this.action = this.rueeDeFeu();
     if (annonce) {
       const [mot, couleur, son] = annonce;
@@ -155,7 +156,7 @@ NM.Chat = class {
       etape++; brules.clear();
       this.orienter(Math.atan2(y - this.y, x - this.x));
       reste = (Math.hypot(x - this.x, y - this.y) + (s ? 160 : 0)) / VITESSE;
-      this.tasser(1.5, .7); NM.sons.jouer('esquive'); c.effets.halo(this.x, this.y - 50, 0xff7a20, 3.5, 250, .9);
+      this.tasser(1.5, .7); NM.sons.jouer('course_feu'); c.effets.halo(this.x, this.y - 50, 0xff7a20, 3.5, 250, .9);
     };
     return {
       intouchable: true,
