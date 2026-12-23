@@ -2,6 +2,10 @@
 
 Le monde 1 en entier, le cauchemar de l'examen : intro, choix d'un des trois chats et de la difficulté, cinématique, puis la cuisine, le salon et la chambre, et enfin le monde des rêves, où l'on affronte Maître Zéro Pointé. Une amélioration est à choisir après chaque salle.
 
+Puis le monde 2, le cauchemar du dentiste : la photo du diplômé, une cinématique, l'entrée, la salle de bain, la chambre et Docteur Quenotte. Sa faiblesse : sa roulette. Un trait rouge vise le chat puis devient blanc ; en s'écartant à ce moment-là, le docteur se coince au bord et encaisse double.
+
+Pour essayer le monde 2 sans finir le premier : ajouter `?niveau=2` à l'adresse, `?niveau=2&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=2&salle=diplome` ou `?niveau=2&salle=sourire` pour les deux photos.
+
 ## Jouer
 
 Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.

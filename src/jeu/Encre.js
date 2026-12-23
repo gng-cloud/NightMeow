@@ -1,9 +1,9 @@
-/* Goutte d'encre tirée par le stylo rouge. Une baffe la détruit. */
+/* Goutte d'encre tirée par le stylo rouge (ou dentifrice, aiguille). Une baffe la détruit. */
 NM.Encre = class {
-  constructor(combat, x, y, angle) {
-    Object.assign(this, { x, y, vx: Math.cos(angle) * 520, vy: Math.sin(angle) * 520, vie: 3 });
+  constructor(combat, x, y, angle, { image = 'encre', vitesse = 520, oriente = false } = {}) {
+    Object.assign(this, { x, y, vx: Math.cos(angle) * vitesse, vy: Math.sin(angle) * vitesse, vie: 3 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(.8).setDepth(NM.PROF.sol + 1);
-    this.sprite = combat.add.image(x, y - 50, 'encre').setScale(2.6);
+    this.sprite = combat.add.image(x, y - 50, image).setScale(2.6).setRotation(oriente ? angle : 0);
   }
   maj(dt, combat) {
     this.vie -= dt; this.x += this.vx * dt; this.y += this.vy * dt;

@@ -80,7 +80,9 @@ NM.scenes.Classement = class extends Phaser.Scene {
       if (!e.valider) return;
       this.parti = true; NM.sons.jouer('valider');
       const { choix, suite } = this.donnees;
-      return suite === 'rejouer' ? this.scene.start('Combat', { ...choix, piece: 0, etat: null }) : this.scene.start('Choix');
+      if (suite.startsWith('sourire')) return this.scene.start('Diplome', { choix, sourire: true, apres: suite.split('-')[1] });
+      if (suite === 'diplome') return this.scene.start('Diplome', { choix, etat: this.donnees.etat });
+      return suite === 'rejouer' ? this.scene.start('Combat', { ...choix, piece: 0, etat: choix.depart ?? null }) : this.scene.start('Choix');
     }
     /* Une direction tenue répète doucement */
     this.repos -= dt;

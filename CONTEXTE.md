@@ -4,7 +4,9 @@
 
 La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le monde des rêves avec le boss (Maître Zéro Pointé) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
 
-Pas fait : d'autres mondes (les factures ne sont qu'un exemple dans le cahier des charges).
+La version 1.18 ajoute le monde 2, le cauchemar du dentiste, demandé le 23 décembre, avec les musiques que j'ai choisies : « La fraise » pour les salles, « La salle d'attente » pour le boss. Les spectres, les pièces, le boss et l'équilibrage sont un premier essai, pas encore joué.
+
+Pas fait : un monde 3 (les factures ne sont qu'un exemple dans le cahier des charges).
 
 ## Ce que j'ai validé
 
