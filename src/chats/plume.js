@@ -51,7 +51,7 @@
   }
 
   NM.chats.plume = {
-    nom: 'Plume', race: 'Sans poils', accroche: 'Trop de café',
+    nom: 'Plume', race: 'Sphynx', accroche: 'Trop de café',
     notes: [2, 2, 5], fond: ['#22a0a0', '#34b8b0'],
     vie: 6, vitesse: 480, rayon: 28,
 

@@ -47,6 +47,8 @@ La version 1.42 ajoute le second pouvoir, offert avant le niveau 5 et gardé ens
 
 À ma demande, l'écran de choix montre aussi la race de chaque chat (version 1.42).
 
+La version 1.43 nomme la race de Plume « Sphynx » sur l'écran de choix, à ma demande.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
