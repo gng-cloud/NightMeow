@@ -20,7 +20,10 @@ NM.mondes.examen = {
     vagues: [{ copie: 7, reveil: 3, stylo: 2, manuels: 1 }, { copie: 8, reveil: 4, stylo: 3, manuels: 2 }],
     groupes: [6, 7], patience: 11, rythme: .15, ensemble: 13, fragilite: .75,
     renfort: [1.8, 1.95], allure: [1.3, 1.35],
-    /* Après les vagues. `renfort` vaut aussi pour les copies qu'il appelle. */
-    boss: 'prof',
+    /* La porte de la chambre est un portail vers le rêve */
+    portail: true,
+  }, {
+    /* Le boss, seul dans le monde des rêves. `renfort` et `allure` valent pour les copies qu'il appelle. */
+    nom: 'Le monde des rêves', decor: 'reves', vagues: [], renfort: [1.9], allure: [1.3], boss: 'prof',
   }],
 };

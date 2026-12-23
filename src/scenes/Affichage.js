@@ -13,7 +13,9 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.traits = this.add.graphics();
     this.coeurs = Array.from({ length: combat.chat.vieMax }, (_, i) => this.add.image(this.g + 62 + i * 52, this.h + 45, 'coeur').setScale(2.7));
     this.largeurVie = 24 + combat.chat.vieMax * 52;
-    NM.texte(this, this.m - 134, this.h + 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
+    const sommeil = NM.texte(this, this.m - 134, this.h + 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
+    /* Dans le monde des rêves, personne ne dort à côté : pas de barre */
+    this.dort = !combat.decor.sansDormeur; sommeil.setVisible(this.dort);
     this.vague = NM.texte(this, this.d - 220, this.h + 45, '', '#f4e9c8', 10, 2.2);
     this.special = NM.texte(this, this.g + 24, this.h + 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
     this.ultime = NM.texte(this, this.g + 24, this.h + 164, f.ultime ? f.ultime.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
@@ -88,10 +90,10 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       if (b.vu !== n) { b.vu = n; this.tweens.add({ targets: b.image, scale: { from: 4.5, to: 2 }, duration: 450, ease: 'Back.easeOut' }); }
       b.image.setVisible(true).x = this.xb + i * 112; b.niveau.setVisible(true).setText(n >= NM.bonus[b.cle].max ? 'max' : 'x' + n).x = this.xb + 28 + i * 112;
     });
-    cadre(this.m - 222, this.h + 18, 450, 54);
+    if (this.dort) cadre(this.m - 222, this.h + 18, 450, 54);
     if (c.sommeil < this.sommeil - .5 && this.cible !== c.sommeil) this.secousse = .3;
     this.cible = c.sommeil; this.sommeil += (c.sommeil - this.sommeil) * Math.min(1, ms / 180); this.secousse -= ms / 1000;
-    g.fillStyle(0x2a2048).fillRect(this.m - 54, this.h + 33, 264, 24).fillStyle(this.secousse > 0 ? 0xff5a78 : c.sommeil < 30 ? 0xff9a60 : 0x6fd6ff).fillRect(this.m - 54, this.h + 33, 264 * this.sommeil / 100, 24);
+    if (this.dort) g.fillStyle(0x2a2048).fillRect(this.m - 54, this.h + 33, 264, 24).fillStyle(this.secousse > 0 ? 0xff5a78 : c.sommeil < 30 ? 0xff9a60 : 0x6fd6ff).fillRect(this.m - 54, this.h + 33, 264 * this.sommeil / 100, 24);
     cadre(this.d - 416, this.h + 18, 392, 54);
     const boss = c.boss, vivant = boss && boss.vie > 0;
     this.nomBoss.setVisible(!!vivant);
@@ -100,7 +102,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       cadre(x, y, 900, 50); g.fillStyle(0x3a1428).fillRect(x + 330, y + 15, 550, 20).fillStyle(boss.vie < boss.vieMax / 2 ? 0xff7a30 : 0xe8404c).fillRect(x + 330, y + 15, 550 * boss.vie / boss.vieMax, 20);
       this.nomBoss.setText(boss.fiche.nom).setPosition(x + 165, y + 25); this.aideSon?.setY(NM.H - 100);
     }
-    this.vague.setText(boss ? 'MONDE 1 - BOSS' : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
+    this.vague.setText(boss || !c.piece.vagues.length ? 'MONDE 1 - BOSS' : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
 
     const montrer = c.pause || (c.fin && c.tempsFin > .7);
     for (const o of [this.voile, this.titre, this.detail, this.invite]) o.setVisible(!!montrer);

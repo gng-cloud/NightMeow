@@ -24,7 +24,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     c.vieMax = c.fiche.vie + etat.coeursPlus + this.difficulte.coeurs; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
     Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 1), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
     this.sommeil = etat.sommeil;
-    this.lit = this.meubles[this.decor.cible]; this.litX = this.lit.x;
+    this.lit = this.meubles[this.decor.cible]; this.litX = this.lit?.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
       const cadrer = () => this.cameras.main.setSize(NM.ecran.l, NM.H).setZoom(NM.ecran.zoom);
@@ -43,7 +43,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   recommencer() { this.scene.restart({ ...this.choix, piece: 0, etat: null }); }
 
   ronfler() {
-    if (this.fin === 'defaite' || this.pause) return;
+    if (this.fin === 'defaite' || this.pause || this.decor.sansDormeur) return;
     const { x, y } = this.decor.lit, t = NM.texte(this, x + 50, y - 40, 'z', '#cfe0ff', 11, 1.6).setDepth(NM.PROF.effets);
     this.effets.ephemere(t, { x: x + 110, y: y - 170, scale: 3.2, alpha: 0 }, 2200, 'Sine.easeOut');
   }
@@ -108,7 +108,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.choix.piece + 1 >= NM.listeMondes[this.choix.monde].pieces.length) return this.finir('victoire', 'Le dormeur dort sur ses deux oreilles');
     const [x, y] = this.decor.lit.places[0];
     this.sortie = { x, y };
-    NM.sons.jouer('victoire'); this.annoncer('Passe la porte !');
+    NM.sons.jouer('victoire'); this.annoncer(this.piece.portail ? 'Entre dans le rêve !' : 'Passe la porte !');
+    /* Le portail du rêve : des anneaux de lumière qui tournent */
+    if (this.piece.portail) for (let i = 0; i < 3; i++) {
+      const a = this.add.ellipse(x, y, 230 - i * 60, 150 - i * 40, 0x9060ff, .3).setStrokeStyle(8, [0xff80d0, 0x80d0ff, 0xffffff][i]).setDepth(NM.PROF.effetsSol);
+      this.tweens.add({ targets: a, scale: 1.25, alpha: .4, duration: 500 + i * 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
     const fleche = this.add.triangle(x, y - 130, 0, 0, 90, 0, 45, 70, 0xffe066).setStrokeStyle(8, 0x1a0c14).setDepth(NM.PROF.textes);
     this.tweens.add({ targets: fleche, y: y - 90, duration: 350, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
@@ -159,11 +164,19 @@ NM.scenes.Combat = class extends Phaser.Scene {
         this.tweens.add({ targets: o, scale: Math.min(taille, l * .85 / o.width), duration: 220, ease: 'Back.easeOut' }); m.textes.push(o);
       }
     }
+    /* Sa note, tamponnée en rouge */
+    if (m.etape === 2 && t >= 2.4) {
+      m.etape = 3; NM.sons.jouer('impact'); this.cameras.main.shake(200, .012);
+      const x = l / 2 + Math.min(430, l * .28), o = NM.texte(this, x, 640, '0/20', '#ff3040', 16, 14).setAngle(-12).setDepth(P.ecran + 3).setScrollFactor(0);
+      const rond = this.add.ellipse(x, 640, 400, 210).setStrokeStyle(14, 0xff3040).setAngle(-12).setDepth(P.ecran + 3).setScrollFactor(0).setScale(2);
+      this.tweens.add({ targets: o, scale: 7, duration: 160, ease: 'Quad.easeIn' }); this.tweens.add({ targets: rond, scale: 1, duration: 160, ease: 'Quad.easeIn' });
+      m.textes.push(o, rond);
+    }
     for (const o of m.textes) o.setAlpha(Math.min(1, Math.max(0, (3.6 - t) / .3)));
     if (t < 3.8) return;
     for (const o of [m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
-    this.entree = null; this.effets.debutVague();
+    this.entree = null; this.effets.debutVague(); this.annoncer('Évite son saut, puis frappe !', 250);
   }
 
   /* Le boss s'évapore : tout ce qu'il avait appelé disparaît avec lui */
@@ -350,7 +363,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   troubler(n) {
     n = Math.round(n * (this.piece.fragilite ?? 1) * this.difficulte.sommeil * (this.partie.calme ? .7 : 1) * 10) / 10;
-    if (this.fin) return;
+    if (this.fin || this.decor.sansDormeur) return;
     this.sommeil = Math.max(0, this.sommeil - n); NM.sons.jouer('dormeur_touche');
     this.tweens.killTweensOf(this.lit); this.lit.x = this.litX;
     this.tweens.add({ targets: this.lit, x: this.litX + 7, duration: 45, yoyo: true, repeat: 2 });

@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le boss (Maître Zéro Pointé) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
+La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le monde des rêves avec le boss (Maître Zéro Pointé) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
 
 Pas fait : d'autres mondes (les factures ne sont qu'un exemple dans le cahier des charges).
 

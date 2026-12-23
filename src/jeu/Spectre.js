@@ -16,7 +16,7 @@ NM.Spectre = class {
     this.vie -= degats; return degats;
   }
 
-  get actif() { return this.vie > 0 && this.naissance <= 0; }
+  get actif() { return this.vie > 0 && this.naissance <= 0 && !this.absent; }
 
   vers(ux, uy, dt, vitesse = this.fiche.vitesse) {
     vitesse *= this.allure;
@@ -28,6 +28,12 @@ NM.Spectre = class {
 
   /* Rejoint le bord du lit le plus proche, puis trouble le sommeil à intervalles réguliers */
   assaillirDormeur(dt, combat, trouble, cadence) {
+    /* Dans le rêve il n'y a personne à réveiller : ils vont sur le chat */
+    if (combat.decor.sansDormeur) {
+      const c = combat.chat, dx = c.x - this.x, dy = c.y - this.y, d = Math.hypot(dx, dy) || 1;
+      if (d > 150) this.vers(dx / d, dy / d, dt);
+      return;
+    }
     this.place ??= combat.placeAuLit(this);
     const dx = this.place[0] - this.x, dy = this.place[1] - this.y, d = Math.hypot(dx, dy);
     if (d > 38) { this.vers(dx / d, dy / d, dt); this.minuteur = cadence * .6; this.auLit = false; return; }
@@ -57,8 +63,8 @@ NM.Spectre = class {
     s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40 - this.haut).setDepth(this.y)
       .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02 + (this.etourdi > 0 && !this.fiche.boss ? Math.sin(this.temps * 14) * 14 : 0));
     if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(this.resteFeu > 0 ? [0xffb070, 0xff8a70, 0xe0a0ff][this.feu - 1] : 0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
-    this.ombre.setPosition(this.x, this.y + 6).setAlpha(a);
+    this.ombre.setPosition(this.x, this.y + 6).setAlpha(this.absent ? 0 : a);
   }
 
-  detruire() { this.sprite.destroy(); this.ombre.destroy(); }
+  detruire() { this.sprite.destroy(); this.ombre.destroy(); this.etoiles?.forEach(e => e.destroy()); }
 };

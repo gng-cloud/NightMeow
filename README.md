@@ -1,6 +1,6 @@
 # Nightmeow
 
-Le monde 1 en entier, le cauchemar de l'examen : intro, choix d'un des trois chats et de la difficulté, cinématique, puis la cuisine, le salon et la chambre, où Maître Zéro Pointé s'en prend au dormeur. Une amélioration est à choisir après chaque salle.
+Le monde 1 en entier, le cauchemar de l'examen : intro, choix d'un des trois chats et de la difficulté, cinématique, puis la cuisine, le salon et la chambre, et enfin le monde des rêves, où l'on affronte Maître Zéro Pointé. Une amélioration est à choisir après chaque salle.
 
 ## Jouer
 
