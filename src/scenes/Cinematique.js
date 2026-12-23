@@ -17,7 +17,7 @@ NM.scenes.Cinematique = class extends Phaser.Scene {
     };
     cadrer(); NM.ecran.ecouter(this, cadrer);
     NM.texte(this, NM.ecran.l - 40, NM.H - 30, NM.tactile ? 'Touche pour passer' : 'A pour passer', '#8a84b8', 9, 2.4).setOrigin(1, .5);
-    this.t = 0; this.parti = false;
+    this.t = 0; this.parti = false; this.son = 0;
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
     NM.entrees.vider();
   }
@@ -26,6 +26,8 @@ NM.scenes.Cinematique = class extends Phaser.Scene {
     if (this.parti) return;
     this.t += Math.min(ms, 50) / 1000;
     this.film.dessiner(this.t); this.toile.refresh();
+    const sons = this.film.sons ?? [];
+    while (this.son < sons.length && this.t >= sons[this.son][0]) NM.sons.jouer(sons[this.son++][1]);
     const e = NM.entrees.lire();
     if ((e.valider && this.t > .4) || this.t >= this.film.duree) { this.parti = true; this.scene.start('Combat', this.suite); }
   }

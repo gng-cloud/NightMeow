@@ -22,6 +22,9 @@
     ultime: [{ o: 'sawtooth', de: 70, a: 420, t: .8, v: .32 }, { o: 'square', de: 140, a: 850, t: .8, v: .16 }, { o: 'souffle', de: 200, a: 3000, t: .85, v: .3 }],
     /* Miaou : la voix monte puis retombe, à travers un filtre qui s'ouvre et se referme */
     miaou: [{ o: 'miaou', de: 520, haut: 880, a: 430, t: .75, d: .95, v: .9 }],
+    /* Pour le film d'ouverture : un ronflement, et le babil qui accompagne les répliques */
+    ronfle: [{ o: 'sawtooth', de: 70, a: 110, t: .55, v: .3 }, { o: 'souffle', de: 500, a: 250, t: .8, d: .6, v: .25 }],
+    parole: notes('square', [520, 660, 580, 700, 540, 640, 600, 500], .09, .05, .16),
     /* Le miaou qui suit le cri : `d` laisse le cri se terminer */
     miaou_sidonie: [{ o: 'miaou', de: 700, haut: 1150, a: 560, t: 1.1, d: 1.55, v: 1, vib: 40 }],
     miaou_plume: [{ o: 'miaou', de: 950, haut: 1500, a: 850, t: .5, d: 2.2, v: 1, vib: 60 }],

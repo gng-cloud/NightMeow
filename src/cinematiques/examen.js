@@ -215,5 +215,7 @@ function frame(t){
  if(t>18){O.globalAlpha=ease(t-18);R(0,0,W,H,'#07051a',O);O.globalAlpha=1}
  if(t>19){O.globalAlpha=ease(t-19);O.textAlign='center';glow(O,240,200,110,'#14584c',.8);O.drawImage(ghostF[(t*7|0)%4],216,160,48,56);O.fillStyle='#a996e0';O.font='14px serif';O.fillText('— MONDE 1 —',240,90);O.font='bold 28px serif';O.fillStyle='#1d1028';O.fillText('Le cauchemar de l\'examen',242,126);O.fillStyle='#f4e9c8';O.fillText('Le cauchemar de l\'examen',240,124);O.textAlign='left';O.globalAlpha=1}
 }
-return { canvas: out, duree: 21, dessiner: frame };
+/* Les bruitages du film, calés sur ses images : [instant, son] */
+const sons=[[.4,'ronfle'],[1.2,'parole'],[2.8,'ronfle'],[5.4,'parole'],[5.9,'ronfle'],[7,'encre'],[7.5,'spectre_apparait'],[8,'boss'],[8.6,'parole'],[9.3,'dormeur_touche'],[10,'dormeur_touche'],[11,'miaou'],[11.1,'vague'],[13.2,'special_choc'],[14,'parole'],[14.2,'impact'],[19,'ultime_choc']];
+return { canvas: out, duree: 21, dessiner: frame, sons };
 };
