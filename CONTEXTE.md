@@ -8,7 +8,7 @@ La version 1.18 ajoute le monde 2, le cauchemar du dentiste, demandé le 23 déc
 
 La version 1.21 ajoute le monde 3, le cauchemar de la cave, lancé le 23 décembre : il suit la photo du sourire et finit, comme les autres, par la chambre puis le monde des rêves. Les attaques et la faiblesse de la vieille chaudière, et le fait que les flaques vident les jauges puis coûtent un cœur, sont mes propositions, à valider. Pas encore joué par une personne.
 
-Les musiques du monde 3 restent à choisir : quatre propositions dans `propositions/` (https://gng-cloud.github.io/NightMeow/propositions/). En attendant, le monde 3 reprend celles du monde 1.
+La version 1.22 met les musiques que j'ai choisies pour le monde 3 : « Sur la pointe des marches » (salles) et « Le vieux foyer » (boss).
 
 ## Ce que j'ai validé
 

@@ -2,8 +2,7 @@
    Même principe que le monde 1 : voir src/mondes/examen.js pour le sens de chaque réglage. */
 NM.mondes.cave = {
   nom: 'Le cauchemar de la cave',
-  /* Musiques provisoires, celles du monde 1, en attendant que les nouvelles soient choisies */
-  cinematique: NM.cinematiques.cave, musique: 'examen', musiqueBoss: 'boss',
+  cinematique: NM.cinematiques.cave, musique: 'cave', musiqueBoss: 'boss-cave',
   /* La photo dans la cave rangée, après la victoire */
   photo: 'cave',
   pieces: [{
