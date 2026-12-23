@@ -62,11 +62,12 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.coeurs.forEach((i, n) => i.setTexture(n < chat.vie ? 'coeur' : 'coeur_vide'));
     if (chat.fiche.special) {
       const u = chat.recharge / chat.fiche.special.recharge, L = this.largeurVie;
-      cadre(this.g + 24, this.h + 78, L, 20); g.fillStyle(u >= 1 ? 0xffe066 : 0xd8783c).fillRect(this.g + 29, this.h + 83, (L - 10) * u, 10);
+      cadre(this.g + 24, this.h + 78, L, 20); g.fillStyle(u >= 1 ? 0xffe066 : chat.force('recharge') > 1 ? NM.bonus.herbe.couleur : 0xd8783c).fillRect(this.g + 29, this.h + 83, (L - 10) * u, 10);
       this.special.setColor(u >= 1 ? '#ffe066' : '#8a80b8');
     }
     this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
       const n = chat.niveaux[b.cle];
+      if (b.vu !== n) { b.vu = n; this.tweens.add({ targets: b.image, scale: { from: 4.5, to: 2 }, duration: 450, ease: 'Back.easeOut' }); }
       b.image.setVisible(true).x = this.xb + i * 112; b.niveau.setVisible(true).setText(n >= NM.bonus[b.cle].max ? 'max' : 'x' + n).x = this.xb + 28 + i * 112;
     });
     cadre(this.m - 222, this.h + 18, 450, 54);

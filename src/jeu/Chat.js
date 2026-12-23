@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {} });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -21,6 +21,17 @@ NM.Chat = class {
     let m = 1;
     for (const [cle, n] of Object.entries(this.niveaux)) m += (NM.bonus[cle].effet[effet] ?? 0) * n;
     return m;
+  }
+
+  /* Les pouvoirs ramassés tournent autour du chat, comme les options d'un shoot'em up, et ceux qui changent sa course laissent une traînée */
+  montrerPouvoirs(dt) {
+    const cles = Object.keys(this.niveaux), effets = this.combat.effets;
+    cles.forEach((cle, i) => {
+      const o = this.options[cle] ??= this.combat.add.image(0, 0, 'bonus-' + cle), a = this.temps * 2.4 + i / cles.length * 6.283, s = Math.sin(a);
+      o.setPosition(this.x + Math.cos(a) * 105, this.y - 50 - this.hauteur + s * 38).setScale(1.6 + .3 * this.niveaux[cle]).setDepth(this.y + (s > 0 ? 1 : -1)).setVisible(this.vie > 0);
+    });
+    this.trace -= dt;
+    if (this.force('vitesse') > 1 && this.image?.[0] === 'marche' && !this.action && this.trace <= 0) { this.trace = .07; effets.trainee(this.sprite, NM.bonus.croquettes.couleur); }
   }
 
   tasser(sx, sy) { this.sx = sx; this.sy = sy; }
@@ -47,7 +58,7 @@ NM.Chat = class {
         this.image = ['attaque', u < 0 ? 0 : u < .05 ? 1 : u < .12 ? 2 : 3];
         if (u >= 0 && !porte) {
           porte = true;
-          this.combat.effets.griffure(this, c.force * this.force('portee'), n % 2 === 1);
+          this.combat.effets.griffure(this, c.force * this.force('portee'), n % 2 === 1, this.niveaux.griffes);
           this.combat.frapper({ x: this.x, y: this.y, angle: this.angle, ...c });
         }
         return t >= c.duree;
@@ -119,7 +130,7 @@ NM.Chat = class {
     if (dt > 0) { this.vx = (this.x - x0) / dt; this.vy = (this.y - y0) / dt; }
     const f = Math.exp(-9 * dt); this.px *= f; this.py *= f;
     const g = Math.exp(-11 * dt); this.sx = 1 + (this.sx - 1) * g; this.sy = 1 + (this.sy - 1) * g;
-    this.afficher();
+    this.afficher(); this.montrerPouvoirs(dt);
   }
 
   afficher() {

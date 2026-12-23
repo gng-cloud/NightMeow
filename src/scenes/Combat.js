@@ -130,9 +130,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   /* --- bonus --- */
-  /* Un spectre sur trois environ en laisse un, et jamais plus de trois d'affilée sans rien */
+  /* Un spectre sur quatre environ en laisse un, et jamais plus de trois d'affilée sans rien */
   laisserBonus(s) {
-    if (++this.sansBonus < 4 && Math.random() > .33) return;
+    if (++this.sansBonus < 4 && Math.random() > .25) return;
     const c = this.chat, possibles = Object.entries(NM.bonus).filter(([cle, f]) => f.effet.soin ? c.vie < c.fiche.vie : (c.niveaux[cle] ?? 0) < f.max);
     if (!possibles.length) return;
     /* Le cœur sort plus souvent quand le chat va mal */
@@ -155,7 +155,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const c = this.chat, f = b.fiche;
     if (f.effet.soin) c.vie = Math.min(c.fiche.vie, c.vie + f.effet.soin);
     else c.niveaux[b.cle] = Math.min(f.max, (c.niveaux[b.cle] ?? 0) + 1);
-    NM.sons.jouer('bonus'); this.effets.ramasser(c, f);
+    if (f.effet.special && c.fiche.special) c.recharge = c.fiche.special.recharge;
+    this.gel = .09; NM.sons.jouer('bonus'); this.effets.ramasser(c, f);
   }
 
   /* Les meubles décollent du sol, l'un après l'autre en s'éloignant du choc. Le lit ne bouge pas. */

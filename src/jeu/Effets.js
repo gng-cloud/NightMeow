@@ -4,6 +4,7 @@ NM.Effets = class {
     this.scene = scene;
     const P = NM.PROF;
     this.etincelles = scene.add.particles(0, 0, 'etincelle', { speed: { min: 180, max: 760 }, lifespan: { min: 200, max: 620 }, scale: { start: 2.6, end: .4 }, gravityY: 900, tint: [0xfffadc, 0xffc846, 0xff6e28], emitting: false }).setDepth(P.effets + 2);
+    this.flammes = scene.add.particles(0, 0, 'fumee', { speed: { min: 40, max: 260 }, lifespan: { min: 250, max: 520 }, scale: { start: 2.6, end: 0 }, gravityY: -500, tint: [0xffe066, 0xff8c28, 0xff4a20], blendMode: 'ADD', emitting: false }).setDepth(P.effets + 1);
     this.papiers = scene.add.particles(0, 0, 'papier', { speed: { min: 120, max: 520 }, lifespan: { min: 500, max: 950 }, scale: { start: 2.8, end: 1.4 }, rotate: { min: 0, max: 720 }, gravityY: 700, alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' }, emitting: false }).setDepth(P.effets + 1);
     this.ames = scene.add.particles(0, 0, 'etincelle', { speed: { min: 30, max: 190 }, lifespan: { min: 500, max: 1000 }, scale: { start: 4, end: 0 }, gravityY: -260, tint: [0xb0f2c8, 0x74d4b0, 0xaaa0ff], emitting: false }).setDepth(P.effets);
     this.gouttes = scene.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 300 }, lifespan: 350, scale: { start: 3, end: .5 }, gravityY: 900, tint: [0xe0303c, 0x94182e], emitting: false }).setDepth(P.effets);
@@ -18,12 +19,14 @@ NM.Effets = class {
     this.ephemere(this.scene.add.image(x, y, 'halo').setTint(couleur).setScale(taille).setAlpha(alpha).setBlendMode('ADD').setDepth(NM.PROF.effets - 1), { alpha: 0 }, duree);
   }
 
-  griffure(chat, force, inverse) {
+  griffure(chat, force, inverse, feu = 0) {
     const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d;
     const g = this.scene.add.image(x, y, 'griffure0').setOrigin(.25, .5).setRotation(a).setFlipY(inverse).setScale(2.5 * force).setDepth(NM.PROF.effets);
     let n = 0;
     this.scene.time.addEvent({ delay: 38, repeat: 4, callback: () => ++n < 5 ? g.setTexture('griffure' + n) : g.destroy() });
     this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, 0xff8c30, 2 * force, 200, .5);
+    /* Griffes de feu : la griffure s'enflamme, de plus en plus à chaque niveau */
+    if (feu) { for (let i = -2; i <= 2; i++) this.flammes.explode(3 * feu, chat.x + Math.cos(a + i * .35) * 95 * force, chat.y - 52 + Math.sin(a + i * .35) * 95 * force); this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, 0xff4a10, 3 * force, 320, .5 + .15 * feu); }
   }
 
   impact(x, y, force) {
@@ -68,9 +71,10 @@ NM.Effets = class {
   bulle(s, texte) { this.ephemere(NM.texte(this.scene, s.x, s.y - 190, texte, '#6fe6ff', 11, 2.4).setDepth(NM.PROF.textes), { y: s.y - 225, alpha: 0 }, 800, 'Quad.easeIn'); }
 
   ramasser(c, f) {
-    const t = NM.texte(this.scene, c.x, c.y - 150, f.nom + ' +1', '#ffe066', 11, 2.6).setDepth(NM.PROF.textes + 1);
-    this.scene.tweens.chain({ targets: t, tweens: [{ y: c.y - 200, duration: 250, ease: 'Back.easeOut' }, { alpha: 0, delay: 600, duration: 250 }], onComplete: () => t.destroy() });
-    this.halo(c.x, c.y - 45, f.couleur, 3.2, 450); this.onde(c.x, c.y, .7); this.etincelles.explode(16, c.x, c.y - 50); c.tasser(.8, 1.25);
+    const hex = '#' + f.couleur.toString(16).padStart(6, '0');
+    const t = NM.texte(this.scene, c.x, c.y - 170, f.annonce, hex, 15, 1).setDepth(NM.PROF.textes + 1);
+    this.scene.tweens.chain({ targets: t, tweens: [{ scale: 4.6, duration: 110 }, { scale: 3.7, duration: 90 }, { y: c.y - 250, alpha: 0, delay: 750, duration: 300 }], onComplete: () => t.destroy() });
+    this.halo(c.x, c.y - 45, f.couleur, 6, 650, 1); this.onde(c.x, c.y, 1.6); this.etincelles.explode(36, c.x, c.y - 50); c.tasser(.65, 1.45); c.eclat = .12;
   }
 
   dissiper(s) {
