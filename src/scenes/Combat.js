@@ -16,11 +16,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
     Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend deux cœurs en passant la porte ; le sommeil, lui, ne remonte pas. */
-    const etat = this.choix.etat;
-    if (etat) {
-      Object.assign(this.chat, { vie: Math.min(this.chat.fiche.vie, etat.vie + 2), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
-      this.sommeil = etat.sommeil;
-    }
+    const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
+    this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
+    const c = this.chat;
+    c.vieMax = c.fiche.vie + etat.coeursPlus; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
+    Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 2), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
+    this.sommeil = etat.sommeil;
     this.lit = this.meubles[this.decor.cible]; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -49,10 +50,14 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const e = NM.entrees.lire(), dt = Math.min(ms, 50) / 1000;
     if (this.fin) {
       this.tempsFin += dt;
-      if (this.tempsFin > 1 && e.valider) { NM.sons.jouer('valider'); this.recommencer(); return; }
       if (this.tempsFin > 1 && e.esquive) { this.scene.start('Choix'); return; }
+      if (this.tempsFin > 1 && e.valider) { NM.sons.jouer('valider'); this.recommencer(); return; }
     } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
-    if (this.pause) return;
+    if (this.pause) {
+      /* B pendant la pause : abandonner la partie */
+      if (e.esquive) { this.scene.start('Choix'); }
+      return;
+    }
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
     if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
 
@@ -80,15 +85,15 @@ NM.scenes.Combat = class extends Phaser.Scene {
         /* Souffle entre deux groupes */
         this.patience -= dt;
         if (this.spectres.length > 2 && this.patience > 0) return;
-        this.duGroupe = this.piece.groupes?.[this.vague] ?? 99; this.patience = this.piece.patience ?? 0; this.attente = Math.max(this.attente, .9);
+        this.duGroupe = this.compter(this.piece.groupes?.[this.vague] ?? 99); this.patience = this.piece.patience ?? 0; this.attente = Math.max(this.attente, .9);
       }
-      if (this.attente > 0 || this.spectres.length >= (this.piece.ensemble ?? 99)) return;
+      if (this.attente > 0 || this.spectres.length >= this.compter(this.piece.ensemble ?? 99)) return;
       this.attente = this.piece.rythme; this.duGroupe--; this.apparaitre(this.file.shift());
     } else if (!this.spectres.length && this.attente <= 0 && !this.chat.action?.intouchable) {
       if (this.vague + 1 >= this.piece.vagues.length) return this.finirPiece();
       this.vague++;
-      this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(n).fill(cle)));
-      this.duGroupe = this.piece.groupes?.[this.vague] ?? 99; this.patience = this.piece.patience ?? 0;
+      this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(this.compter(n)).fill(cle)));
+      this.duGroupe = this.compter(this.piece.groupes?.[this.vague] ?? 99); this.patience = this.piece.patience ?? 0;
       this.attente = 1.6; NM.sons.jouer('vague'); this.effets.debutVague();
       this.annoncer(this.vague + 1 === this.piece.vagues.length ? 'Dernière vague !' : `Vague ${this.vague + 1}`);
     }
@@ -110,8 +115,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.parti || Math.hypot(c.x - this.sortie.x, c.y - this.sortie.y) > 110) return;
     this.parti = true; NM.sons.jouer('valider');
     this.cameras.main.fadeOut(450, 5, 3, 15);
-    const etat = { vie: c.vie, niveaux: c.niveaux, jauge: c.jauge, sommeil: this.sommeil };
-    this.time.delayedCall(500, () => this.scene.restart({ ...this.choix, piece: this.choix.piece + 1, etat }));
+    const etat = { ...this.partie, vie: c.vie, niveaux: { ...c.niveaux }, jauge: c.jauge, sommeil: this.sommeil };
+    this.time.delayedCall(500, () => this.scene.start('Amelioration', { ...this.choix, piece: this.choix.piece + 1, etat }));
   }
 
   appelerBoss() {
@@ -129,6 +134,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.effets.megaImpact(s.x, s.y - 120); NM.sons.jouer('ultime_choc');
     this.finir('victoire', "Le Prof s'est évaporé. Le dormeur dort sur ses deux oreilles.");
   }
+
+  /* La difficulté change le nombre de spectres */
+  compter(n) { return Math.max(1, Math.round(n * this.difficulte.nombre)); }
 
   apparaitre(cle) {
     const libres = this.decor.apparitions.filter(p => p !== this.dernier && Math.hypot(p[0] - this.chat.x, p[1] - this.chat.y) > 320);
@@ -256,10 +264,10 @@ NM.scenes.Combat = class extends Phaser.Scene {
   /* Un spectre sur quatre environ en laisse un, et jamais plus de trois d'affilée sans rien */
   laisserBonus(s) {
     if (++this.sansBonus < 4 && Math.random() > .25) return;
-    const c = this.chat, possibles = Object.entries(NM.bonus).filter(([cle, f]) => f.effet.soin ? c.vie < c.fiche.vie : (c.niveaux[cle] ?? 0) < f.max);
+    const c = this.chat, possibles = Object.entries(NM.bonus).filter(([cle, f]) => f.effet.soin ? c.vie < c.vieMax : (c.niveaux[cle] ?? 0) < f.max);
     if (!possibles.length) return;
     /* Le cœur sort plus souvent quand le chat va mal */
-    const poids = ([, f]) => f.effet.soin && c.vie <= c.fiche.vie / 2 ? f.poids * 3 : f.poids;
+    const poids = ([, f]) => f.effet.soin && c.vie <= c.vieMax / 2 ? f.poids * 3 : f.poids;
     let tirage = Math.random() * possibles.reduce((t, p) => t + poids(p), 0);
     const [cle] = possibles.find(p => (tirage -= poids(p)) < 0) ?? possibles[0];
     this.sansBonus = 0;
@@ -276,7 +284,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   prendreBonus(b) {
     const c = this.chat, f = b.fiche;
-    if (f.effet.soin) c.vie = Math.min(c.fiche.vie, c.vie + f.effet.soin);
+    if (f.effet.soin) c.vie = Math.min(c.vieMax, c.vie + f.effet.soin);
     else c.niveaux[b.cle] = Math.min(f.max, (c.niveaux[b.cle] ?? 0) + 1);
     if (f.effet.special && c.fiche.special) c.recharge = c.fiche.special.recharge;
     this.gel = .09; NM.sons.jouer('bonus'); this.effets.ramasser(c, f);
@@ -302,7 +310,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   troubler(n) {
-    n = Math.round(n * (this.piece.fragilite ?? 1) * 10) / 10;
+    n = Math.round(n * (this.piece.fragilite ?? 1) * this.difficulte.sommeil * (this.partie.calme ? .7 : 1) * 10) / 10;
     if (this.fin) return;
     this.sommeil = Math.max(0, this.sommeil - n); NM.sons.jouer('dormeur_touche');
     this.tweens.killTweensOf(this.lit); this.lit.x = this.litX;
@@ -316,5 +324,5 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.tweens.chain({ targets: t, tweens: [{ scale: 5, duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
   }
 
-  finir(fin, texte) { this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }
+  finir(fin, texte) { if (this.fin) return; this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }
 };

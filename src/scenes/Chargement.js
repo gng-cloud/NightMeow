@@ -16,6 +16,7 @@ NM.scenes.Chargement = class extends Phaser.Scene {
         const [w, h] = f.toile ?? [130, 150], [c, q] = NM.dessin.toile(w, h); NM.dessin.cible(q); f.dessiner(q, w / 2, h / 2); ajouter('spectre-' + cle, c);
       }),
       () => Object.entries(NM.bonus).forEach(([cle, f]) => { const [c, q] = NM.dessin.toile(26, 26); NM.dessin.cible(q); f.dessiner(); ajouter('bonus-' + cle, c); }),
+      () => Object.entries(NM.iconesAmeliorations).forEach(([cle, f]) => { const [c, q] = NM.dessin.toile(26, 26); NM.dessin.cible(q); f(); ajouter('amelio-' + cle, c); }),
       ...Object.entries(NM.decors).map(([cle, d]) => () => {
         const { fond, images } = d.dessiner();
         ajouter('decor-' + cle, fond); d.images = images.map(m => { ajouter(`decor-${cle}-${m.nom}`, m.canvas); return { nom: m.nom, x: m.x, y: m.y, pied: m.pied }; });

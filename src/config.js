@@ -8,6 +8,13 @@ window.NM = {
   chats: {}, spectres: {}, decors: {}, mondes: {}, scenes: {},
 };
 
+/* Les trois difficultés : nombre de spectres, leurs points de vie, leur vitesse, et ce que le dormeur perd à chaque fois */
+NM.difficultes = [
+  { nom: 'Petit somme', texte: 'Pour découvrir', nombre: .7, vie: .75, allure: .9, sommeil: .6 },
+  { nom: 'Nuit agitée', texte: 'La difficulté normale', nombre: 1, vie: 1, allure: 1, sommeil: 1 },
+  { nom: 'Nuit blanche', texte: 'Pour les bons chats', nombre: 1.3, vie: 1.25, allure: 1.1, sommeil: 1.3 },
+];
+
 /* Texte façon pixel : écrit petit puis agrandi. */
 NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.5) =>
   scene.add.text(x, y, contenu, {
@@ -16,4 +23,4 @@ NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.
   }).setOrigin(.5).setScale(echelle);
 
 /* Affichée sur l'accueil. À changer à chaque mise en ligne, avec les ?v= d'index.html, pour que le navigateur ne garde pas l'ancienne version. */
-NM.version = '0.8';
+NM.version = '0.9';

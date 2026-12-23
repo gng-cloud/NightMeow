@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, vieMax: f.vie, dashs: f.esquive.charges ?? 1, ronron: 1, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -83,7 +83,7 @@ NM.Chat = class {
     if (Math.hypot(e.x, e.y) > .15) this.orienter(Math.atan2(e.y, e.x));
     const a = this.angle;
     let t = 0, trace = 0;
-    if (this.charges === (f.charges ?? 1)) this.recharged = f.duree + f.recharge;
+    if (this.charges === this.dashs) this.recharged = f.duree + f.recharge;
     this.charges--; this.attenteEsquive = f.duree + .05; this.tasser(1.35, .75);
     effets.poudre(this.x, this.y, 7); NM.sons.jouer('esquive');
     return {
@@ -103,7 +103,7 @@ NM.Chat = class {
   /* La jauge du coup ultime monte à chaque spectre touché */
   chargerUltime(n) {
     if (!this.fiche.ultime || !n || this.ultimePret()) return;
-    this.jauge = Math.min(this.fiche.ultime.touches, this.jauge + n);
+    this.jauge = Math.min(this.fiche.ultime.touches, this.jauge + n * this.ronron);
     if (this.ultimePret()) { NM.sons.jouer('ultime_pret'); this.combat.effets.halo(this.x, this.y - 50, 0xff60d0, 6, 700, 1); }
   }
 
@@ -121,7 +121,7 @@ NM.Chat = class {
     this.temps += dt; this.repit -= dt; this.attenteEsquive -= dt; this.eclat -= dt; this.resteSuite -= dt; this.image = null;
     const x0 = this.x, y0 = this.y, esquive = this.fiche.esquive;
     /* Les dashs reviennent un par un */
-    if (this.charges < (esquive.charges ?? 1) && (this.recharged -= dt) <= 0) { this.charges++; this.recharged = esquive.recharge; }
+    if (this.charges < this.dashs && (this.recharged -= dt) <= 0) { this.charges++; this.recharged = esquive.recharge; }
     if (this.vie > 0) {
       const avant = this.recharge;
       if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt * this.force('recharge'));

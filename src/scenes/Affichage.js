@@ -11,8 +11,8 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     NM.ecran.ecouter(this, () => this.scene.restart({ combat }));
     const f = combat.chat.fiche;
     this.traits = this.add.graphics();
-    this.coeurs = Array.from({ length: f.vie }, (_, i) => this.add.image(this.g + 62 + i * 52, this.h + 45, 'coeur').setScale(2.7));
-    this.largeurVie = 24 + f.vie * 52;
+    this.coeurs = Array.from({ length: combat.chat.vieMax }, (_, i) => this.add.image(this.g + 62 + i * 52, this.h + 45, 'coeur').setScale(2.7));
+    this.largeurVie = 24 + combat.chat.vieMax * 52;
     NM.texte(this, this.m - 134, this.h + 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
     this.vague = NM.texte(this, this.d - 220, this.h + 45, '', '#f4e9c8', 10, 2.2);
     this.special = NM.texte(this, this.g + 24, this.h + 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
@@ -27,6 +27,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.titre = NM.texte(this, this.m, 440, '', '#ffe066', 16, 5.5).setVisible(false);
     this.detail = NM.texte(this, this.m, 590, '', '#f4e9c8', 12, 3).setVisible(false);
     this.invite = NM.texte(this, this.m, 730, '', '#b8b0e0', 11, 2.8).setVisible(false);
+    this.changer = NM.texte(this, this.m, 850, 'Changer de chat', '#6fe6ff', 12, 3).setVisible(false).setInteractive().on('pointerdown', () => NM.entrees.presser('esquive'));
     if (NM.tactile) this.boutons(); else this.aideSon = NM.texte(this, this.m, NM.H - 28, 'Clique une fois dans la page pour avoir le son', '#6fe6ff', 10, 2);
   }
 
@@ -71,7 +72,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.special.setColor(u >= 1 ? '#ffe066' : '#8a80b8');
     }
     /* Une barrette par dash disponible */
-    const n = chat.fiche.esquive.charges ?? 1;
+    const n = chat.dashs;
     for (let i = 0; i < n; i++) g.fillStyle(0x140e2c).fillRect(this.g + 24 + i * 58, this.h + 186, 50, 12).fillStyle(i < chat.charges ? 0x90c8ff : 0x3a3060).fillRect(this.g + 27 + i * 58, this.h + 189, 44, 6);
     if (chat.fiche.ultime) {
       const u = chat.jauge / chat.fiche.ultime.touches, L = this.largeurVie, pret = u >= 1, bat = pret && Math.floor(this.time.now / 160) % 2;
@@ -103,9 +104,10 @@ NM.scenes.Affichage = class extends Phaser.Scene {
 
     const montrer = c.pause || (c.fin && c.tempsFin > .7);
     for (const o of [this.voile, this.titre, this.detail, this.invite]) o.setVisible(!!montrer);
+    this.changer.setVisible(!!montrer && NM.tactile);
     if (!montrer) return;
     this.titre.setText(c.pause ? 'PAUSE' : c.fin === 'victoire' ? 'NUIT SAUVÉE !' : 'CAUCHEMAR...').setColor(c.fin === 'defaite' ? '#ff783c' : '#ffe066');
-    this.detail.setText(c.pause ? '' : c.texteFin);
-    this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre, M pour ' + (NM.sons.muet ? 'remettre' : 'couper') + ' le son') : NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat');
+    this.detail.setText(c.pause ? '' : `${c.texteFin}\n${c.difficulte.nom}`);
+    this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre, B pour abandonner, M pour ' + (NM.sons.muet ? 'remettre' : 'couper') + ' le son') : NM.tactile ? "Touche l'écran pour rejouer" : 'A pour rejouer, B pour changer de chat');
   }
 };

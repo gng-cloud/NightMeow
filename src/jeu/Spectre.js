@@ -3,7 +3,7 @@ NM.Spectre = class {
   constructor(combat, cle, x, y) {
     const f = NM.spectres[cle];
     const force = f.boss ? 1 : combat.piece.renfort?.[combat.vague] ?? combat.piece.renfort?.at(-1) ?? 1;
-    Object.assign(this, { combat, cle, fiche: f, x, y, haut: 0, vie: Math.round(f.vie * force), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, veilleur: Math.random() < .7, allure: f.boss ? 1 : combat.piece.allure?.[combat.vague] ?? combat.piece.allure?.at(-1) ?? 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, haut: 0, vie: Math.round(f.vie * force * combat.difficulte.vie), rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, veilleur: Math.random() < .7, allure: (f.boss ? 1 : combat.piece.allure?.[combat.vague] ?? combat.piece.allure?.at(-1) ?? 1) * combat.difficulte.allure, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.2).setDepth(NM.PROF.sol + 1).setAlpha(0);
     this.sprite = combat.add.image(x, y, 'spectre-' + cle).setOrigin(.5, .9).setAlpha(0);
     this.vieMax = this.vie;

@@ -27,10 +27,13 @@ NM.scenes.Choix = class extends Phaser.Scene {
         carte.add(NM.texte(this, -105 * echelle, y, nom, '#c0b0f0', 10, 2 * echelle));
         for (let j = 0; j < 5; j++) carte.add(this.add.rectangle((-10 + j * 36) * echelle, y, 28 * echelle, 18, j < f.notes[k] ? [0xff5a78, 0x6fd6ff, 0x80e060][k] : 0x2a2048));
       });
-      carte.setSize(w, h).setInteractive().on('pointerdown', () => { if (this.rang === i) NM.entrees.presser('valider'); else { this.rang = i; NM.sons.jouer('valider'); this.montrer(); } });
+      carte.setSize(w, h).setInteractive().on('pointerdown', () => { if (this.niveaux) return; if (this.rang === i) NM.entrees.presser('valider'); else { this.rang = i; NM.sons.jouer('valider'); this.montrer(); } });
       return { carte, bord, portrait, w, h, y: 570 };
     });
     this.aide = NM.texte(this, l / 2, NM.H - 32, '', '#b8b0e0', 11, 2.3);
+    this.niveaux = null;
+    let memoire = 1; try { memoire = Number(localStorage.getItem('nightmeow-difficulte') ?? 1); } catch {}
+    this.difficulte = NM.difficultes[memoire] ? memoire : 1;
     NM.entrees.vider();
     this.montrer();
   }
@@ -45,17 +48,43 @@ NM.scenes.Choix = class extends Phaser.Scene {
     this.aide.setText(`Attaque spéciale : ${f.special.nom}   -   Coup ultime : ${f.ultime.nom}` + (NM.tactile ? '   -   touche encore pour jouer' : '   -   A pour jouer'));
   }
 
+  /* Après le chat, la difficulté */
+  proposerDifficulte() {
+    const l = NM.ecran.l, voile = this.add.rectangle(0, 0, l, NM.H, 0x07041a, .86).setOrigin(0).setInteractive().setDepth(5);
+    const titre = NM.texte(this, l / 2, 330, 'QUELLE NUIT ?', '#ffe066', 16, 4.4).setDepth(6);
+    const large = Math.min(470, (l - 100) / 3);
+    const boutons = NM.difficultes.map((d, i) => {
+      const x = l / 2 + (i - 1) * large, fond = this.add.rectangle(x, 570, large - 30, 220, 0x241850).setDepth(6).setInteractive();
+      fond.on('pointerdown', () => { if (this.difficulte === i) NM.entrees.presser('valider'); else { this.difficulte = i; NM.sons.jouer('valider'); this.montrerDifficulte(); } });
+      return { fond, nom: NM.texte(this, x, 540, d.nom, '#ffffff', 14, 2.6 * large / 470).setDepth(7), texte: NM.texte(this, x, 620, d.texte, '#b8b0e0', 10, 2.2 * large / 470).setDepth(7) };
+    });
+    const aide = NM.texte(this, l / 2, 780, NM.tactile ? 'Touche une nuit, puis touche-la encore' : 'A pour commencer, B pour changer de chat', '#8a84b8', 11, 2.4).setDepth(6);
+    this.niveaux = { boutons, objets: [voile, titre, aide, ...boutons.flatMap(b => [b.fond, b.nom, b.texte])] };
+    this.montrerDifficulte();
+  }
+
+  montrerDifficulte() {
+    this.niveaux.boutons.forEach(({ fond }, i) => { const c = i === this.difficulte; fond.setFillStyle(c ? 0x4a3488 : 0x241850).setStrokeStyle(c ? 10 : 5, c ? 0xffe066 : 0x0c0620).setScale(c ? 1.05 : 1); });
+  }
+
   update() {
     if (this.parti) return;
     const e = NM.entrees.lire(), sens = Math.abs(e.x) > .5 ? Math.sign(e.x) : 0, n = NM.listeChats.length;
     this.cartes[this.rang].portrait.y = -115 + Math.sin(this.time.now / 260) * 6;
-    if (sens && sens !== this.avant) { this.rang = (this.rang + sens + n) % n; NM.sons.jouer('valider'); this.montrer(); }
+    const tourne = sens && sens !== this.avant;
     this.avant = sens;
-    if (e.valider) {
+    if (this.niveaux) {
+      if (tourne) { this.difficulte = Phaser.Math.Clamp(this.difficulte + sens, 0, 2); NM.sons.jouer('valider'); this.montrerDifficulte(); }
+      if (e.esquive) { this.niveaux.objets.forEach(o => o.destroy()); this.niveaux = null; return; }
+      if (!e.valider) return;
       this.parti = true; NM.sons.jouer('valider'); NM.sons.jouer('miaou');
-      NM.dernierChat = NM.listeChats[this.rang];
+      try { localStorage.setItem('nightmeow-difficulte', this.difficulte); } catch {}
       this.cameras.main.flash(250, 255, 240, 200);
-      this.time.delayedCall(350, () => this.scene.start('Combat', { chat: NM.dernierChat, monde: 0, piece: 0 }));
-    } else if (e.esquive) this.scene.start('Accueil');
+      this.time.delayedCall(350, () => this.scene.start('Combat', { chat: NM.dernierChat, monde: 0, piece: 0, difficulte: this.difficulte, etat: null }));
+      return;
+    }
+    if (tourne) { this.rang = (this.rang + sens + n) % n; NM.sons.jouer('valider'); this.montrer(); }
+    if (e.valider) { NM.sons.jouer('valider'); NM.dernierChat = NM.listeChats[this.rang]; this.proposerDifficulte(); }
+    else if (e.esquive) this.scene.start('Accueil');
   }
 };
