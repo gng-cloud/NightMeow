@@ -20,6 +20,10 @@ Puis le monde 5, le cauchemar du grenier : une cinématique, l'escalier du greni
 
 Pour l'essayer : `?niveau=5` à l'adresse, `?niveau=5&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=5&salle=grenier` pour l'image de fin.
 
+Enfin le monde 6, la nuit du Dévoreur : le courant saute, le Dévoreur de rêves enlève le dormeur, et le chat le poursuit par le jardin, l'entrée, le salon, la chambre puis le monde des rêves. Pas de jauge de sommeil, seuls les cœurs du chat comptent. Chaque pièce reprend les spectres d'un ancien monde. Le boss n'est blessé qu'au bon moment, en trois temps : sa griffe coincée dans le sol, ses yeux ouverts dans le noir, puis la cage quand il reprend son souffle après son rugissement. À la fin, une explosion, le lever du soleil avec les trois chats, puis un album de photos qui se referme sur « Les matous reviendront bientôt ».
+
+Pour l'essayer : `?niveau=6` à l'adresse, `?niveau=6&salle=5` pour aller droit au boss (salles 1 à 5), `?niveau=6&salle=aube` pour la dernière image, `&salle=album` pour l'album.
+
 ## Jouer
 
 Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
@@ -59,7 +63,7 @@ Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, les t
 
 ## Voix
 
-Les répliques des cinq boss (`sons/boss-zero.mp3`, `sons/boss-dentiste.mp3`, `sons/boss-chaudiere.mp3`, `sons/boss-epouvantail.mp3` et `sons/boss-coffre.mp3`) et les quatre cris, « Night Meow ! » (`sons/night-meow.mp3`), « Méga baffe ! » (`sons/mega-baffe.mp3`), « Tempête de pelotes ! » (`sons/tempete-de-pelotes.mp3`) et « Surdose de café ! » (`sons/surdose-de-cafe.mp3`), ont été générés avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ces voix imitent de vrais acteurs : les remplacer avant de vendre le jeu.
+Les répliques des six boss (`sons/boss-devoreur-arrivee.mp3`, `sons/boss-devoreur-defaite.mp3`, `sons/boss-zero.mp3`, `sons/boss-dentiste.mp3`, `sons/boss-chaudiere.mp3`, `sons/boss-epouvantail.mp3` et `sons/boss-coffre.mp3`) et les quatre cris, « Night Meow ! » (`sons/night-meow.mp3`), « Méga baffe ! » (`sons/mega-baffe.mp3`), « Tempête de pelotes ! » (`sons/tempete-de-pelotes.mp3`) et « Surdose de café ! » (`sons/surdose-de-cafe.mp3`), ont été générés avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ces voix imitent de vrais acteurs : les remplacer avant de vendre le jeu.
 
 > Voix générée avec Chatterbox (Resemble AI, licence MIT). Contains information from CREMA-D, which is made available under the Open Database License (ODbL).
 

@@ -7,7 +7,7 @@ NM.scenes.Amelioration = class extends Phaser.Scene {
   create() {
     const l = NM.ecran.l, p = this.suite.etat, chat = NM.chats[this.suite.chat];
     this.choix ??= null;
-    if (!this.suite.offre) this.suite.offre = Phaser.Utils.Array.Shuffle(NM.ameliorations.filter(a => a.possible(p, chat))).slice(0, 3);
+    if (!this.suite.offre) this.suite.offre = Phaser.Utils.Array.Shuffle(NM.ameliorations.filter(a => a.possible(p, chat) && (a.icone !== 'amelio-quies' || NM.listeMondes[this.suite.monde].dormeur !== false))).slice(0, 3);
     NM.ecran.ecouter(this, () => this.scene.restart(this.suite));
     this.add.rectangle(0, 0, l, NM.H, 0x1a1238).setOrigin(0);
     NM.texte(this, l / 2, 150, 'SALLE NETTOYÉE !', '#ffe066', 16, 5);

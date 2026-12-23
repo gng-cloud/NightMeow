@@ -33,13 +33,15 @@ NM.scenes.Chargement = class extends Phaser.Scene {
 /* Pose le décor d'une pièce dans une scène : sol, meubles triés, lampe, voile. Rend les images des meubles par nom. */
 NM.poserDecor = (scene, cle, decalages = {}) => {
   const d = NM.decors[cle], images = {};
-  scene.add.image(0, 0, 'decor-' + cle).setOrigin(0).setScale(d.echelle).setDepth(NM.PROF.sol);
+  const sol = scene.add.image(0, 0, 'decor-' + cle).setOrigin(0).setScale(d.echelle).setDepth(NM.PROF.sol);
   for (const m of d.images) {
     const [dx, dy] = decalages[m.nom] ?? [0, 0];
     images[m.nom] = scene.add.image(m.x + dx, m.y + dy, `decor-${cle}-${m.nom}`).setOrigin(0).setScale(d.echelle).setDepth(m.pied + dy);
     images[m.nom].y0 = m.y + dy;
   }
-  const lampe = scene.add.image(d.lampe.x, d.lampe.y, 'halo').setTint(0xff9a40).setScale(6).setAlpha(.34).setBlendMode('ADD').setDepth(NM.PROF.effets - 2);
+  /* Courant coupé : tout est bleu nuit, et la lampe reste éteinte */
+  if (d.obscur) [sol, ...Object.values(images)].forEach(i => i.setTint(0x55538f));
+  const lampe = scene.add.image(d.lampe.x, d.lampe.y, 'halo').setTint(0xff9a40).setScale(6).setAlpha(.34).setBlendMode('ADD').setDepth(NM.PROF.effets - 2).setVisible(!d.obscur);
   scene.tweens.add({ targets: lampe, alpha: .25, scale: 5.7, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   scene.add.image(0, 0, 'voile').setOrigin(0).setScale(3).setDepth(NM.PROF.voile);
   return images;

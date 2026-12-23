@@ -61,7 +61,7 @@
         R(542, y + 26, 66, 3, '#b07050');
       }
     } },
-    lit: { pied: 562, obstacle: [1188, 300, 1464, 562], dessin: q => {
+    lit: { pied: 562, obstacle: [1188, 300, 1464, 562], dessin: (q, vide) => {
       const PEAU = ['#48203c', '#7a3a40', '#ae5e4c', '#d88a66', '#f2b286', '#ffd4a8', '#ffeccc'], CHEVEUX = ['#0c0814', '#1c0e22', '#321a28', '#52282a', '#7a4230', '#a4663a'];
       const COUETTE = ['#0c0a30', '#161650', '#1e2c74', '#264a98', '#306cb4', '#4a94cc', '#7cc0dc', '#bce8e8'];
       const tete = sculpter(46, 42, [E(23, 22, 15, 15, PEAU), E(8, 24, 3, 4, PEAU), E(22, 11, 18, 10, CHEVEUX), E(10, 17, 6, 9, CHEVEUX, { a: .3 }), E(36, 16, 6, 9, CHEVEUX, { a: -.4 }), E(18, 13, 8, 6, CHEVEUX, { a: .5 })]);
@@ -69,7 +69,7 @@
       const couette = sculpter(150, 66, [P([[8, 18], [40, 8], [138, 10], [147, 26], [147, 62], [4, 62]], COUETTE, .5), E(40, 28, 36, 20, COUETTE), E(82, 30, 40, 20, COUETTE, { a: .12 }), E(122, 30, 28, 22, COUETTE), E(58, 46, 42, 9, COUETTE, { a: -.18 }), E(108, 48, 38, 9, COUETTE, { a: .15 }), P([[6, 18], [40, 6], [46, 15], [10, 29]], ['#8f8cb4', '#c3bfda', '#e9e5f2', '#ffffff'], .75)]);
       q.save(); q.translate(122, 0);
       disc(320, 184, 52, 12, 'rgba(16,0,26,.5)'); R(276, 66, 88, 32, '#3a1c24'); R(279, 69, 82, 28, '#8a5040'); R(279, 69, 82, 3, '#c08060'); R(274, 92, 92, 94, '#3a1c24'); R(278, 94, 84, 86, '#e8e0f0');
-      q.drawImage(oreiller, 292, 96, 56, 27); q.drawImage(tete, 301, 95, 38, 35); R(312, 112, 6, 1, '#2a1020'); R(324, 112, 6, 1, '#2a1020'); q.drawImage(couette, 276, 115, 89, 66); R(276, 180, 88, 8, '#8a5040');
+      q.drawImage(oreiller, 292, 96, 56, 27); if (!vide) { q.drawImage(tete, 301, 95, 38, 35); R(312, 112, 6, 1, '#2a1020'); R(324, 112, 6, 1, '#2a1020'); } q.drawImage(couette, 276, 115, 89, 66); R(276, 180, 88, 8, '#8a5040');
       q.restore();
     } },
     chevet: { pied: 385, obstacle: [1086, 300, 1164, 385], dessin: () => {
@@ -87,8 +87,8 @@
     arbre: { pied: 858, obstacle: [284, 836, 372, 858], places: [[0, 0], [40, -200], [760, 50]], dessin: q => { q.save(); q.translate(8, 86); ombre(100, 200, 20); R(86, 192, 30, 8, '#a86848'); R(97, 164, 8, 30, '#d8b888'); for (let y = 167; y < 194; y += 4) R(97, y, 8, 1, '#8a6a48'); R(84, 158, 34, 8, '#a86848'); disc(120, 178, 3, 3, '#e06878'); R(119, 166, 1, 10, '#e8e0f0'); q.restore(); } },
   };
 
-  NM.decors.chambre = NM.fabriquerDecor({
-    lumiere, fond, meubles: MEUBLES,
+  const chambre = meubles => NM.fabriquerDecor({
+    lumiere, fond, meubles,
     /* Positions en pixels d'écran. Les obstacles arrêtent le chat ; les spectres passent au travers. */
     limites: { x0: 90, x1: 1830, y0: 335, y1: 985 },
     depart: { x: 900, y: 760 },
@@ -99,4 +99,7 @@
     /* D'où sortent les spectres : fenêtre, armoire, bords de la pièce */
     apparitions: [[660, 350], [340, 470], [130, 540], [130, 760], [180, 950], [600, 960], [1000, 960], [1400, 965], [1780, 950], [1790, 700], [1780, 500]],
   });
+  NM.decors.chambre = chambre(MEUBLES);
+  /* Le même, le lit défait : le Dévoreur a emporté le dormeur (monde 6) */
+  NM.decors.chambreVide = chambre({ ...MEUBLES, lit: { ...MEUBLES.lit, dessin: q => MEUBLES.lit.dessin(q, true) } });
 })();

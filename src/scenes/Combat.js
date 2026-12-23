@@ -17,6 +17,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
     this.cafe = new NM.Cafe(this);
+    /* Dans le noir, les yeux du chat éclairent un peu autour de lui */
+    this.torche = this.decor.obscur ? this.add.image(this.chat.x, this.chat.y, 'halo').setTint(0x90a8ff).setScale(5).setAlpha(.32).setBlendMode('ADD').setDepth(NM.PROF.effetsSol - 2) : null;
     Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, flaques: [], trempe: 0, englue: 0, filet: null, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, entree: null, triomphe: null, sortie: null, parti: false });
     /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
@@ -37,7 +39,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.annoncer(this.piece.nom.toUpperCase(), 210);
     /* La salle du boss reste silencieuse jusqu'à son arrivée, qui lance sa musique */
     this.monde = monde;
-    NM.sons.musique(this.piece.boss && !this.piece.vagues.length ? null : monde.musique);
+    NM.sons.musique(this.piece.boss && !this.piece.vagues.length ? null : this.piece.musique ?? monde.musique);
     NM.entrees.vider();
     this.scene.launch('Affichage', { combat: this });
     this.events.once('shutdown', () => { this.scene.stop('Affichage'); if (this.boss) NM.sons.musique(monde.musique); });
@@ -74,6 +76,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.entree) return this.jouerEntree(dt);
     if (this.triomphe) return this.jouerTriomphe(dt);
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
+    this.torche?.setPosition(this.chat.x, this.chat.y - 40);
     /* `lent` ralentit les spectres et l'encre, pas le chat */
     const ds = dt * this.lent;
     this.tempsCombo = Math.max(0, this.tempsCombo - dt);
@@ -224,7 +227,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   /* Le boss s'évapore : tout ce qu'il avait appelé disparaît avec lui */
   vaincreBoss(s) {
-    for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); o.carotte?.destroy(); o.fil?.destroy(); }
+    for (const o of this.spectres) if (o !== s) { o.vie = 0; o.parti = true; this.effets.dissiper(o); o.carotte?.destroy(); o.fil?.destroy(); }
     for (const g of this.encres) g.vie = 0;
     for (const f of this.flaques) f.image.destroy();
     this.flaques = [];
@@ -246,8 +249,23 @@ NM.scenes.Combat = class extends Phaser.Scene {
 
   /* Le boss est battu : il se fissure, explose, sa note est corrigée et le chat fête ça */
   jouerTriomphe(dt) {
-    const m = this.triomphe, l = NM.ecran.l, P = NM.PROF, t = m.t += dt, hasard = Phaser.Math.Between;
+    const m = this.triomphe, l = NM.ecran.l, P = NM.PROF, hasard = Phaser.Math.Between;
     this.chat.maj(dt, { x: 0, y: 0 });
+    /* Le dernier boss dit sa dernière réplique avant d'exploser */
+    if (m.fiche.mots && !m.parle) {
+      if (m.avant === undefined) {
+        m.avant = 0; NM.sons.jouer(m.fiche.voix);
+        m.dernier = NM.texte(this, l / 2, 250, m.fiche.mots, '#ffffff', 14, 1).setDepth(P.ecran + 3).setScrollFactor(0);
+        m.dernier.setScale(Math.min(5, l * .7 / m.dernier.width));
+      }
+      const u = m.avant += dt, ouvert = Math.min(1, u / .4);
+      m.noir.setAlpha(.6 * ouvert); m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
+      m.corps.setPosition(m.x + hasard(-5, 5), m.y - 4);
+      m.dernier.setText(m.fiche.mots.slice(0, Math.floor((u - .2) * 7)));
+      if (u < 4.3) return;
+      m.parle = true; m.t = .4; m.dernier.destroy();
+    }
+    const t = m.t += dt;
     const ouvert = Math.min(1, t / .4) * Math.min(1, Math.max(0, (6.2 - t) / .4));
     m.noir.setAlpha(.6 * ouvert);
     m.bandes[0].y = -300 + 120 * ouvert; m.bandes[1].y = NM.H + 300 - 120 * ouvert;
@@ -271,6 +289,11 @@ NM.scenes.Combat = class extends Phaser.Scene {
       this.effets.megaImpact(m.x, m.y - 150); NM.sons.jouer('ultime_choc'); NM.sons.jouer('boss'); this.cameras.main.shake(900, .03, true);
       this.effets.explosion(m.x, m.y, 320);
       for (let i = 0; i < 12; i++) this.effets.papiers.explode(14, m.x + hasard(-260, 260), m.y - hasard(0, 320));
+      /* La grande explosion : l'écran blanchit et tout saute */
+      if (m.fiche.grand) {
+        this.cameras.main.flash(1100, 255, 250, 225); this.cameras.main.shake(2000, .04, true);
+        for (let i = 0; i < 14; i++) this.time.delayedCall(i * 90, () => { this.effets.explosion(m.x + hasard(-650, 650), m.y - hasard(-150, 450), hasard(180, 330)); NM.sons.jouer('boum'); });
+      }
       /* Il rétrécit en tourbillonnant jusqu'à disparaître */
       this.tweens.add({ targets: m.corps, scale: 0, angle: 1080, y: m.y - 320, duration: 900, ease: 'Cubic.easeIn', onComplete: () => this.effets.halo(m.x, m.y - 320, 0xffffff, 8, 500, 1) });
     }
@@ -306,6 +329,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.cloreScore(true);
     /* Chaque niveau repart de zéro : ni bonus, ni améliorations, ni jauge gardés du précédent */
     const suite = NM.partieNeuve();
+    if (m.fiche.aube) return this.scene.start('Aube', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan });
     this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan, texte: m.fiche.texte, suite });
   }
 
@@ -448,7 +472,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (victoire) {
       if (!this.coupsPiece) lignes.push(['Boss sans faute', Math.round(S.SANS_FAUTE * f)]);
       lignes.push([`Vitesse (${S.duree(this.temps)})`, Math.round(Math.max(0, S.TEMPS_MAX - this.temps) * S.SECONDE * f)],
-        ['Cœurs restants', Math.round(this.chat.vie * S.COEUR * f)], ['Sommeil', Math.round(this.sommeil * S.SOMMEIL * f)]);
+        ['Cœurs restants', Math.round(this.chat.vie * S.COEUR * f)]);
+      if (this.monde.dormeur !== false) lignes.push(['Sommeil', Math.round(this.sommeil * S.SOMMEIL * f)]);
     }
     this.score = lignes.reduce((t, l) => t + l[1], 0);
     this.record = S.noter(this.score);
