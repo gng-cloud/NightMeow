@@ -71,7 +71,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       return;
     }
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
-    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime', 'pouvoir']) if (e[a]) NM.entrees.presser(a); return; }
+    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime', 'pouvoir', 'pouvoir2']) if (e[a]) NM.entrees.presser(a); return; }
 
     if (this.entree) return this.jouerEntree(dt);
     if (this.triomphe) return this.jouerTriomphe(dt);

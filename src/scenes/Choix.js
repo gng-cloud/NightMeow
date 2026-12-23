@@ -21,10 +21,11 @@ NM.scenes.Choix = class extends Phaser.Scene {
       const bord = this.add.graphics();
       const portrait = this.add.image(0, -115, 'portrait-' + cle).setScale(1.55 * echelle);
       carte.add([fond, bord, portrait]);
-      carte.add(NM.texte(this, 0, 225, f.nom.toUpperCase(), '#ffffff', 16, 3 * echelle));
-      carte.add(NM.texte(this, 0, 272, f.accroche, '#ffe066', 11, 2.2 * echelle));
+      carte.add(NM.texte(this, 0, 221, f.nom.toUpperCase(), '#ffffff', 16, 3 * echelle));
+      carte.add(NM.texte(this, 0, 260, f.race, '#6fe6ff', 11, 2 * echelle));
+      carte.add(NM.texte(this, 0, 294, f.accroche, '#ffe066', 11, 2.2 * echelle));
       ['Vie', 'Portée', 'Vitesse'].forEach((nom, k) => {
-        const y = 320 + k * 34;
+        const y = 332 + k * 32;
         carte.add(NM.texte(this, -105 * echelle, y, nom, '#c0b0f0', 10, 2 * echelle));
         for (let j = 0; j < 5; j++) carte.add(this.add.rectangle((-10 + j * 36) * echelle, y, 28 * echelle, 18, j < f.notes[k] ? [0xff5a78, 0x6fd6ff, 0x80e060][k] : 0x2a2048));
       });

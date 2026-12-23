@@ -5,16 +5,12 @@ NM.Cafe = class {
 
   maj(dt) {
     const c = this.combat.chat;
-    if (c.actif !== 'cafe' || c.reste <= 0 || c.vie <= 0) this.x = this.y = null;
+    if (c.reste('cafe') <= 0 || c.vie <= 0) this.x = this.y = null;
     else {
       const d = this.x === null ? 46 : Math.hypot(c.x - this.x, c.y - this.y);
       if (d > 45) {
         /* Un grand bond (l'ultime le fait surgir ailleurs) ne laisse pas de tache */
-        if (d < 220) {
-          const image = this.combat.add.ellipse(c.x, c.y, 80, 44, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1);
-          this.taches.push({ x: c.x, y: c.y, vie: 4, image });
-          if (this.taches.length > 45) this.taches.shift().image.destroy();
-        }
+        if (d < 220) this.poser(c.x, c.y);
         this.x = c.x; this.y = c.y;
       }
     }
@@ -27,6 +23,15 @@ NM.Cafe = class {
       this.combat.effets.flammes[1].emitParticleAt(t.x + Phaser.Math.Between(-28, 28), t.y + Phaser.Math.Between(-12, 8), 1);
     }
   }
+
+  poser(x, y, vie = 4) {
+    const image = this.combat.add.ellipse(x, y, 80, 44, 0x5c2408, .85).setStrokeStyle(5, 0xff7a20, .9).setDepth(NM.PROF.effetsSol - 1);
+    this.taches.push({ x, y, vie, image });
+    if (this.taches.length > 45) this.taches.shift().image.destroy();
+  }
+
+  /* Comme `poser`, sans empiler les taches les unes sur les autres */
+  semer(x, y) { if (!this.taches.some(t => Math.hypot(x - t.x, y - t.y) < 45)) this.poser(x, y, 3); }
 
   dessus(o, rayon) { return this.taches.some(t => Math.hypot(o.x - t.x, (o.y - t.y) * 1.7) < 40 + rayon * .7); }
 

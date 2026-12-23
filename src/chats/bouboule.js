@@ -65,6 +65,14 @@
   const PALETTE_PORTRAIT = [...PALETTE, '#c88a48'];
 
   NM.chats.bouboule = {
+    /* Pouvoir offert « Onde de choc » : il frappe le sol, les spectres tout autour sont projetés et sonnés */
+    pouvoir(combat, chat, cle) {
+      if (cle !== 'onde') return;
+      chat.tasser(1.5, .6);
+      combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: 430, ouverture: Math.PI, degats: 40, recul: 1500, force: 1.8, etourdi: 1.2, arret: .1, ecrase: true });
+      combat.effets.onde(chat.x, chat.y, 4); combat.effets.poudre(chat.x, chat.y, 18); combat.effets.secouer(2); combat.sauterMeubles(chat.x, chat.y);
+      combat.flaques = combat.flaques.filter(f => Math.hypot(chat.x - f.x, chat.y - f.y) > 430 || f.image.destroy());
+    },
     nom: 'Bouboule', race: 'Maine coon', accroche: 'La grosse baffe',
     /* Pour l'écran de choix : vie, portée, vitesse, sur 5 */
     notes: [5, 2, 2], fond: ['#e8783c', '#f4944a'],

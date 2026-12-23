@@ -8,7 +8,7 @@ Pour essayer le monde 2 sans finir le premier : ajouter `?niveau=2` à l'adresse
 
 Puis le monde 3, le cauchemar de la cave : une cinématique, l'escalier, la réserve de bocaux, la chambre et la vieille chaudière. Les araignées engluent le chat (un dash le libère), les fantômes s'effacent par moments, les flaques de la serpillière vident les jauges puis coûtent un cœur. La chaudière (une proposition) crache de la vapeur et lance des braises, puis surchauffe : frapper du côté de sa vanne rouge.
 
-Avant la cave, chaque chat reçoit un pouvoir qu'il garde ensuite, et il en recevra un nouveau tous les deux niveaux (propositions, dans `src/bonus/pouvoirs.js`) : Bouboule devient géant et écrase tout (F, 6 s, puis 20 s de recharge), Sidonie lance dix pelotes enflammées qui poursuivent les spectres (F, puis 14 s de recharge), Plume laisse une traînée de café en feu qui les brûle (F, 5 s, puis 12 s de recharge).
+Avant la cave, chaque chat reçoit un pouvoir qu'il garde ensuite, et il en recevra un nouveau tous les deux niveaux (dans `src/bonus/pouvoirs.js`) : Bouboule devient géant et écrase tout (F, 6 s, puis 20 s de recharge), Sidonie lance dix pelotes enflammées qui poursuivent les spectres (F, puis 14 s de recharge), Plume laisse une traînée de café en feu qui les brûle (F, 5 s, puis 12 s de recharge). Avant le niveau 5 vient le second, qui a sa propre barre : Bouboule frappe le sol d'une onde de choc (G, puis 12 s), Sidonie lance ses pelotes par deux (G, 8 s, puis 16 s), Plume a des dashs enflammés (G, 7 s, puis 14 s).
 
 Pour l'essayer : `?niveau=3` à l'adresse, `?niveau=3&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=3&salle=cave` pour la photo.
 
@@ -35,7 +35,8 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Attaque spéciale (à valider) | X | Maj |
 | Dash, pour esquiver | B | E |
 | Coup ultime, quand sa jauge est pleine | Y | R |
-| Pouvoir offert (à partir de la cave) | LB ou RB | F |
+| Premier pouvoir offert (à partir de la cave) | LB | F |
+| Second pouvoir offert (à partir du niveau 5) | RB | G |
 | Pause | Menu | Échap |
 | Couper le son | Affichage | M |
 

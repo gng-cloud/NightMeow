@@ -58,14 +58,19 @@
   }
 
   /* Une pelote lancée, qui touche le premier spectre rencontré */
-  const lancerPelote = (combat, chat, angle, coup, plus = {}) => combat.lancer({
-    x: chat.x + Math.cos(angle) * 55, y: chat.y + Math.sin(angle) * 40, angle, image: 'sidonie-pelote', echelle: 2.6, rayon: 16,
-    vitesse: coup.vitesse, distance: coup.portee, fil: 0xffc0d0, coup, ...plus,
-  });
+  /* Avec « Double pelote », chaque lancer part en deux pelotes côte à côte (sauf la volée de chercheuses) */
+  const lancerPelote = (combat, chat, angle, coup, plus = {}) => {
+    const cotes = !plus.traque && chat.reste('double') > 0 ? [-1, 1] : [0], ecart = (plus.rayon ?? 16) + 12;
+    for (const c of cotes) combat.lancer({
+      x: chat.x + Math.cos(angle) * 55 - Math.sin(angle) * c * ecart, y: chat.y + Math.sin(angle) * 40 + Math.cos(angle) * c * ecart, angle, image: 'sidonie-pelote', echelle: 2.6, rayon: 16,
+      vitesse: coup.vitesse, distance: coup.portee, fil: 0xffc0d0, coup, ...plus,
+    });
+  };
 
   NM.chats.sidonie = {
     /* Pouvoir offert « Pelotes chercheuses » : dix pelotes enflammées partent tout autour d'elle et traquent les spectres */
-    pouvoir(combat, chat) {
+    pouvoir(combat, chat, cle) {
+      if (cle !== 'chercheuses') return;
       for (let i = 0; i < 10; i++) lancerPelote(combat, chat, chat.angle + i / 10 * 6.283, { vitesse: 900, portee: 2400, degats: 18, recul: 260, force: 1, feu: 1 }, { traque: true, teinte: 0xffa040, fil: 0xff7020 });
     },
     nom: 'Sidonie', race: 'Siamoise', accroche: 'La pelote de diva',

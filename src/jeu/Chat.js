@@ -3,10 +3,10 @@ NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
     Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, vieMax: f.vie, dashs: f.esquive.charges ?? 1, ronron: 1, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
-    /* Les pouvoirs offerts à ce niveau. Celui qui se déclenche arrive prêt dans chaque salle. */
+    /* Les pouvoirs offerts à ce niveau, dans l'ordre reçu. Ils arrivent prêts dans chaque salle. */
     this.pouvoirs = new Set(NM.pouvoirsDe(cle, combat.choix.monde).map(p => p.cle));
-    this.actif = [...this.pouvoirs].find(p => NM.ACTIFS[p]);
-    Object.assign(this, { reste: 0, charge: NM.ACTIFS[this.actif]?.recharge ?? 0, taille: 1, pas: 0 });
+    this.actifs = [...this.pouvoirs].filter(p => NM.ACTIFS[p]).map(cle => ({ cle, reste: 0, charge: NM.ACTIFS[cle].recharge }));
+    Object.assign(this, { taille: 1, pas: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -85,7 +85,7 @@ NM.Chat = class {
   esquiver(e) {
     const f = this.fiche.esquive, effets = this.combat.effets;
     if (Math.hypot(e.x, e.y) > .15) this.orienter(Math.atan2(e.y, e.x));
-    const a = this.angle;
+    const a = this.angle, enflamme = this.reste('dash') > 0, brules = new Set();
     let t = 0, trace = 0;
     if (this.charges === this.dashs) this.recharged = f.duree + f.recharge;
     this.charges--; this.attenteEsquive = f.duree + .05; this.tasser(1.35, .75);
@@ -96,7 +96,8 @@ NM.Chat = class {
         t += dt; trace -= dt;
         this.avancer(Math.cos(a) * f.vitesse * dt, Math.sin(a) * f.vitesse * dt);
         this.image = ['marche', 2];
-        if (trace <= 0) { trace = .035; effets.trainee(this.sprite, 0x90c8ff); }
+        if (trace <= 0) { trace = .035; effets.trainee(this.sprite, enflamme ? 0xff7a20 : 0x90c8ff); }
+        if (enflamme) this.embraser(brules);
         return t >= f.duree;
       },
     };
@@ -113,17 +114,24 @@ NM.Chat = class {
 
   specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
 
-  /* Secondes qui restent au géant, 0 pour les autres */
-  get geant() { return this.actif === 'geant' ? this.reste : 0; }
+  /* Secondes qui restent à un pouvoir en cours, 0 sinon */
+  reste(cle) { return Math.max(0, this.actifs.find(p => p.cle === cle)?.reste ?? 0); }
 
-  pouvoirPret() { return !!this.actif && this.reste <= 0 && this.charge >= NM.ACTIFS[this.actif].recharge; }
+  get geant() { return this.reste('geant'); }
 
-  declencher() {
+  pouvoirPret(p) { return p.reste <= 0 && p.charge >= NM.ACTIFS[p.cle].recharge; }
+
+  declencher(p) {
     const effets = this.combat.effets;
-    this.reste = NM.ACTIFS[this.actif].duree; this.charge = 0;
-    const annonce = { cafe: ['CAFÉ EN FEU !', 0xff7a20, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'] }[this.actif];
+    p.reste = NM.ACTIFS[p.cle].duree; p.charge = 0;
+    const annonce = {
+      cafe: ['CAFÉ EN FEU !', 0xff7a20, 'miaou_plume'], chercheuses: ['CHERCHEUSES !', 0xff60a0, 'diva_pelote'],
+      onde: ['ONDE DE CHOC !', 0xffc040, 'special_choc'], double: ['DOUBLE PELOTE !', 0xff60a0, 'diva_pelote'], dash: ['DASH EN FEU !', 0xff7a20, 'miaou_plume'],
+    }[p.cle];
     /* Un pouvoir qui agit d'un coup est décrit dans la fiche du chat */
-    this.fiche.pouvoir?.(this.combat, this);
+    this.fiche.pouvoir?.(this.combat, this, p.cle);
+    /* Les dashs enflammés partent d'une réserve pleine */
+    if (p.cle === 'dash') this.charges = this.dashs;
     if (annonce) {
       const [mot, couleur, son] = annonce;
       effets.mot(this.x, this.y - 190, mot, 1); effets.halo(this.x, this.y - 50, couleur, 4, 500, .9); NM.sons.jouer(son);
@@ -134,19 +142,32 @@ NM.Chat = class {
     NM.sons.jouer('ultime'); NM.sons.jouer('miaou');
   }
 
-  /* La durée du pouvoir s'écoule, puis il se recharge. Le géant, lui, écrase tout ce qui se trouve sous lui, plus fort quand il marche. */
+  /* Le dash enflammé : il laisse du feu au sol et brûle au passage tout spectre traversé, une fois par dash */
+  embraser(brules) {
+    const c = this.combat;
+    c.cafe.semer(this.x, this.y);
+    for (const s of [...c.spectres]) {
+      if (!s.actif || brules.has(s) || Math.hypot(s.x - this.x, s.y - this.y) > s.rayon + 70) continue;
+      brules.add(s); c.coupDirect(s, { degats: 25, recul: 300, force: 1, feu: 1, arret: 0 }, this.angle);
+    }
+    c.nettoyer();
+  }
+
+  /* La durée de chaque pouvoir s'écoule, puis il se recharge. Le géant, lui, écrase tout ce qui se trouve sous lui, plus fort quand il marche. */
   animerPouvoir(dt) {
-    if (!this.actif) return;
-    const c = this.combat, a = NM.ACTIFS[this.actif];
-    if (this.reste <= 0) { this.charge = Math.min(a.recharge, this.charge + dt); if (this.pouvoirPret() && !this.annoncePret) NM.sons.jouer('special_pret'); this.annoncePret = this.pouvoirPret(); }
-    else if ((this.reste -= dt) <= 0) { if (this.actif === 'geant') { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); } }
-    else if (this.actif === 'geant' && (this.pas -= dt) <= 0) {
-      const marche = Math.hypot(this.vx, this.vy) > 60;
-      this.pas = .34;
-      c.frapper({ x: this.x, y: this.y, angle: this.angle, portee: 120, ouverture: Math.PI, degats: marche ? 18 : 10, recul: 750, force: 1.2, etourdi: .4, arret: 0, ecrase: true });
-      /* Il aplatit aussi les flaques et les toiles */
-      c.flaques = c.flaques.filter(f => Math.hypot(this.x - f.x, this.y - f.y) > 170 || f.image.destroy());
-      if (marche) { c.effets.poudre(this.x, this.y, 6); c.effets.secouer(.4); c.sauterMeubles(this.x, this.y); NM.sons.jouer('boum'); }
+    const c = this.combat;
+    for (const p of this.actifs) {
+      const a = NM.ACTIFS[p.cle];
+      if (p.reste <= 0) { p.charge = Math.min(a.recharge, p.charge + dt); if (this.pouvoirPret(p) && !p.annonce) NM.sons.jouer('special_pret'); p.annonce = this.pouvoirPret(p); }
+      else if ((p.reste -= dt) <= 0) { if (p.cle === 'geant') { this.tasser(1.4, .6); c.effets.poudre(this.x, this.y, 14); } }
+      else if (p.cle === 'geant' && (this.pas -= dt) <= 0) {
+        const marche = Math.hypot(this.vx, this.vy) > 60;
+        this.pas = .34;
+        c.frapper({ x: this.x, y: this.y, angle: this.angle, portee: 120, ouverture: Math.PI, degats: marche ? 18 : 10, recul: 750, force: 1.2, etourdi: .4, arret: 0, ecrase: true });
+        /* Il aplatit aussi les flaques et les toiles */
+        c.flaques = c.flaques.filter(f => Math.hypot(this.x - f.x, this.y - f.y) > 170 || f.image.destroy());
+        if (marche) { c.effets.poudre(this.x, this.y, 6); c.effets.secouer(.4); c.sauterMeubles(this.x, this.y); NM.sons.jouer('boum'); }
+      }
     }
     this.taille += ((this.geant > 0 ? NM.GEANT.taille : 1) - this.taille) * Math.min(1, dt * 12);
   }
@@ -175,7 +196,9 @@ NM.Chat = class {
       } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0 && this.charges > 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
-      if (e.pouvoir && this.pouvoirPret() && !this.action?.intouchable) this.declencher();
+      /* F ou LB : le premier pouvoir ; G ou RB : le second (le premier tant qu'il n'y en a qu'un) */
+      const voulu = e.pouvoir2 ? this.actifs[1] ?? this.actifs[0] : e.pouvoir ? this.actifs[0] : null;
+      if (voulu && this.pouvoirPret(voulu) && !this.action?.intouchable) this.declencher(voulu);
 
       const bouge = Math.hypot(e.x, e.y) > .15;
       if (this.action) {

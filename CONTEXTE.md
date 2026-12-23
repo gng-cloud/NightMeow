@@ -43,6 +43,10 @@ La version 1.39 met les musiques que j'ai choisies pour le monde 5 : « Sur la p
 
 La version 1.41 met mes enregistrements pour « Méga Baffe » (Bouboule) et « Surdose de café » (Plume). Chacun des trois coups spéciaux se termine maintenant par un cri de chat, qui part après la voix pour ne pas être couvert : à ma demande, la tempête de pelotes n'en avait pas d'audible.
 
+La version 1.42 ajoute le second pouvoir, offert avant le niveau 5 et gardé ensuite, que j'ai choisi : onde de choc (Bouboule), double pelote (Sidonie), dash enflammé (Plume). Chacun se déclenche avec son propre bouton (G ou RB) et sa barre de recharge. J'ai aussi demandé une cinématique à chaque nouveau pouvoir, avec sa description : le chat entre, reçoit le pouvoir et le montre sur des spectres. Les durées, les recharges et les dégâts sont des propositions. Pas encore joué par une personne.
+
+À ma demande, l'écran de choix montre aussi la race de chaque chat (version 1.42).
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
