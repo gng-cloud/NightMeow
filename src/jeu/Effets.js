@@ -40,6 +40,19 @@ NM.Effets = class {
 
   onde(x, y, force) { this.ephemere(this.scene.add.image(x, y, 'onde').setScale(.5).setDepth(NM.PROF.effetsSol), { scale: 2.1 * force, alpha: 0 }, 380); }
 
+  /* Une pelote qui tombe du plafond explose : boule de feu, onde de la taille du souffle, fumée et brins de laine */
+  explosion(x, y, portee) {
+    const s = this.scene, P = NM.PROF, f = portee / 120;
+    this.halo(x, y - 40, 0xff7020, 3.4 * f, 420, 1); this.halo(x, y - 40, 0xffe8a0, 1.8 * f, 200, 1);
+    this.ephemere(s.add.image(x, y - 40, 'etoile').setScale(2 * f).setAngle(Math.random() * 90).setDepth(P.effets + 3), { scale: 6.5 * f, alpha: 0 }, 260);
+    this.ephemere(s.add.image(x, y, 'onde').setScale(.6).setTint(0xffa040).setDepth(P.effetsSol), { scale: portee / 55, alpha: 0 }, 420, 'Cubic.easeOut');
+    this.flammes[1].explode(Math.round(12 * f), x, y - 30); this.etincelles.explode(Math.round(16 * f), x, y - 30); this.nuage.explode(Math.round(5 * f), x, y - 10);
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * 6.283 + Math.random(), d = portee * (.6 + Math.random() * .5);
+      this.ephemere(s.add.image(x, y - 40, 'sidonie-pelote').setScale(1.5 * f).setDepth(P.effets + 2), { x: x + Math.cos(a) * d, y: y - 40 + Math.sin(a) * d * .6, angle: 360, scale: .3, alpha: 0 }, 380);
+    }
+  }
+
   poudre(x, y, n) { this.nuage.explode(n, x, y); }
 
   /* Cercle rouge au sol qui prévient d'un coup à venir */

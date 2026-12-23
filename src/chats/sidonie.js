@@ -151,7 +151,7 @@
           combat.tweens.add({ targets: p, y: y - 40, angle: 540, duration: 260, ease: 'Quad.easeIn' });
           /* Le coup est compté par l'horloge du jeu, qui ne dépend pas de l'animation */
           combat.time.delayedCall(260, () => {
-            p.destroy(); ombre.destroy(); combat.effets.onde(x, y, 1.2); combat.effets.impact(x, y - 40, 1.2);
+            p.destroy(); ombre.destroy(); combat.effets.explosion(x, y, grosse ? 170 : 120);
             if (!combat.fin) combat.frapper({ x, y, angle: 0, portee: grosse ? 170 : 120, ouverture: Math.PI, degats, recul: 120, force: 1.2, etourdi: .9, arret: .012, ultime: sort });
           });
         };
@@ -162,7 +162,8 @@
             t += dt; chat.image = ['attaque', t < ELAN ? 0 : (t * 8 | 0) % 2 + 1];
             voile.setAlpha(Math.min(.5, t)); combat.figer(.4);
             if (t >= ELAN + salve * .36 && salve < 4) {
-              salve++; combat.effets.secouer(1.6); NM.sons.jouer('special_choc');
+              salve++; NM.sons.jouer('special_choc');
+              combat.time.delayedCall(260, () => { combat.effets.secouer(2); NM.sons.jouer('special_choc'); });
               /* Une sur chaque spectre, et d'autres au hasard pour remplir la pièce */
               for (const s of combat.spectres) if (s.actif) tomber(s.x, s.y, 45, salve === 4);
               for (let i = 0; i < 7; i++) tomber(Phaser.Math.Between(vue.x + 120, vue.right - 120), Phaser.Math.Between(400, 940), 30, false);
