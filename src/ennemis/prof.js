@@ -105,7 +105,7 @@
     encaisser(s, degats, coup) {
       degats = Math.round(degats * (s.sonne > 0 ? SONNE : ARMURE));
       if (coup?.ultime) {
-        if (s.sort !== coup.ultime) { s.sort = coup.ultime; s.reste = Math.round(s.vieMax * PART_ULTIME); }
+        if (s.sort !== coup.ultime) { s.sort = coup.ultime; s.reste = Math.round(s.vieMax * (coup.partBoss ?? PART_ULTIME)); }
         degats = Math.min(Math.round(degats * BONUS_ULTIME), s.reste); s.reste -= degats;
       }
       s.vie -= degats;

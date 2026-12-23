@@ -159,7 +159,7 @@
             combat.effets.trainee(chat.sprite, 0xfff070);
             chat.x = Phaser.Math.Clamp(s.x + cote * 75, combat.decor.limites.x0, combat.decor.limites.x1); chat.y = s.y + 8; chat.orienter(cote > 0 ? Math.PI : 0);
             combat.effets.griffure(chat, 1.5, n % 2 === 0, chat.niveaux.griffes); NM.sons.jouer('eclair');
-            combat.coupDirect(s, { degats: 38, recul: 60, force: 1.4, etourdi: .8, ultime: sort, arret: 0 }, cote > 0 ? Math.PI : 0);
+            combat.coupDirect(s, { degats: 38, recul: 60, force: 1.4, etourdi: .8, ultime: sort, partBoss: .12, arret: 0 }, cote > 0 ? Math.PI : 0);
             suivant = t + ECART;
             return false;
           },
