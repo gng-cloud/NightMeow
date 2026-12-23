@@ -8,7 +8,7 @@ NM.scenes.Accueil = class extends Phaser.Scene {
     this.tweens.add({ targets: logo, y: 414, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const t = NM.texte(this, NM.L / 2, 830, NM.tactile ? "Touche l'écran" : 'Appuie sur A', '#ffe066', 14, 4).setDepth(NM.PROF.ecran + 1);
     this.tweens.add({ targets: t, alpha: .25, duration: 700, yoyo: true, repeat: -1 });
-    if (!NM.tactile) NM.texte(this, NM.L / 2, 950, 'Manette : stick, A baffe, X saut écrasant\nClavier : flèches ou ZQSD, Espace baffe, Maj saut écrasant', '#b8b0e0', 11, 2.4).setDepth(NM.PROF.ecran + 1);
+    if (!NM.tactile) NM.texte(this, NM.L / 2, 950, 'Manette : stick, A baffe, X saut écrasant, B dash\nClavier : flèches ou ZQSD, Espace baffe, Maj saut écrasant, E dash', '#b8b0e0', 11, 2.4).setDepth(NM.PROF.ecran + 1);
     NM.entrees.vider();
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
   }

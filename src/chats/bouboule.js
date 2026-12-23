@@ -69,6 +69,9 @@
       return images;
     },
 
+    /* Dash : intouchable pendant toute sa durée. Vitesse en pixels par seconde. */
+    esquive: { duree: .22, vitesse: 1150, recharge: .75 },
+
     /* Attaque simple : trois baffes, la troisième plus large. Durées en secondes, distances en pixels. */
     simple: {
       suite: .4,
@@ -79,28 +82,35 @@
       ],
     },
 
-    /* Attaque spéciale À VALIDER : saut écrasant qui repousse tous les spectres autour. */
+    /* Attaque spéciale À VALIDER : saut écrasant. Il se ramasse, disparaît vers le plafond, puis tombe de tout son poids.
+       Le sol se fend, les meubles sautent, l'encre est balayée et les spectres restent sonnés. */
     special: {
       nom: 'Saut écrasant', recharge: 6,
       lancer(combat, chat) {
-        const DUREE = .5, REPRISE = .2;
-        let t = 0, pose = false;
+        const ELAN = .14, MONTEE = .3, SUSPENS = .12, CHUTE = .11, REPRISE = .32, HAUT = 620, PORTEE = 400;
+        const T1 = ELAN + MONTEE, T2 = T1 + SUSPENS, T3 = T2 + CHUTE;
+        let t = 0, parti = false, pose = false;
         return {
           intouchable: true,
           maj(dt, e) {
-            t += dt;
-            if (t < DUREE) {
-              chat.avancer(e.x * 420 * dt, e.y * 420 * dt);
-              chat.hauteur = Math.sin(t / DUREE * Math.PI) * 210;
-              chat.image = ['attaque', 0];
+            t += dt; chat.image = ['attaque', 0];
+            if (t < ELAN) { chat.tasser(1.3, .65); return false; }
+            if (!parti) { parti = true; combat.effets.poudre(chat.x, chat.y, 16); combat.effets.onde(chat.x, chat.y, .8); }
+            if (t < T3) {
+              /* On choisit où retomber pendant toute la durée du saut */
+              chat.avancer(e.x * 620 * dt, e.y * 620 * dt);
+              if (t < T1) { chat.hauteur = HAUT * Math.sin((t - ELAN) / MONTEE * Math.PI / 2); chat.tasser(.8, 1.3); }
+              else if (t < T2) chat.hauteur = HAUT;
+              else { chat.hauteur = HAUT * (1 - ((t - T2) / CHUTE) ** 2); chat.tasser(.7, 1.5); combat.effets.trainee(chat.sprite); }
               return false;
             }
             chat.hauteur = 0; chat.image = ['attaque', 3];
             if (!pose) {
-              pose = true; chat.tasser(1.35, .65);
-              combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: 290, ouverture: Math.PI, degats: 35, recul: 1250, force: 2.2, mot: 'BOUM !!', onde: true });
+              pose = true; chat.tasser(1.75, .45);
+              combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: PORTEE, ouverture: Math.PI, degats: 60, degatsLoin: 35, recul: 1700, force: 2.2, etourdi: 1.3, arret: .16, mot: 'BOUM !!', onde: true });
+              combat.effets.cataclysme(chat.x, chat.y, PORTEE); combat.sauterMeubles(chat.x, chat.y);
             }
-            return t >= DUREE + REPRISE;
+            return t >= T3 + REPRISE;
           },
         };
       },

@@ -5,11 +5,11 @@ NM.mondes.examen = {
   pieces: [{
     nom: 'Chambre', decor: 'chambre',
     vagues: [
-      { copie: 4 },
-      { copie: 3, stylo: 2 },
-      { copie: 4, reveil: 2, stylo: 1 },
-      { copie: 4, manuels: 2, reveil: 1, stylo: 1 },
+      { copie: 5 },
+      { copie: 4, stylo: 2, reveil: 1 },
+      { copie: 4, reveil: 3, stylo: 2 },
+      { copie: 5, manuels: 2, reveil: 2, stylo: 2 },
     ],
-    rythme: 1.1, /* secondes entre deux arrivées */
+    rythme: .8, /* secondes entre deux arrivées */
   }],
 };

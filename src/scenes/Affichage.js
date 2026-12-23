@@ -25,7 +25,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.add.circle(x, y, r, couleur, .28).setStrokeStyle(5, 0xf4e9c8, .5).setInteractive().on('pointerdown', () => e.presser(action));
       NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75);
     };
-    rond(1700, 880, 120, 0xff8c30, 'Baffe', 'attaque'); rond(1450, 960, 90, 0x6f8cff, 'Saut', 'special'); rond(1830, 150, 50, 0x8a80b8, 'II', 'pause');
+    rond(1700, 880, 120, 0xff8c30, 'Baffe', 'attaque'); rond(1450, 960, 90, 0x6f8cff, 'Saut', 'special'); rond(1490, 755, 80, 0x60c8e0, 'Dash', 'esquive'); rond(1830, 150, 50, 0x8a80b8, 'II', 'pause');
     let doigt = null, x0 = 0, y0 = 0;
     const tracer = (x, y) => { g.clear().fillStyle(0xf4e9c8, .14).fillCircle(x0, y0, 130).lineStyle(5, 0xf4e9c8, .4).strokeCircle(x0, y0, 130).fillStyle(0xf4e9c8, .45).fillCircle(x, y, 58); };
     const repos = () => { doigt = null; x0 = 260; y0 = 850; e.stick.x = e.stick.y = 0; tracer(x0, y0); };

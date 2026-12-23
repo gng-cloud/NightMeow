@@ -3,7 +3,7 @@
   const { E, R, lueur, sculpter } = NM.dessin;
   const BOIS = ['#3a1420', '#6a2c28', '#9a5030', '#c87c40', '#f0b060', '#ffe0a0'];
   NM.spectres.reveil = {
-    nom: 'Réveil', vie: 28, vitesse: 270, rayon: 44, poids: 1.2, echelle: 1.2, lueur: 0xffb040,
+    nom: 'Réveil', vie: 28, vitesse: 270, rayon: 44, poids: 1.2, tenace: true, echelle: 1.2, lueur: 0xffb040,
     dessiner(q, x, y) {
       lueur(x, y, 46, '#907020', .8);
       const c = sculpter(76, 80, [E(15, 14, 12, 10, BOIS, { a: -.6 }), E(61, 14, 12, 10, BOIS, { a: .6 }), E(38, 40, 29, 29, BOIS), E(38, 40, 22, 22, ['#8a84b0', '#c4c0e0', '#eceafa', '#ffffff']), E(22, 71, 5, 8, BOIS, { a: .5 }), E(54, 71, 5, 8, BOIS, { a: -.5 }), E(38, 8, 4, 5, BOIS)], '#240c14');
@@ -17,15 +17,15 @@
       s.minuteur -= dt;
       if (s.etat === 'sonne') {
         s.tremble = 9;
-        if (s.minuteur <= 0) { s.etat = 'charge'; s.minuteur = .55; s.cap = [dx / d, dy / d]; }
+        if (s.minuteur <= 0) { const t = d / 860 * .6, vx = dx + c.vx * t, vy = dy + c.vy * t, n = Math.hypot(vx, vy) || 1; s.etat = 'charge'; s.minuteur = .6; s.cap = [vx / n, vy / n]; }
       } else if (s.etat === 'charge') {
-        s.vers(s.cap[0], s.cap[1], dt, 700);
+        s.vers(s.cap[0], s.cap[1], dt, 860);
         if (s.toucheChat(combat)) combat.blesserChat(s.x, s.y);
-        if (s.minuteur <= 0) { s.etat = 'plane'; s.minuteur = Phaser.Math.FloatBetween(2.2, 3.6); }
+        if (s.minuteur <= 0) { s.etat = 'plane'; s.minuteur = Phaser.Math.FloatBetween(1.1, 2); }
       } else {
         const a = Math.atan2(-dy, -dx) + .5 * s.sens, tx = c.x + Math.cos(a) * 260 - s.x, ty = c.y + Math.sin(a) * 220 - s.y, n = Math.hypot(tx, ty) || 1;
         s.vers(tx / n, ty / n, dt);
-        if (s.minuteur <= 0 && d < 420) { s.etat = 'sonne'; s.minuteur = .65; NM.sons.jouer('reveil_sonne'); combat.effets.bulle(s, 'DRING !'); }
+        if (s.minuteur <= 0 && d < 420) { s.etat = 'sonne'; s.minuteur = .5; NM.sons.jouer('reveil_sonne'); combat.effets.bulle(s, 'DRING !'); }
       }
     },
   };

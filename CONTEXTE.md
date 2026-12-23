@@ -17,7 +17,7 @@ Pas encore fait : l'intro, le choix du chat, Sidonie et Plume, les coups ultimes
 
 ## Encore à valider
 
-- Les attaques spéciales et les noms des coups ultimes. Le saut écrasant de Bouboule est dans le prototype à titre d'essai.
+- Les attaques spéciales et les noms des coups ultimes. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
 
 ## Maquettes faites dans la conversation
 

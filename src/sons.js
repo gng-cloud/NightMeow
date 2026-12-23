@@ -2,7 +2,7 @@
    Le jeu appelle NM.sons.jouer('nom') aux bons moments. Rien ne sort pour l'instant :
    musique et bruitages s'ajouteront ici, sans toucher au reste du jeu. */
 NM.sons = {
-  noms: ['valider', 'baffe', 'impact', 'special', 'special_pret', 'ultime', 'coup_recu', 'chat_ko',
+  noms: ['valider', 'baffe', 'esquive', 'impact', 'special', 'special_pret', 'ultime', 'coup_recu', 'chat_ko',
     'spectre_apparait', 'spectre_vaincu', 'encre', 'reveil_sonne', 'dormeur_touche',
     'vague', 'victoire', 'defaite', 'boss'],
   jouer(nom) {

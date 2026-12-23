@@ -28,10 +28,10 @@ NM.Spectre = class {
   }
 
   maj(dt, combat) {
-    this.temps += dt; this.eclat -= dt; this.tremble = 0; this.pousse = Math.max(0, this.pousse - dt * 5);
+    this.temps += dt; this.eclat -= dt; this.tremble = 0; this.etourdi = Math.max(0, (this.etourdi ?? 0) - dt); this.pousse = Math.max(0, this.pousse - dt * 5);
     if (this.naissance > 0) this.naissance -= dt;
     else {
-      if (Math.hypot(this.kx, this.ky) < 160) this.fiche.maj(this, dt, combat);
+      if (this.etourdi <= 0 && Math.hypot(this.kx, this.ky) < 160) this.fiche.maj(this, dt, combat);
       this.x += this.kx * dt; this.y += this.ky * dt;
       const f = Math.exp(-8 * dt); this.kx *= f; this.ky *= f;
       const l = combat.decor.limites;
@@ -45,7 +45,7 @@ NM.Spectre = class {
     const tx = this.tremble ? Phaser.Math.Between(-this.tremble, this.tremble) : 0, lit = this.combat.decor.lit;
     const px = (lit.x - this.x) * .12 * this.pousse, py = (lit.y + 150 - this.y) * .12 * this.pousse;
     s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40).setDepth(this.y)
-      .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02);
+      .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02 + (this.etourdi > 0 ? Math.sin(this.temps * 14) * 14 : 0));
     if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
     this.ombre.setPosition(this.x, this.y + 6).setAlpha(a);
   }

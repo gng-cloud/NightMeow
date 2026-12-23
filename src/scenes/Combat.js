@@ -33,7 +33,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
     if (this.pause) return;
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
-    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; if (e.special) NM.entrees.presser('special'); return; }
+    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive']) if (e[a]) NM.entrees.presser(a); return; }
 
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
     for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(dt, this);
@@ -102,20 +102,33 @@ NM.scenes.Combat = class extends Phaser.Scene {
       if (!s.actif || !dans(s, s.rayon)) continue;
       touches++;
       const a = Math.atan2(s.y - c.y, s.x - c.x);
-      s.vie -= c.degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
-      if (s.etat !== 'plane') { s.etat = 'plane'; s.minuteur = 1.5; }
-      this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, c.degats, c.force > 1.2);
+      /* Certains coups font plus mal au centre qu'au bord */
+      const degats = c.degatsLoin && Math.hypot(s.x - c.x, s.y - c.y) > c.portee * .5 ? c.degatsLoin : c.degats;
+      if (c.etourdi) s.etourdi = c.etourdi;
+      s.vie -= degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
+      if (s.etat !== 'plane' && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
+      this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);
       if (s.vie <= 0) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); }
     }
     this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
 
-    if (c.onde) { this.effets.onde(c.x, c.y, c.force); this.effets.halo(c.x, c.y, 0xffa040, 4.5, 320); }
+    if (c.onde) this.effets.halo(c.x, c.y, 0xffa040, 7, 420);
     if (!touches && !c.onde) return;
     NM.sons.jouer('impact');
-    this.gel = .045 * c.force;
+    this.gel = c.arret ?? .045 * c.force;
     if (!c.onde) this.effets.onde(c.x + Math.cos(c.angle) * 90, c.y + Math.sin(c.angle) * 90, c.force * .8);
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
+  }
+
+  /* Les meubles décollent du sol, l'un après l'autre en s'éloignant du choc. Le lit ne bouge pas. */
+  sauterMeubles(x, y) {
+    for (const [nom, i] of Object.entries(this.meubles)) {
+      if (nom === 'lit') continue;
+      const d = Math.hypot(i.x + i.displayWidth / 2 - x, i.y + i.displayHeight - y), y0 = this.decor.meubles.find(m => m.nom === nom).y;
+      this.tweens.killTweensOf(i); i.y = y0;
+      this.tweens.add({ targets: i, y: y0 - Math.max(8, 46 - d * .03), delay: d * .12, duration: 110, yoyo: true, ease: 'Quad.easeOut' });
+    }
   }
 
   tirer(x, y, angle) { this.encres.push(new NM.Encre(this, x, y, angle)); NM.sons.jouer('encre'); }

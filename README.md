@@ -11,6 +11,7 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | Se déplacer | stick ou croix | flèches ou ZQSD |
 | Baffe (trois coups à la suite) | A | Espace |
 | Saut écrasant (à valider) | X | Maj |
+| Dash, pour esquiver | B | E |
 | Pause | Menu | Échap |
 
 Sur téléphone, les boutons s'affichent à l'écran.

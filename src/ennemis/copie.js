@@ -1,4 +1,4 @@
-/* Copie hantée, notée 0 : fonce sur le dormeur. */
+/* Copie hantée, notée 0 : fonce sur le dormeur, mais bondit sur le chat s'il s'approche. */
 (() => {
   const { E, P, R, disc, lueur, sculpter } = NM.dessin;
   const PAPIER = ['#4a4478', '#7a74a8', '#b4aed4', '#e4e0f4', '#fffdf6'];
@@ -16,6 +16,18 @@
       q.font = 'bold 16px monospace'; q.fillStyle = '#e0303c'; q.fillText('0', x + 9, y + 28);
       q.strokeStyle = '#e0303c'; q.lineWidth = 1.5; q.beginPath(); q.arc(x + 13.5, y + 22, 10, 0, 7); q.stroke();
     },
-    maj(s, dt, combat) { s.assaillirDormeur(dt, combat, 3, 1.5); },
+    maj(s, dt, combat) {
+      const c = combat.chat, dx = c.x - s.x, dy = c.y - s.y, d = Math.hypot(dx, dy) || 1;
+      s.repos = (s.repos ?? .4) - dt;
+      if (s.etat === 'guette') {
+        s.tremble = 6; s.elan -= dt;
+        if (s.elan <= 0) { s.etat = 'bond'; s.elan = .34; s.cap = [dx / d, dy / d]; }
+      } else if (s.etat === 'bond') {
+        s.vers(s.cap[0], s.cap[1], dt, 640); s.elan -= dt;
+        if (s.toucheChat(combat, -12)) combat.blesserChat(s.x, s.y);
+        if (s.elan <= 0) { s.etat = 'plane'; s.repos = Phaser.Math.FloatBetween(1.4, 2.4); }
+      } else if (d < 240 && s.repos <= 0) { s.etat = 'guette'; s.elan = .38; combat.effets.bulle(s, '!'); }
+      else s.assaillirDormeur(dt, combat, 2, 1.8);
+    },
   };
 })();

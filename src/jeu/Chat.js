@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: 0, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, px: 0, py: 0, temps: 0, sx: 1, sy: 1, eclat: 0 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -54,25 +54,47 @@ NM.Chat = class {
     };
   }
 
+  /* Dash : traverse les spectres et l'encre sans être touché, et interrompt une baffe en cours */
+  esquiver(e) {
+    const f = this.fiche.esquive, effets = this.combat.effets;
+    if (Math.hypot(e.x, e.y) > .15) this.orienter(Math.atan2(e.y, e.x));
+    const a = this.angle;
+    let t = 0, trace = 0;
+    this.attenteEsquive = f.duree + f.recharge; this.tasser(1.35, .75);
+    effets.poudre(this.x, this.y, 7); NM.sons.jouer('esquive');
+    return {
+      intouchable: true,
+      maj: dt => {
+        t += dt; trace -= dt;
+        this.avancer(Math.cos(a) * f.vitesse * dt, Math.sin(a) * f.vitesse * dt);
+        this.image = ['marche', 2];
+        if (trace <= 0) { trace = .035; effets.trainee(this.sprite, 0x90c8ff); }
+        return t >= f.duree;
+      },
+    };
+  }
+
   specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
 
   blesser(x, y) {
     if (this.repit > 0 || this.action?.intouchable || this.vie <= 0) return false;
-    this.vie--; this.repit = 1.3; this.eclat = .14; this.action = null; this.tasser(1.25, .75);
+    this.vie--; this.repit = 1.1; this.eclat = .14; this.action = null; this.tasser(1.25, .75);
     const a = Math.atan2(this.y - y, this.x - x);
     this.px = Math.cos(a) * 620; this.py = Math.sin(a) * 620;
     return true;
   }
 
   maj(dt, e) {
-    this.temps += dt; this.repit -= dt; this.eclat -= dt; this.resteSuite -= dt; this.image = null;
+    this.temps += dt; this.repit -= dt; this.attenteEsquive -= dt; this.eclat -= dt; this.resteSuite -= dt; this.image = null;
+    const x0 = this.x, y0 = this.y;
     if (this.vie > 0) {
       const avant = this.recharge;
       if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt);
       if (avant < this.recharge && this.specialPret()) NM.sons.jouer('special_pret');
       if (!this.action?.intouchable && e.special && this.specialPret()) {
         this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
-      } else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
+      } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0) this.action = this.esquiver(e);
+      else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
       const bouge = Math.hypot(e.x, e.y) > .15;
       if (this.action) {
@@ -85,6 +107,8 @@ NM.Chat = class {
       }
     }
     this.avancer(this.px * dt, this.py * dt);
+    /* Vitesse réelle, que les spectres utilisent pour viser devant lui */
+    if (dt > 0) { this.vx = (this.x - x0) / dt; this.vy = (this.y - y0) / dt; }
     const f = Math.exp(-9 * dt); this.px *= f; this.py *= f;
     const g = Math.exp(-11 * dt); this.sx = 1 + (this.sx - 1) * g; this.sy = 1 + (this.sy - 1) * g;
     this.afficher();
@@ -98,6 +122,6 @@ NM.Chat = class {
       .setAlpha(this.vie > 0 && this.repit > 0 && Math.floor(this.repit * 14) % 2 ? .45 : 1);
     if (this.vie <= 0) s.setAngle(90).setOrigin(.5, .6);
     if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
-    this.ombre.setPosition(this.x, this.y + 2).setScale(2.6 * (1 - this.hauteur / 420));
+    this.ombre.setPosition(this.x, this.y + 2).setScale(2.6 * (1 - .45 * Math.min(1, this.hauteur / 420)));
   }
 };

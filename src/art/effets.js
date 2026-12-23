@@ -21,6 +21,15 @@ NM.dessinerEffets = () => {
   neuf('etincelle', 4, 4, () => R(0, 0, 4, 4, '#ffffff'));
   neuf('papier', 8, 10, () => { R(0, 0, 8, 10, '#5a4678'); R(1, 1, 6, 8, '#f0ecf8'); R(2, 3, 4, 1, '#8a84b8'); R(2, 6, 2, 2, '#e0303c'); });
   neuf('encre', 14, 14, () => { disc(7, 7, 7, 7, '#280410'); disc(7, 7, 5.2, 5.2, '#e0303c'); disc(5.4, 5, 1.6, 1.4, '#ffb0a0'); });
+  neuf('fumee', 16, 16, () => { disc(8, 9, 7, 6, '#d8d0e0'); disc(6, 6, 4, 4, '#ffffff'); });
+  neuf('latte', 14, 5, () => { R(0, 0, 14, 5, '#2a1018'); R(1, 1, 12, 3, '#a86848'); R(1, 1, 12, 1, '#d89a6a'); });
+  /* Plancher fendu : des lignes brisées qui partent du centre, avec une braise au fond */
+  neuf('fissures', 200, 150, () => {
+    NM.dessin.semer(5); const rnd = NM.dessin.rnd;
+    const fente = (x, y, a, long, l) => { for (let i = 0; i < long; i++) { if (i % 7 === 6) a += (rnd() - .5) * 1.1; x += Math.cos(a); y += Math.sin(a) * .72; const e = Math.max(1, l * (1 - i / long)); R(x - e / 2, y - e / 2, e + 1, e, '#160610'); if (i < long * .5 && e > 1.8) R(x, y, 1, 1, '#ff8a30'); if (i === (long * .45 | 0) && l > 3) fente(x, y, a + (rnd() < .5 ? -.8 : .8), long * .45, l * .6); } };
+    disc(100, 75, 24, 17, 'rgba(22,6,16,.75)'); disc(100, 75, 13, 9, '#160610');
+    for (let i = 0; i < 11; i++) fente(100, 75, i / 11 * 6.283 + rnd() * .3, 62 + rnd() * 32, 5);
+  });
   neuf('ombre', 48, 16, () => disc(24, 8, 23, 7, 'rgba(10,0,24,.5)'));
   const halo = (nom, t, arrets) => neuf(nom, t, t, q => { const d = q.createRadialGradient(t / 2, t / 2, 0, t / 2, t / 2, t / 2); for (const [p, c] of arrets) d.addColorStop(p, c); q.fillStyle = d; q.fillRect(0, 0, t, t); });
   halo('halo', 128, [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]);

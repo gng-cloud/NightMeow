@@ -1,4 +1,4 @@
-/* Stylo rouge : garde ses distances et tire de l'encre sur le chat. */
+/* Stylo rouge : garde ses distances et tire trois gouttes d'encre en éventail, en visant là où va le chat. */
 (() => {
   const { E, P, R, disc, lueur, sculpter } = NM.dessin;
   const ROUGE = ['#2a0418', '#5a0c28', '#94182e', '#cc3438', '#f06850', '#ffb090'], ENCRE = ['#0a0424', '#160c4a', '#2a1c80', '#4a38b8', '#8070e8', '#c0b4ff'];
@@ -14,7 +14,7 @@
       s.minuteur -= dt;
       if (s.etat === 'vise') {
         s.tremble = 5;
-        if (s.minuteur <= 0) { combat.tirer(s.x, s.y, Math.atan2(dy, dx)); s.recul(-dx / d * 260, -dy / d * 260); s.etat = 'plane'; s.minuteur = Phaser.Math.FloatBetween(2.4, 3.6); }
+        if (s.minuteur <= 0) { const t = d / 520 * .7, a = Math.atan2(dy + c.vy * t, dx + c.vx * t); for (const e of [-.24, 0, .24]) combat.tirer(s.x, s.y, a + e); s.recul(-dx / d * 260, -dy / d * 260); s.etat = 'plane'; s.minuteur = Phaser.Math.FloatBetween(1.7, 2.6); }
         return;
       }
       /* Il tourne lentement autour du chat, à distance de tir. */

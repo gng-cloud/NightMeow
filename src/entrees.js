@@ -3,11 +3,11 @@
   const TOUCHES = {
     ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite',
     ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas',
-    Space: 'attaque', KeyJ: 'attaque', ShiftLeft: 'special', ShiftRight: 'special', KeyK: 'special',
+    Space: 'attaque', KeyJ: 'attaque', ShiftLeft: 'special', ShiftRight: 'special', KeyK: 'special', KeyE: 'esquive', KeyL: 'esquive',
     Enter: 'valider', Escape: 'pause', KeyP: 'pause',
   };
-  /* Boutons de la manette standard : 0 = A, 2 = X, 9 = Menu */
-  const MANETTE = { 0: 'attaque', 2: 'special', 9: 'pause' };
+  /* Boutons de la manette standard : 0 = A, 1 = B, 2 = X, 9 = Menu */
+  const MANETTE = { 0: 'attaque', 1: 'esquive', 2: 'special', 9: 'pause' };
   const tenues = new Set(), appuis = new Set();
   let avant = {};
 
@@ -47,7 +47,7 @@
       const n = Math.hypot(x, y);
       if (n > 1) { x /= n; y /= n; }
       const e = {
-        x, y, attaque: appuis.has('attaque'), special: appuis.has('special'), pause: appuis.has('pause'),
+        x, y, attaque: appuis.has('attaque'), special: appuis.has('special'), esquive: appuis.has('esquive'), pause: appuis.has('pause'),
         valider: appuis.has('valider') || appuis.has('attaque'),
       };
       appuis.clear();

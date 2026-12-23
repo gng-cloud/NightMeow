@@ -7,6 +7,8 @@ NM.Effets = class {
     this.papiers = scene.add.particles(0, 0, 'papier', { speed: { min: 120, max: 520 }, lifespan: { min: 500, max: 950 }, scale: { start: 2.8, end: 1.4 }, rotate: { min: 0, max: 720 }, gravityY: 700, alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' }, emitting: false }).setDepth(P.effets + 1);
     this.ames = scene.add.particles(0, 0, 'etincelle', { speed: { min: 30, max: 190 }, lifespan: { min: 500, max: 1000 }, scale: { start: 4, end: 0 }, gravityY: -260, tint: [0xb0f2c8, 0x74d4b0, 0xaaa0ff], emitting: false }).setDepth(P.effets);
     this.gouttes = scene.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 300 }, lifespan: 350, scale: { start: 3, end: .5 }, gravityY: 900, tint: [0xe0303c, 0x94182e], emitting: false }).setDepth(P.effets);
+    this.nuage = scene.add.particles(0, 0, 'fumee', { speed: { min: 160, max: 620 }, lifespan: { min: 350, max: 800 }, scale: { start: 2.6, end: 5 }, alpha: { start: .75, end: 0 }, tint: [0xc8a890, 0x9a7a86, 0x7a5f80], emitting: false }).setDepth(P.effetsSol + 1);
+    this.eclats = scene.add.particles(0, 0, 'latte', { speedX: { min: -620, max: 620 }, speedY: { min: -1050, max: -350 }, lifespan: { min: 600, max: 1100 }, scale: { min: 1.6, max: 3 }, rotate: { min: 0, max: 900 }, gravityY: 2100, alpha: { start: 1, end: 0, ease: 'Expo.easeIn' }, emitting: false }).setDepth(P.effets + 1);
     this.poussiere = scene.add.particles(0, 0, 'etincelle', { x: { min: 100, max: 1820 }, y: { min: 250, max: 980 }, speedX: { min: -14, max: 14 }, speedY: { min: -16, max: -4 }, lifespan: 6000, frequency: 260, scale: 1, alpha: { values: [0, .45, 0] }, tint: [0xffd9a0, 0xb8b0ff] }).setDepth(P.effets - 1);
   }
 
@@ -31,6 +33,28 @@ NM.Effets = class {
 
   onde(x, y, force) { this.ephemere(this.scene.add.image(x, y, 'onde').setScale(.5).setDepth(NM.PROF.effetsSol), { scale: 2.1 * force, alpha: 0 }, 380); }
 
+  poudre(x, y, n) { this.nuage.explode(n, x, y); }
+
+  /* Cercle rouge au sol qui prévient d'un coup à venir */
+  menace(x, y, portee, duree) {
+    const c = this.scene.add.ellipse(x, y, portee * 2, portee * 1.5, 0xff3050, .22).setStrokeStyle(6, 0xff5a78, .8).setDepth(NM.PROF.effetsSol).setScale(.15);
+    this.ephemere(c, { scale: 1 }, duree, 'Quad.easeOut');
+  }
+
+  trainee(s, couleur = 0xffb050) { this.ephemere(this.scene.add.image(s.x, s.y, s.texture.key).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setScale(s.scaleX, s.scaleY).setAlpha(.5).setTint(couleur).setTintMode(Phaser.TintModes.FILL).setDepth(s.depth - 1), { alpha: 0 }, 220); }
+
+  /* Atterrissage du saut écrasant */
+  cataclysme(x, y, portee) {
+    const s = this.scene, sol = NM.PROF.effetsSol;
+    const f = s.add.image(x, y, 'fissures').setScale(1.2).setDepth(sol - 1);
+    s.tweens.chain({ targets: f, tweens: [{ scale: portee / 95, duration: 90, ease: 'Expo.easeOut' }, { alpha: 0, delay: 1700, duration: 900 }], onComplete: () => f.destroy() });
+    this.halo(x, y, 0xff6a20, 5, 1100, .9);
+    for (let i = 0; i < 3; i++) s.time.delayedCall(i * 85, () => this.ephemere(s.add.image(x, y, 'onde').setScale(.6).setDepth(sol), { scale: portee / 60 * (1 - i * .18), alpha: 0 }, 460, 'Cubic.easeOut'));
+    this.ephemere(s.add.image(x, y - 30, 'etoile').setScale(3).setDepth(NM.PROF.effets), { scale: 11, alpha: 0, angle: 25 }, 190);
+    this.nuage.explode(46, x, y); this.eclats.explode(24, x, y - 10); this.etincelles.explode(50, x, y - 30); this.papiers.explode(16, x, y - 30);
+    this.ephemere(s.add.rectangle(0, 0, NM.L, NM.H, 0xffecc8, .38).setOrigin(0).setDepth(NM.PROF.ecran), { alpha: 0 }, 200); s.cameras.main.shake(480, .013, true);
+  }
+
   degats(x, y, n, gros) {
     const t = NM.texte(this.scene, x + Phaser.Math.Between(-14, 14), y, String(n), gros ? '#ffe066' : '#ffffff', 11, gros ? 3.6 : 2.6).setDepth(NM.PROF.textes);
     this.ephemere(t, { y: y - 90, alpha: 0 }, 750, 'Cubic.easeOut');
@@ -51,5 +75,5 @@ NM.Effets = class {
 
   apparaitre(s) { this.ames.explode(14, s.x, s.y - 40); this.halo(s.x, s.y - 50, s.fiche.lueur, 2.4, 700, .7); }
   eclabousser(x, y) { this.gouttes.explode(9, x, y); }
-  secouer(force) { this.scene.cameras.main.shake(90 + 90 * force, .0028 * force); }
+  secouer(force) { if (force > 2) return; this.scene.cameras.main.shake(90 + 90 * force, .0028 * force); }
 };
