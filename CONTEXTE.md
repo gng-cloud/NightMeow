@@ -20,11 +20,13 @@ La version 1.28 donne sa voix à l'épouvantail : « Qui ose piétiner mon potag
 
 La version 1.29 rend l'épouvantail lisible, sans le rendre plus dur : une attaque à la fois avec une pause, une consigne à chaque attaque, le regard du chat dessiné au sol, une flèche quand il approche dans le dos, « FIGÉ » et « ÉTOURDI » bien marqués, plus de lucioles pendant le combat.
 
-La version 1.30 ajoute le monde 5, le cauchemar du grenier, préparé avec moi le 23 décembre : la peur du grenier noir, l'escalier, les vieux jouets, la chambre, le vieux coffre qu'on ne frappe qu'une fois ses jouets crachés, et la photo du grenier impeccable. L'équilibrage et le détail des attaques sont des propositions. En attente : mon choix des musiques (celles du niveau 3 servent en attendant), la voix du coffre (« Ouvre-moi donc, si tu l'oses ») et les deuxièmes pouvoirs des chats. Pas encore joué par une personne.
+La version 1.30 ajoute le monde 5, le cauchemar du grenier, préparé avec moi le 23 décembre : la peur du grenier noir, l'escalier, les vieux jouets, la chambre, le vieux coffre qu'on ne frappe qu'une fois ses jouets crachés, et la photo du grenier impeccable. L'équilibrage et le détail des attaques sont des propositions. En attente : mon choix des musiques (celles du niveau 3 servent en attendant), et les deuxièmes pouvoirs des chats. Pas encore joué par une personne.
 
 La version 1.31 fait de la traînée de café de Plume un pouvoir que je déclenche, quelques secondes à la fois, à ma demande : elle n'est plus active en permanence.
 
 La version 1.32 fait de même pour les pelotes chercheuses de Sidonie, à ma demande : je les déclenche, avec une barre qui remonte, comme pour le géant.
+
+La version 1.33 donne sa voix au vieux coffre : « Ouvre-moi donc, si tu l'oses », la troisième prise, que j'ai choisie.
 
 ## Ce que j'ai validé
 

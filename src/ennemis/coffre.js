@@ -128,7 +128,7 @@
   NM.spectres.coffre = {
     nom: 'LE VIEUX COFFRE', devise: 'Rien ne sort du grenier !', boss: true, vie: 1000, vitesse: 75, rayon: 130, poids: 60, tenace: true, echelle: 3, lueur: 0xffa040,
     toile: [170, 190],
-    entree: { mots: 'Ouvre-moi donc,\nsi tu l\'oses.', parole: 4.2, tampon: 'CRAC !' },
+    entree: { mots: 'Ouvre-moi donc,\nsi tu l\'oses.', voix: 'voix_coffre', parole: 4.2, tampon: 'CRAC !' },
     triomphe: { avant: 'GRENIER HANTÉ', apres: 'BIEN RANGÉ !', texte: 'Le vieux coffre est refermé. Le grenier est à vous !' },
     annonce: "Attends qu'il s'ouvre !",
     dessiner: q => dessiner(q, false),
