@@ -75,6 +75,8 @@
     terre: [{ o: 'souffle', de: 900, a: 90, t: .4, v: .8 }, { o: 'sine', de: 140, a: 50, t: .3, v: .5 }],
     graines: [{ o: 'square', de: 900, a: 300, t: .09, v: .2 }, { o: 'souffle', de: 4000, a: 900, t: .1, v: .3 }],
     paille: [{ o: 'souffle', de: 3000, a: 1200, t: .25, v: .35 }],
+    /* Le cauchemar du grenier */
+    melodie: notes('sine', [1319, 1047, 880, 1175, 988, 1319], .2, .35, .22),
     /* Le cauchemar de la cave */
     toile: [{ o: 'souffle', de: 3200, a: 900, t: .16, v: .35 }, { o: 'sine', de: 900, a: 300, t: .16, v: .25 }],
     englue: [{ o: 'triangle', de: 200, a: 90, t: .25, v: .5 }, { o: 'souffle', de: 900, a: 200, t: .2, v: .4 }],

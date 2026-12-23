@@ -20,6 +20,8 @@ La version 1.28 donne sa voix à l'épouvantail : « Qui ose piétiner mon potag
 
 La version 1.29 rend l'épouvantail lisible, sans le rendre plus dur : une attaque à la fois avec une pause, une consigne à chaque attaque, le regard du chat dessiné au sol, une flèche quand il approche dans le dos, « FIGÉ » et « ÉTOURDI » bien marqués, plus de lucioles pendant le combat.
 
+La version 1.30 ajoute le monde 5, le cauchemar du grenier, préparé avec moi le 23 décembre : la peur du grenier noir, l'escalier, les vieux jouets, la chambre, le vieux coffre qu'on ne frappe qu'une fois ses jouets crachés, et la photo du grenier impeccable. L'équilibrage et le détail des attaques sont des propositions. En attente : mon choix des musiques (celles du niveau 3 servent en attendant), la voix du coffre (« Ouvre-moi donc, si tu l'oses ») et les deuxièmes pouvoirs des chats. Pas encore joué par une personne.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

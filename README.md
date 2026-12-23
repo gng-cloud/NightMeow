@@ -16,6 +16,10 @@ Puis le monde 4, le cauchemar du jardin : une cinématique, le jardin de nuit, l
 
 Pour l'essayer : `?niveau=4` à l'adresse, `?niveau=4&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=4&salle=jardin` pour l'image de fin.
 
+Puis le monde 5, le cauchemar du grenier : une cinématique, l'escalier du grenier, le coin des vieux jouets, la chambre et le vieux coffre. Les mites volettent par saccades, les poupées avancent par bonds, la grosse araignée tisse sous les pattes, le mannequin n'avance que dans le dos, les ombres de manteaux ne se touchent qu'une fois déployées, la boîte à musique attire le chat. Le boss est intouchable fermé : après une attaque (pluie de jouets, toupies ou ronde de cubes), il reste ouvert, à bout de souffle.
+
+Pour l'essayer : `?niveau=5` à l'adresse, `?niveau=5&salle=4` pour aller droit au boss (salles 1 à 4), `?niveau=5&salle=grenier` pour l'image de fin.
+
 ## Jouer
 
 Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.

@@ -85,6 +85,41 @@ NM.scenes.Diplome = class extends Phaser.Scene {
     });
   }
 
+  /* Dans le grenier rangé, en tablier, un plumeau à la main */
+  dessinerGrenier() {
+    return NM.portrait(105, ['#1a0c14', '#f2b286', '#d88a66', '#321a28', '#7a4230', '#8a5ab0', '#b488d8', '#fff6e2', '#e8404c', '#f4d060'], ({ P, E, L, eye }) => {
+      P('M50 305 C50 225 70 200 105 196 C140 200 160 225 160 305 Z', '#8a5ab0');
+      P('M82 224 L128 224 L138 305 L72 305 Z', '#b488d8', 3); L('M82 226 L92 200 M128 226 L118 200', '#b488d8', 6);
+      E(105, 190, 14, 14, '#d88a66', 3);
+      E(63, 140, 9, 12, '#f2b286'); E(147, 140, 9, 12, '#f2b286');
+      E(105, 135, 43, 48, '#f2b286');
+      P('M62 132 C56 90 80 80 105 84 C140 78 156 100 148 134 C140 108 130 108 118 100 C100 118 72 108 62 132 Z', '#321a28');
+      eye(89, 137, 9, 1, 1, '#4a2414', .55); eye(121, 137, 9, -1, 1, '#4a2414', .55);
+      L('M76 122 Q88 115 99 122 M111 122 Q122 115 134 122', '#1a0c14', 4);
+      E(105, 151, 6, 5, '#d88a66', 0); P('M82 160 Q105 192 128 160 Z', '#fff6e2', 3); E(76, 156, 7, 4, '#e8404c', 0); E(134, 156, 7, 4, '#e8404c', 0);
+      /* Le plumeau */
+      L('M172 130 L160 262', '#1a0c14', 11); L('M172 130 L160 262', '#7a4230', 5);
+      for (const [x, y, c] of [[160, 108, '#e8404c'], [184, 104, '#f4d060'], [172, 88, '#fff6e2'], [158, 90, '#f4d060'], [188, 122, '#e8404c'], [172, 116, '#fff6e2']]) E(x, y, 13, 17, c, 3);
+      E(163, 222, 13, 13, '#f2b286', 3);
+    });
+  }
+
+  /* Le grenier rangé et ensoleillé, peint dans le cadre de la photo */
+  peindreGrenier(g) {
+    g.fillStyle(0xe8b880).fillRect(-435, -325, 870, 610);
+    for (let x = -435; x < 435; x += 58) g.fillStyle(0xd8a468).fillRect(x, -325, 4, 455);
+    g.fillStyle(0xb88450).fillRect(-435, 130, 870, 155); for (let y = 130; y < 285; y += 31) g.fillStyle(0x8a5c34).fillRect(-435, y, 870, 3);
+    g.fillStyle(0x7a4a30).fillCircle(0, -215, 92).fillStyle(0x8ed4ff).fillCircle(0, -215, 76).fillStyle(0xfff0a0).fillCircle(32, -240, 24).fillStyle(0x7a4a30).fillRect(-4, -291, 8, 152).fillRect(-76, -219, 152, 8);
+    g.fillStyle(0xfff6c0, .28).fillTriangle(-40, -180, 60, -180, 330, 285).fillTriangle(-40, -180, 330, 285, 60, 285);
+    /* Les étagères et leurs cartons bien étiquetés */
+    for (const x of [-420, 180]) for (const y of [-130, -20, 90]) {
+      g.fillStyle(0x6a3c24).fillRect(x, y, 240, 12);
+      for (let i = 0; i < 3; i++) g.fillStyle(0xc89858).fillRect(x + 12 + i * 76, y - 66, 62, 66).fillStyle(0xfff8ec).fillRect(x + 24 + i * 76, y - 42, 38, 20);
+    }
+    /* Le coffre, bien sage */
+    g.fillStyle(0x7a3c1c).fillRoundedRect(-400, 150, 190, 105, 16).fillStyle(0xe8c038).fillRect(-400, 185, 190, 10).fillRect(-318, 180, 26, 32);
+  }
+
   /* Le potager en plein soleil, peint dans le cadre de la photo */
   peindreJardin(g) {
     g.fillStyle(0x7ec8f4).fillRect(-435, -325, 870, 610).fillStyle(0xb8e4ff).fillRect(-435, -80, 870, 90);
@@ -108,6 +143,7 @@ NM.scenes.Diplome = class extends Phaser.Scene {
       sourire: { titre: 'QUEL SOURIRE !', merci: 'Même pas mal !', dessin: () => this.dessinerSourire() },
       cave: { titre: 'CAVE IMPECCABLE !', merci: 'La cave est rangée !', dessin: () => this.dessinerCave() },
       jardin: { titre: 'PLEIN SOLEIL !', merci: 'Le jardin est en fleurs !', dessin: () => this.dessinerJardin() },
+      grenier: { titre: 'PAS UN GRAIN DE POUSSIÈRE !', merci: 'Le grenier est impeccable !', dessin: () => this.dessinerGrenier() },
     }[image];
     this.cameras.main.setSize(l, NM.H);
     NM.ecran.ecouter(this, () => this.scene.restart(this.donnees));
@@ -127,6 +163,7 @@ NM.scenes.Diplome = class extends Phaser.Scene {
       for (let i = 0; i < 12; i++) { const x = -415 + i * 72; cadre.fillStyle(0xd8e8f8).fillRect(x, y - 62, 46, 62).fillStyle([0xe05050, 0xe8a030, 0x70b050, 0x8a4a9a][(i + (y < -100)) % 4]).fillRect(x + 5, y - 46, 36, 42).fillStyle(0xc89858).fillRect(x + 4, y - 72, 38, 10); }
     }
     if (image === 'jardin') this.peindreJardin(cadre);
+    if (image === 'grenier') this.peindreGrenier(cadre);
     photo.add(cadre);
     photo.add(this.add.image(-150, -20, image).setScale(1.55));
     photo.add(this.add.image(215, 75, 'portrait-' + choix.chat).setScale(1.05));
