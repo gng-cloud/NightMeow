@@ -63,9 +63,9 @@ Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, les t
 
 ## Voix
 
-Les répliques des six boss (`sons/boss-devoreur-arrivee.mp3`, `sons/boss-devoreur-defaite.mp3`, `sons/boss-zero.mp3`, `sons/boss-dentiste.mp3`, `sons/boss-chaudiere.mp3`, `sons/boss-epouvantail.mp3` et `sons/boss-coffre.mp3`) et trois cris, « Night Meow ! » (`sons/night-meow.mp3`), « Méga baffe ! » (`sons/mega-baffe.mp3`), et « Surdose de café ! » (`sons/surdose-de-cafe.mp3`), ont été générés avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ces voix imitent de vrais acteurs : les remplacer avant de vendre le jeu.
+Les répliques des six boss (`sons/boss-devoreur-arrivee.mp3`, `sons/boss-devoreur-defaite.mp3`, `sons/boss-zero.mp3`, `sons/boss-dentiste.mp3`, `sons/boss-chaudiere.mp3`, `sons/boss-epouvantail.mp3` et `sons/boss-coffre.mp3`) et le cri « Night Meow ! » (`sons/night-meow.mp3`) ont été générés avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Ces voix imitent de vrais acteurs : les remplacer avant de vendre le jeu.
 
-Le cri « Tempête de pelotes ! » (`sons/tempete-de-pelotes.m4a`) est un enregistrement fourni par Gilbert.
+Les cris « Méga baffe ! » (`sons/mega-baffe.m4a`), « Tempête de pelotes ! » (`sons/tempete-de-pelotes.m4a`) et « Surdose de café ! » (`sons/surdose-de-cafe.m4a`) sont des enregistrements fournis par Gilbert.
 
 > Voix générée avec Chatterbox (Resemble AI, licence MIT). Contains information from CREMA-D, which is made available under the Open Database License (ODbL).
 

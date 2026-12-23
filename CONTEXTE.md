@@ -41,6 +41,8 @@ La version 1.38 met les musiques que j'ai choisies pour le monde 6 : la poursuit
 
 La version 1.39 met les musiques que j'ai choisies pour le monde 5 : « Sur la pointe des pattes » (salles) et « Le vieux coffre » (boss).
 
+La version 1.41 met mes enregistrements pour « Méga Baffe » (Bouboule) et « Surdose de café » (Plume). Chacun des trois coups spéciaux se termine maintenant par un cri de chat, qui part après la voix pour ne pas être couvert : à ma demande, la tempête de pelotes n'en avait pas d'audible.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

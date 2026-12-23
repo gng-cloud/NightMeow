@@ -25,12 +25,13 @@
     /* Pour le film d'ouverture : un ronflement, et le babil qui accompagne les répliques */
     ronfle: [{ o: 'sawtooth', de: 70, a: 110, t: .55, v: .3 }, { o: 'souffle', de: 500, a: 250, t: .8, d: .6, v: .25 }],
     parole: notes('square', [520, 660, 580, 700, 540, 640, 600, 500], .09, .05, .16),
-    /* Le miaou qui suit le cri : `d` laisse le cri se terminer */
-    miaou_sidonie: [{ o: 'miaou', de: 700, haut: 1150, a: 560, t: 1.1, d: 1.55, v: 1, vib: 40 }],
-    miaou_plume: [{ o: 'miaou', de: 950, haut: 1500, a: 850, t: .5, d: 2.2, v: 1, vib: 60 }],
-    voix_mega: 'sons/mega-baffe.mp3',
+    /* Le cri de chat qui termine chaque coup ultime : voir CRI_FINAL, il part quand la voix a fini */
+    miaou_bouboule: [{ o: 'miaou', de: 420, haut: 720, a: 340, t: .9, v: 1, vib: 30 }],
+    miaou_sidonie: [{ o: 'miaou', de: 700, haut: 1150, a: 560, t: 1.1, v: 1, vib: 40 }],
+    miaou_plume: [{ o: 'miaou', de: 950, haut: 1500, a: 850, t: .7, v: 1, vib: 60 }],
+    voix_mega: 'sons/mega-baffe.m4a',
     voix_tempete: 'sons/tempete-de-pelotes.m4a',
-    voix_cafe: 'sons/surdose-de-cafe.mp3',
+    voix_cafe: 'sons/surdose-de-cafe.m4a',
     /* La même à chaque boss battu */
     fanfare_boss: 'sons/fanfare-boss.mp3',
     voix_titre: 'sons/night-meow.mp3',
@@ -86,6 +87,7 @@
     plouf: [{ o: 'sine', de: 420, a: 130, t: .12, v: .35 }, { o: 'souffle', de: 1400, a: 500, t: .1, v: .25 }],
     vapeur: [{ o: 'souffle', de: 7000, a: 2000, t: .7, v: .7 }, { o: 'sine', de: 300, a: 180, t: .5, v: .2 }],
   };
+  const CRI_FINAL = { voix_mega: 'miaou_bouboule', voix_tempete: 'miaou_sidonie', voix_cafe: 'miaou_plume' };
   /* duree : longueur exacte de la boucle, en secondes */
   const MUSIQUES = {
     examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 },
@@ -131,12 +133,12 @@
     return ctx;
   }
 
-  function miaou(de, haut, a, t, d, v, vib) {
+  function miaou(de, haut, a, t, d, v, vib, vers = voieBruits) {
     const t0 = ctx.currentTime + d, s = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.type = 'sawtooth'; s.frequency.setValueAtTime(de, t0); s.frequency.linearRampToValueAtTime(haut, t0 + t * .35); s.frequency.exponentialRampToValueAtTime(a, t0 + t);
     f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t0); f.frequency.linearRampToValueAtTime(2300, t0 + t * .4); f.frequency.exponentialRampToValueAtTime(800, t0 + t);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .08); g.gain.setValueAtTime(v, t0 + t * .6); g.gain.exponentialRampToValueAtTime(.001, t0 + t);
-    s.connect(f).connect(g).connect(voieBruits); s.start(t0); s.stop(t0 + t + .02);
+    s.connect(f).connect(g).connect(vers); s.start(t0); s.stop(t0 + t + .02);
     /* vib : la voix qui tremble, en hertz d'écart */
     if (vib) { const l = ctx.createOscillator(), p = ctx.createGain(); l.frequency.value = 8; p.gain.value = vib; l.connect(p).connect(s.frequency); l.start(t0); l.stop(t0 + t + .02); }
   }
@@ -146,11 +148,17 @@
     const t = ctx.currentTime, fin = t + duree;
     voie.gain.cancelScheduledValues(t); voie.gain.setValueAtTime(v * .3, t); voie.gain.setValueAtTime(v * .3, fin); voie.gain.linearRampToValueAtTime(v, fin + .4);
   }
-  function parler(b) {
+  /* `cri` : le son de chat qui suit la voix */
+  function parler(b, cri) {
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = b; g.gain.value = 1.2; s.connect(g).connect(sortie);
     effacer(voieMusique, VOLUME.musique, b.duration); effacer(voieBruits, VOLUME.bruitages, b.duration);
     s.start();
+    /* Il passe à côté des bruitages, encore baissés, pour ne pas être couvert par eux */
+    for (const c of BRUITAGES[cri] ?? []) {
+      miaou(c.de, c.haut, c.a, c.t, b.duration + .05, c.v * .75, c.vib, sortie);
+      effacer(voieBruits, VOLUME.bruitages, b.duration + c.t);
+    }
   }
 
   function couche({ o, de, haut, a, t, d = 0, v, vib }, hauteur) {
@@ -213,7 +221,7 @@
       dernier[nom] = ctx.currentTime;
       const hauteur = .94 + Math.random() * .12;
       if (Array.isArray(r)) r.forEach(c => couche(c, c.o === 'souffle' || r.length < 3 ? hauteur : 1));
-      else charger(r).then(parler)
+      else charger(r).then(b => parler(b, CRI_FINAL[nom]))
         /* Page ouverte par double-clic : comme pour la musique, un lecteur ordinaire prend le relais */
         .catch(() => new Audio(r).play().catch(() => {}));
     },
