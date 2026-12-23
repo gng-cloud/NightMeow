@@ -241,7 +241,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       this.effets.halo(m.x, m.y - 100, 0x5cff7a, 7, 700);
     }
     if (m.etape === 3 && t >= 4.3) {
-      m.etape = 4; NM.sons.jouer('victoire'); NM.sons.jouer('miaou');
+      m.etape = 4; NM.sons.jouer('fanfare_boss');
       texte('BOSS VAINCU !', l / 2, 270, '#ffe066', 8);
       this.tweens.add({ targets: this.chat.sprite, y: '-=90', duration: 220, yoyo: true, repeat: 3, ease: 'Quad.easeOut' });
     }
@@ -256,7 +256,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (t < 6.2) return;
     for (const o of [m.corps, m.noir, ...m.bandes, ...m.textes]) o.destroy();
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
-    this.triomphe = null; NM.sons.musique(NM.listeMondes[this.choix.monde].musique);
+    this.triomphe = null; this.boss = null;
     this.scene.start('Fierte', { choix: this.choix, texte: "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles." });
   }
 

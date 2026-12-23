@@ -37,7 +37,7 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     const pouce = this.add.image(x, 640, 'pouce-' + choix.chat).setScale(.4).setVisible(false);
     this.tweens.add({ targets: chat, y: 640, duration: 450, ease: 'Back.easeOut' });
     this.time.delayedCall(550, () => {
-      pouce.setVisible(true); NM.sons.jouer('impact'); NM.sons.jouer('miaou'); this.cameras.main.shake(220, .012);
+      pouce.setVisible(true); NM.sons.jouer('impact'); this.cameras.main.shake(220, .012);
       this.tweens.add({ targets: pouce, scale: 2.2, duration: 260, ease: 'Back.easeOut', onComplete: () => this.tweens.add({ targets: pouce, scale: 2.32, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }) });
     });
 
@@ -59,6 +59,11 @@ NM.scenes.Fierte = class extends Phaser.Scene {
     if (NM.tactile) NM.texte(this, xb, 960, 'Changer de chat', '#6fe6ff', 12, 3).setInteractive().on('pointerdown', () => NM.entrees.presser('esquive'));
     /* Des étincelles de gloire */
     this.add.particles(x, 500, 'etincelle', { x: { min: -380, max: 380 }, y: { min: -380, max: 300 }, lifespan: 900, frequency: 70, scale: { start: 4, end: 0 }, tint: [0xfffadc, 0xffe066, 0xff90e0] });
+
+    /* La musique revient une fois la fanfare finie */
+    const musique = NM.listeMondes[choix.monde].musique;
+    this.time.delayedCall(2600, () => NM.sons.musique(musique));
+    this.events.once('shutdown', () => NM.sons.musique(musique));
 
     this.t = 0; this.parti = false;
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
