@@ -17,12 +17,12 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
     Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null, boss: null, sortie: null, parti: false });
-    /* Ce que le chat garde d'une pièce à l'autre. Il reprend deux cœurs en passant la porte ; le sommeil, lui, ne remonte pas. */
+    /* Ce que le chat garde d'une pièce à l'autre. Il reprend un cœur en passant la porte ; le sommeil, lui, ne remonte pas. */
     const etat = this.partie = this.choix.etat ?? NM.partieNeuve();
     this.difficulte = NM.difficultes[this.choix.difficulte ?? 1];
     const c = this.chat;
-    c.vieMax = c.fiche.vie + etat.coeursPlus; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
-    Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 2), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
+    c.vieMax = c.fiche.vie + etat.coeursPlus + this.difficulte.coeurs; c.dashs = (c.fiche.esquive.charges ?? 1) + etat.dashs; c.charges = c.dashs; c.ronron = 1 + .4 * etat.ronron;
+    Object.assign(c, { vie: etat.vie === null ? c.vieMax : Math.min(c.vieMax, etat.vie + 1), niveaux: { ...etat.niveaux }, jauge: etat.jauge });
     this.sommeil = etat.sommeil;
     this.lit = this.meubles[this.decor.cible]; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });

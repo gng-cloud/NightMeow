@@ -92,7 +92,7 @@
         s.temps2 += dt; const u = Math.min(1, s.temps2 / a.duree);
         if (u < .5 || s.attaque !== 'saut') s.tremble = 5;
         a.pendant?.(s, u);
-        if (u >= 1) { a.fin(s, combat); s.attaque = null; s.repos = s.enrage ? 1.5 : 2.4; }
+        if (u >= 1) { a.fin(s, combat); s.attaque = null; s.repos = s.enrage ? 1 : 1.7; }
         return;
       }
       if ((s.repos -= dt) <= 0) {
