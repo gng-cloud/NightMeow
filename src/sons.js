@@ -17,7 +17,8 @@
     pouvoir_geant: [{ o: 'sawtooth', de: 45, a: 320, t: .65, v: .5 }, { o: 'souffle', de: 150, a: 2500, t: .65, v: .5 }, { o: 'sine', de: 140, a: 28, t: .9, d: .55, v: 1 }, { o: 'souffle', de: 1800, a: 70, t: .8, d: .55, v: .9 }],
     /* L'ours qui grogne : une voix très grave qui roule, et le souffle de la gorge */
     grognement: [{ o: 'grogne', de: 75, haut: 120, a: 48, t: 1.5, d: .25, v: .65 }],
-    pouvoir_chercheuses: [...notes('triangle', [660, 880, 1175, 1568, 2093], .055, .16, 0.72), { o: 'souffle', de: 400, a: 5500, t: .55, v: 1 }, ...crepite(10, .7, 0.8, .15)],
+    /* Des missiles : six départs à la suite, chacun avec sa mise à feu, son souffle de réacteur et son sifflement */
+    pouvoir_chercheuses: Array.from({ length: 6 }, (_, i) => i * .11).flatMap(d => [{ o: 'sine', de: 150, a: 45, t: .16, d, v: .9 }, { o: 'souffle', de: 500, a: 4200, t: .75, d, v: .85 }, { o: 'sawtooth', de: 110, a: 520, t: .6, d, v: .22 }, { o: 'sine', de: 1100, a: 2600, t: .55, d: d + .04, v: .18 }]),
     pouvoir_cafe: [{ o: 'souffle', de: 250, a: 3200, t: .6, v: 1 }, ...notes('sine', [260, 390, 310, 520, 420, 680], .07, .09, 0.8), ...crepite(14, 1.1, 0.8, .2)],
     pouvoir_onde: [{ o: 'sine', de: 170, a: 24, t: 1.1, v: 0.8 }, { o: 'square', de: 95, a: 28, t: .55, v: 0.4 }, { o: 'souffle', de: 5000, a: 70, t: 1, v: 0.8 }, { o: 'souffle', de: 1800, a: 100, t: .6, d: .14, v: 0.64 }, { o: 'sine', de: 90, a: 30, t: .6, d: .28, v: 0.56 }, ...crepite(12, .8, 0.44, .1)],
     pouvoir_double: [{ o: 'square', de: 260, a: 1500, t: .28, v: 0.48 }, ...notes('square', [988, 1319, 988, 1319, 1976], .06, .08, 0.4), { o: 'souffle', de: 500, a: 4500, t: .5, d: .1, v: 1 }, ...crepite(8, .5, 0.72, .3)],

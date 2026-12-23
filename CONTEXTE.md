@@ -65,6 +65,8 @@ La version 1.50 passe la combinaison du chat-ours en noir, la couleur que j'ai c
 
 La version 1.51, à ma demande, met au chat-ours une cagoule à oreilles d'ours : on ne voit plus que le visage du chat, sans ses oreilles.
 
+La version 1.52, à ma demande, donne aux pelotes chercheuses un son de missiles au départ.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
