@@ -373,7 +373,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     let touches = 0;
     for (const s of this.spectres) {
       if (!s.actif || !dans(s, s.rayon)) continue;
-      touches++;
+      /* Un spectre intouchable ne remplit pas la jauge du coup ultime */
+      if (!s.fiche.invulnerable?.(s)) touches++;
       /* Certains coups font plus mal au centre qu'au bord */
       const degats = c.degatsLoin && Math.hypot(s.x - c.x, s.y - c.y) > c.portee * .5 ? c.degatsLoin : c.degats;
       this.toucher(s, c, Math.atan2(s.y - c.y, s.x - c.x), degats);
@@ -394,7 +395,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   coupDirect(s, coup, angle) {
     const c = coup.adapte ? coup : this.adapter(coup);
     this.toucher(s, c, angle, c.degats);
-    if (!c.ultime) this.chat.chargerUltime(1);
+    if (!c.ultime && !s.fiche.invulnerable?.(s)) this.chat.chargerUltime(1);
     NM.sons.jouer('impact');
     this.gel = c.arret ?? .03 * c.force;
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(s.x, s.y - 210, c.mot, c.force); }
@@ -404,7 +405,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const feu = Math.max(this.chat.niveaux.griffes ?? 0, c.feu ?? 0);
     degats = s.encaisser(degats, c);
     if (c.etourdi && !s.fiche.boss) s.etourdi = c.etourdi;
-    s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
+    s.eclat = s.fiche.sansEclat?.(s) ? 0 : .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
     if (feu) Object.assign(s, { feu, resteFeu: 2, tic: .5 });
     if (s.etat !== 'plane' && !s.fiche.boss && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
     this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); if (degats) this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);

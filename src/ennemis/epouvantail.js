@@ -3,21 +3,21 @@
    1. il se glisse dans le dos du chat et avance : en se retournant vers lui, on le fige ;
    2. il lâche un mur de corbeaux avec un trou où se glisser ;
    3. il s'enfonce dans la terre, une ombre grandit : on s'écarte avant qu'il surgisse.
-   Il reste alors étourdi deux secondes : c'est là qu'on frappe. Le reste du temps sa paille encaisse presque tout. */
+   Il est indestructible, sauf quand il est figé : pendant ces quelques secondes, et seulement là, les coups comptent. */
 (() => {
   const { E, P, R, disc, lueur, sculpter } = NM.dessin;
   const SAC = ['#3a2414', '#6a4828', '#a07c48', '#d0b070', '#f0dca0'], MANTEAU = ['#14102c', '#28204c', '#3c3474', '#5c509c', '#8478c0'], PAILLE = ['#6a4808', '#b08818', '#e8c038', '#fff088'];
-  const PART_ULTIME = .2, BONUS_ULTIME = 2.4;
-  const ARMURE = .3, ETOURDI = 2.4, PELOTE = .7, DUREE_ETOURDI = 2;
+  const PART_ULTIME = .25, BONUS_ULTIME = 2.4;
+  const FRAGILE = 2.4, PELOTE = .7;
   /* L'approche dans le dos */
-  const APPROCHE = 5, ALLURE = 330, ALLURE_ENRAGE = 420;
-  /* Il attend avant de se mettre en marche, et renonce après avoir été regardé ce temps-là en tout */
-  const ELAN = 1.2, LASSE = 1.6;
-  const PAUSE = 1.6, PAUSE_ENRAGE = 1.2;
+  const APPROCHE = 4.5, ALLURE = 390, ALLURE_ENRAGE = 470;
+  /* Il attend avant de se mettre en marche. Regardé, il reste figé ce temps-là, quoi que fasse le chat, puis se libère */
+  const ELAN = .9, DUREE_FIGE = 2.8;
+  const PAUSE = 1.1, PAUSE_ENRAGE = .8;
   /* Demi-angle du regard du chat : le cône dessiné au sol est exactement celui qui fige */
   const REGARD = 1.2;
   /* La rafale */
-  const TROU = 130, PAS = 82, VOL = 640;
+  const TROU = 115, PAS = 82, VOL = 740;
   const SOUFFLE = 185;
 
   /* Le chat regarde-t-il l'épouvantail ? Il faut lui faire à peu près face. */
@@ -46,19 +46,10 @@
   }
   const taire = s => { s.consigne?.destroy(); s.consigne = null; };
 
-  /* Un mot au-dessus de sa tête, tant que son état dure */
-  function etiquette(s, combat, mot, couleur) {
-    if (!mot) { s.etiquette?.destroy(); s.etiquette = null; return; }
-    s.etiquette ??= NM.texte(combat, 0, 0, mot, couleur, 16, 4).setDepth(NM.PROF.textes + 1);
-    const vue = combat.cameras.main.worldView;
-    s.etiquette.setText(mot).setColor(couleur).setPosition(Phaser.Math.Clamp(s.x, vue.x + 420, vue.right - 420), Math.max(vue.y + 230, s.y - 540));
-  }
-
   /* Pendant qu'il approche : le regard du chat au sol, et, s'il lui tourne le dos, une flèche et un « ! » vers lui */
-  function montrerRegard(s, combat, vu) {
+  function montrerRegard(s, combat) {
     const c = combat.chat, g = s.regard ??= combat.add.graphics().setDepth(NM.PROF.effetsSol + 4);
-    g.clear().fillStyle(vu ? 0x70d8ff : 0xffe066, .26).slice(c.x, c.y - 20, 330, c.angle - REGARD, c.angle + REGARD).fillPath();
-    if (vu) return;
+    g.clear().fillStyle(0xffe066, .26).slice(c.x, c.y - 20, 330, c.angle - REGARD, c.angle + REGARD).fillPath();
     const a = Math.atan2(s.y - c.y, s.x - c.x), r = 150 + Math.sin(s.temps2 * 12) * 18;
     const p = (d, e) => [c.x + Math.cos(a) * d - Math.sin(a) * e, c.y - 40 + Math.sin(a) * d + Math.cos(a) * e];
     g.fillStyle(0xff3050, 1).lineStyle(6, 0xffffff, 1);
@@ -71,24 +62,33 @@
   const ATTAQUES = {
     approche: {
       debut(s, combat) {
-        const p = derriere(combat); reapparaitre(s, combat, p.x, p.y); s.temps2 = 0; s.fige = false; s.vuDepuis = 0;
+        const p = derriere(combat); reapparaitre(s, combat, p.x, p.y); s.temps2 = 0; s.fige = false;
         consigne(s, combat, 'approche', 'Retourne-toi !'); NM.sons.jouer('boss');
       },
       pendant(s, dt, combat) {
-        const c = combat.chat, vu = regarde(c, s);
-        if (vu !== s.fige) { s.fige = vu; NM.sons.jouer(vu ? 'special_pret' : 'paille'); if (vu) combat.effets.halo(s.x, s.y - 200, 0x70d8ff, 6, 350, .9); }
-        montrerRegard(s, combat, vu);
-        /* Figé : arrêt net, tout bleu */
-        s.teinte = vu ? 0x60b0ff : null;
-        s.consigne?.setText(vu ? 'FIGÉ !' : 'Retourne-toi !').setColor(vu ? '#8fe4ff' : '#ffe066');
+        const c = combat.chat;
         s.haut = 0;
-        if (vu) { if ((s.vuDepuis += dt) >= LASSE) return true; }
-        else if (s.temps2 > ELAN) {
+        if (!s.fige && s.temps2 > .25 && regarde(c, s)) {
+          s.fige = true; s.pierre = 0; cacherRegard(s);
+          s.consigne?.setText('FIGÉ : FRAPPE !').setColor('#8fe4ff');
+          NM.sons.jouer('special_pret'); combat.effets.halo(s.x, s.y - 200, 0x70d8ff, 6, 350, .9);
+        }
+        if (s.fige) {
+          /* Arrêt net, tout bleu, et une jauge qui se vide dit combien de temps il reste pour frapper */
+          s.pierre += dt; s.teinte = 0x60b0ff;
+          const u = Math.max(0, 1 - s.pierre / DUREE_FIGE), y = s.y + 92;
+          (s.jauge ??= combat.add.graphics().setDepth(NM.PROF.textes)).clear().fillStyle(0x140e2c).fillRect(s.x - 154, y, 308, 26).fillStyle(0x8fe4ff).fillRect(s.x - 150, y + 4, 300 * u, 18);
+          if (s.pierre < DUREE_FIGE) return false;
+          combat.effets.bulle(s, 'IL SE LIBÈRE !'); NM.sons.jouer('paille');
+          return true;
+        }
+        montrerRegard(s, combat);
+        if (s.temps2 > ELAN) {
           const dx = c.x - s.x, dy = c.y - s.y, d = Math.hypot(dx, dy) || 1;
           s.vers(dx / d, dy / d, dt, (s.enrage ? ALLURE_ENRAGE : ALLURE) / s.allure);
           s.haut = Math.abs(Math.sin(s.temps * 14)) * 22;
         }
-        if (!vu && s.toucheChat(combat, -20) && combat.blesserChat(s.x, s.y)) return true;
+        if (s.toucheChat(combat, -20) && combat.blesserChat(s.x, s.y)) return true;
         return s.temps2 > APPROCHE;
       },
     },
@@ -135,7 +135,7 @@
         combat.effets.poudre(s.x, s.y, 24);
       },
       pendant(s, dt, combat) {
-        const c = combat.chat, suit = s.enrage ? 1.1 : 1.4;
+        const c = combat.chat, suit = s.enrage ? .9 : 1.15;
         if (!s.sous) {
           /* Il s'enfonce */
           s.haut = -s.temps2 * 500; s.voile = Math.max(0, 1 - s.temps2 * 2);
@@ -150,29 +150,26 @@
           if (d) { s.x += dx / d * pas; s.y += dy / d * pas; }
           if (Math.random() < dt * 20) combat.effets.poudre(s.x + Phaser.Math.Between(-60, 60), s.y, 1);
         } else if (!s.verrou) { s.verrou = true; s.tache.setStrokeStyle(12, 0xffffff, 1); NM.sons.jouer('special_pret'); }
-        const u = Math.min(1, s.temps2 / (suit + .7));
+        const u = Math.min(1, s.temps2 / (suit + .6));
         s.tache.setPosition(s.x, s.y).setScale(1 + u * (SOUFFLE * 2 / 100 - 1), 1 + u * (SOUFFLE * 1.5 / 60 - 1));
         if (u < 1) return false;
         s.tache.destroy(); s.tache = null; s.verrou = false; s.absent = false; s.voile = 1; s.haut = 0;
         NM.sons.jouer('special_choc'); NM.sons.jouer('terre'); combat.effets.onde(s.x, s.y, 2.6); combat.effets.poudre(s.x, s.y, 30); combat.effets.secouer(1.6);
         if (c.hauteur < 40 && Math.hypot(c.x - s.x, (c.y - s.y) / .75) < SOUFFLE) combat.blesserChat(s.x, s.y);
-        /* Le choc le sonne */
-        s.sonne = DUREE_ETOURDI; taire(s); NM.sons.jouer('ultime_pret');
         return true;
       },
     },
   };
-  const SALVE = ['approche', 'corbeaux', 'terre'];
+  const SALVE = ['approche', 'corbeaux', 'approche', 'terre'];
 
-  const effacer = s => { taire(s); cacherRegard(s); s.etiquette?.destroy(); s.etiquette = null; s.teinte = null; s.anneau?.destroy(); s.anneau = null; s.bandes?.forEach(b => b.destroy()); s.bandes = null; s.tache?.destroy(); s.tache = null; s.etoiles?.forEach(e => e.destroy()); s.etoiles = null; };
+  const effacer = s => { taire(s); cacherRegard(s); s.teinte = null; s.fige = false; s.jauge?.destroy(); s.jauge = null; s.bandes?.forEach(b => b.destroy()); s.bandes = null; s.tache?.destroy(); s.tache = null; };
 
   NM.spectres.epouvantail = {
-    nom: "L'ÉPOUVANTAIL", devise: 'Personne ne sort du jardin !', boss: true, vie: 1150, vitesse: 70, rayon: 120, poids: 60, tenace: true, echelle: 3, lueur: 0xb060ff,
+    nom: "L'ÉPOUVANTAIL", devise: 'Personne ne sort du jardin !', boss: true, vie: 2200, vitesse: 70, rayon: 120, poids: 60, tenace: true, echelle: 3, lueur: 0xb060ff,
     toile: [170, 190],
     entree: { mots: 'Qui ose piétiner\nmon potager ?', voix: 'voix_epouvantail', parole: 4.2, tampon: 'BOUH !' },
     triomphe: { avant: 'JARDIN HANTÉ', apres: 'EN FLEURS !', texte: "L'épouvantail est tombé. Le jardin est à vous !" },
-    /* Pas d'annonce à l'arrivée : chaque attaque a sa consigne */
-    annonce: '',
+    annonce: 'Indestructible... sauf quand il est figé !',
     dessiner(q) {
       const x = 85, y = 95;
       lueur(x, y, 90, '#501880', .9);
@@ -202,8 +199,22 @@
       R(-21, -9, 42, 6, '#c04050'); q.restore();
     },
 
+    /* Hors de l'état figé, rien ne l'entame : ni coups, ni coup ultime, ni pouvoirs, ni flammes */
+    invulnerable: s => !s.fige,
+    /* Pas d'éclair blanc quand le coup ne compte pas */
+    sansEclat: s => !s.fige,
     encaisser(s, degats, coup) {
-      degats *= s.sonne > 0 ? ETOURDI : ARMURE;
+      if (!s.fige) {
+        /* Le coup rebondit sur lui : un anneau gris et « AUCUN EFFET ! », sans empiler les mots */
+        if (s.temps - (s.rebond ?? -9) > .8) {
+          const k = s.combat.chat, fx = s.combat.effets, a = Math.atan2(k.y - s.y, k.x - s.x), x = s.x + Math.cos(a) * 110, y = s.y - 90 + Math.sin(a) * 60;
+          s.rebond = s.temps; NM.sons.jouer('paille');
+          fx.ephemere(s.combat.add.ellipse(x, y, 90, 90).setStrokeStyle(10, 0xd8d8e8, 1).setDepth(NM.PROF.effets + 4), { scale: 2.4, alpha: 0 }, 300);
+          fx.mot(s.x, Math.max(230, s.y - 380), 'AUCUN EFFET !', 1.2);
+        }
+        return 0;
+      }
+      degats *= FRAGILE;
       if (coup?.adapte && !coup.ultime && s.combat.chat.cle === 'sidonie') degats *= PELOTE;
       degats = Math.max(1, Math.round(degats));
       if (coup?.ultime) {
@@ -216,7 +227,7 @@
 
     maj(s, dt, combat) {
       s.enrage = s.vie < s.vieMax / 2;
-      s.rang ??= 0; s.repos ??= 1.9; s.vol ??= []; s.sonne ??= 0;
+      s.rang ??= 0; s.repos ??= 3.4; s.vol ??= [];
       const c = combat.chat;
       /* Les corbeaux de la rafale */
       for (const o of s.vol) {
@@ -227,23 +238,9 @@
       const l = combat.decor.limites;
       s.vol = s.vol.filter(o => (o.x > l.x0 - 220 && o.x < l.x1 + 220) || o.image.destroy());
 
-      if (s.sonne > 0) {
-        s.sonne -= dt; s.tremble = 3; s.haut = -30;
-        /* Il clignote en jaune, un mot et une jauge qui se vide disent combien de temps il reste */
-        s.teinte = Math.floor(s.temps * 8) % 2 ? 0xffe060 : null;
-        etiquette(s, combat, 'ÉTOURDI : FRAPPE !', '#ffe066');
-        const u = Math.max(0, s.sonne / DUREE_ETOURDI);
-        (s.anneau ??= combat.add.graphics().setDepth(NM.PROF.textes)).clear().lineStyle(12, 0xffe066, 1).strokeEllipse(s.x, s.y, 330, 150);
-        const m = s.etiquette;
-        s.anneau.fillStyle(0x140e2c).fillRect(m.x - 154, m.y + 36, 308, 26).fillStyle(0xffe066).fillRect(m.x - 150, m.y + 40, 300 * u, 18);
-        s.etoiles ??= [0, 1, 2].map(() => combat.add.image(s.x, s.y, 'etoile').setScale(1.1).setDepth(NM.PROF.effets + 2));
-        s.etoiles.forEach((e, i) => { const a = s.temps * 5 + i * 2.09; e.setPosition(s.x + Math.cos(a) * 130, s.y - 430 + Math.sin(a) * 40).setAngle(s.temps * 200); });
-        if (s.sonne <= 0) { effacer(s); s.haut = 0; s.repos = s.enrage ? PAUSE_ENRAGE : PAUSE; }
-        return;
-      }
       if (s.attaque) {
         s.temps2 += dt;
-        if (ATTAQUES[s.attaque].pendant(s, dt, combat)) { s.attaque = null; s.repos = s.enrage ? PAUSE_ENRAGE : PAUSE; if (!(s.sonne > 0)) { effacer(s); s.haut = 0; } }
+        if (ATTAQUES[s.attaque].pendant(s, dt, combat)) { s.attaque = null; s.repos = s.enrage ? PAUSE_ENRAGE : PAUSE; effacer(s); s.haut = 0; }
         return;
       }
       if ((s.repos -= dt) <= 0) {

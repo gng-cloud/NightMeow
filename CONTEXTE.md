@@ -33,6 +33,7 @@ La version 1.34 change le pouvoir de Sidonie, à ma demande : un appui lance une
 La même version met la traînée de café de Plume en feu, à ma demande : ce qui passe dessus brûle, elle protège la zone, et elle ne ralentit plus.
 
 La version 1.35 affiche « Aucun effet ! » quand on frappe le coffre fermé, à ma demande, et les flammes ne l'entament plus.
+La version 1.36 durcit l'épouvantail, à ma demande : indestructible sauf quand il est figé, « Aucun effet ! » sinon, deux occasions de le figer par tour, des attaques plus rapides. L'étourdissement n'existe plus.
 
 ## Ce que j'ai validé
 
