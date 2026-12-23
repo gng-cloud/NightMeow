@@ -10,7 +10,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
+    Object.assign(this, { spectres: [], encres: [], bonus: [], sansBonus: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
     this.lit = this.meubles.lit; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -44,6 +44,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.ecarter(dt);
     for (const g of this.encres) g.maj(dt, this);
     this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
+    for (const b of this.bonus) b.maj(dt, this);
+    this.bonus = this.bonus.filter(b => b.vie > 0 || b.detruire());
     if (!this.fin) this.conduireVagues(dt);
   }
 
@@ -96,7 +98,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   /* --- coups --- */
-  frapper(c) {
+  frapper(coup) {
+    /* Les bonus du chat s'appliquent à tous ses coups */
+    const f = this.chat.force('degats'), c = { ...coup, portee: coup.portee * this.chat.force('portee'), degats: Math.round(coup.degats * f), degatsLoin: coup.degatsLoin && Math.round(coup.degatsLoin * f) };
     const dans = (o, r) => {
       const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
       return d < c.portee + r && (d < 60 || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - c.angle)) <= c.ouverture);
@@ -112,7 +116,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       s.vie -= degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
       if (s.etat !== 'plane' && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
       this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);
-      if (s.vie <= 0) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); }
+      if (s.vie <= 0) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
     }
     this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
@@ -123,6 +127,35 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.gel = c.arret ?? .045 * c.force;
     if (!c.onde) this.effets.onde(c.x + Math.cos(c.angle) * 90, c.y + Math.sin(c.angle) * 90, c.force * .8);
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
+  }
+
+  /* --- bonus --- */
+  /* Un spectre sur trois environ en laisse un, et jamais plus de trois d'affilée sans rien */
+  laisserBonus(s) {
+    if (++this.sansBonus < 4 && Math.random() > .33) return;
+    const c = this.chat, possibles = Object.entries(NM.bonus).filter(([cle, f]) => f.effet.soin ? c.vie < c.fiche.vie : (c.niveaux[cle] ?? 0) < f.max);
+    if (!possibles.length) return;
+    /* Le cœur sort plus souvent quand le chat va mal */
+    const poids = ([, f]) => f.effet.soin && c.vie <= c.fiche.vie / 2 ? f.poids * 3 : f.poids;
+    let tirage = Math.random() * possibles.reduce((t, p) => t + poids(p), 0);
+    const [cle] = possibles.find(p => (tirage -= poids(p)) < 0) ?? possibles[0];
+    this.sansBonus = 0;
+    this.bonus.push(new NM.Bonus(this, cle, ...this.solLibre(s.x, s.y)));
+  }
+
+  /* Le point le plus proche où le chat peut marcher, pour qu'aucun bonus ne tombe dans un meuble */
+  solLibre(x, y) {
+    const { limites: l, obstacles } = this.decor;
+    const libre = (a, b) => a > l.x0 + 40 && a < l.x1 - 40 && b > l.y0 + 5 && b < l.y1 - 5 && !obstacles.some(([x0, y0, x1, y1]) => a > x0 - 30 && a < x1 + 30 && b > y0 - 15 && b < y1 + 22);
+    for (let r = 0; r < 500; r += 20) for (let i = 0; i < 16; i++) { const a = x + Math.cos(i * .3927) * r, b = y + Math.sin(i * .3927) * r; if (libre(a, b)) return [a, b]; }
+    return [this.decor.depart.x, this.decor.depart.y];
+  }
+
+  prendreBonus(b) {
+    const c = this.chat, f = b.fiche;
+    if (f.effet.soin) c.vie = Math.min(c.fiche.vie, c.vie + f.effet.soin);
+    else c.niveaux[b.cle] = Math.min(f.max, (c.niveaux[b.cle] ?? 0) + 1);
+    NM.sons.jouer('bonus'); this.effets.ramasser(c, f);
   }
 
   /* Les meubles décollent du sol, l'un après l'autre en s'éloignant du choc. Le lit ne bouge pas. */

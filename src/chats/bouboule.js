@@ -53,7 +53,7 @@
 
   NM.chats.bouboule = {
     nom: 'Bouboule',
-    vie: 5, vitesse: 370, rayon: 34,
+    vie: 8, vitesse: 370, rayon: 34,
 
     /* Images : toile de 100 x 96, pieds à la ligne 73. Le côté gauche est le miroir du droit. */
     echelle: 2.4, origine: [.5, 73 / 96],
@@ -94,6 +94,7 @@
           intouchable: true,
           maj(dt, e) {
             t += dt; chat.image = ['attaque', 0];
+            const portee = PORTEE * chat.force('portee');
             if (t < ELAN) { chat.tasser(1.3, .65); return false; }
             if (!parti) { parti = true; combat.effets.poudre(chat.x, chat.y, 16); combat.effets.onde(chat.x, chat.y, .8); }
             if (t < T3) {
@@ -108,7 +109,7 @@
             if (!pose) {
               pose = true; chat.tasser(1.75, .45);
               combat.frapper({ x: chat.x, y: chat.y, angle: 0, portee: PORTEE, ouverture: Math.PI, degats: 60, degatsLoin: 35, recul: 1700, force: 2.2, etourdi: 1.3, arret: .16, mot: 'BOUM !!', onde: true });
-              combat.effets.cataclysme(chat.x, chat.y, PORTEE); combat.sauterMeubles(chat.x, chat.y);
+              combat.effets.cataclysme(chat.x, chat.y, portee); combat.sauterMeubles(chat.x, chat.y);
             }
             return t >= T3 + REPRISE;
           },

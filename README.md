@@ -20,6 +20,7 @@ Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à
 
 - `src/chats/` : un fichier par chat (caractéristiques, images, attaques) et `liste.js`
 - `src/ennemis/` : un fichier par spectre
+- `src/bonus/liste.js` : les bonus que laissent les spectres, avec leur effet
 - `src/decors/`, `src/mondes/` : les pièces, puis un fichier par monde (vagues, boss) et `liste.js`
 - `src/ecran.js` : l'adaptation à la forme du téléphone
 - `src/sons.js` : l'endroit unique qui jouera les sons, muet pour l'instant

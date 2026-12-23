@@ -67,6 +67,12 @@ NM.Effets = class {
 
   bulle(s, texte) { this.ephemere(NM.texte(this.scene, s.x, s.y - 190, texte, '#6fe6ff', 11, 2.4).setDepth(NM.PROF.textes), { y: s.y - 225, alpha: 0 }, 800, 'Quad.easeIn'); }
 
+  ramasser(c, f) {
+    const t = NM.texte(this.scene, c.x, c.y - 150, f.nom + ' +1', '#ffe066', 11, 2.6).setDepth(NM.PROF.textes + 1);
+    this.scene.tweens.chain({ targets: t, tweens: [{ y: c.y - 200, duration: 250, ease: 'Back.easeOut' }, { alpha: 0, delay: 600, duration: 250 }], onComplete: () => t.destroy() });
+    this.halo(c.x, c.y - 45, f.couleur, 3.2, 450); this.onde(c.x, c.y, .7); this.etincelles.explode(16, c.x, c.y - 50); c.tasser(.8, 1.25);
+  }
+
   dissiper(s) {
     this.ames.explode(26, s.x, s.y - 60); this.papiers.explode(9, s.x, s.y - 60); this.halo(s.x, s.y - 60, s.fiche.lueur, 2.6, 380);
     const i = this.scene.add.image(s.sprite.x, s.sprite.y, s.sprite.texture.key).setOrigin(.5, .9).setScale(s.sprite.scaleX, s.sprite.scaleY).setDepth(s.y).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);

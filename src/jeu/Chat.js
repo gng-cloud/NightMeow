@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {} });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -16,6 +16,13 @@ NM.Chat = class {
     if (libre(this.x, ny)) this.y = ny;
   }
 
+  /* Multiplicateur donné par les bonus ramassés : 1 sans bonus */
+  force(effet) {
+    let m = 1;
+    for (const [cle, n] of Object.entries(this.niveaux)) m += (NM.bonus[cle].effet[effet] ?? 0) * n;
+    return m;
+  }
+
   tasser(sx, sy) { this.sx = sx; this.sy = sy; }
 
   orienter(a) {
@@ -25,7 +32,7 @@ NM.Chat = class {
   }
 
   attaquer(n) {
-    const c = this.fiche.simple.coups[n], proche = this.combat.spectreProche(this, c.portee + 70);
+    const c = this.fiche.simple.coups[n], proche = this.combat.spectreProche(this, c.portee * this.force('portee') + 70);
     if (proche) this.orienter(Math.atan2(proche.y - this.y, proche.x - this.x));
     this.coup = n; this.enchaine = false;
     NM.sons.jouer('baffe');
@@ -40,7 +47,7 @@ NM.Chat = class {
         this.image = ['attaque', u < 0 ? 0 : u < .05 ? 1 : u < .12 ? 2 : 3];
         if (u >= 0 && !porte) {
           porte = true;
-          this.combat.effets.griffure(this, c.force, n % 2 === 1);
+          this.combat.effets.griffure(this, c.force * this.force('portee'), n % 2 === 1);
           this.combat.frapper({ x: this.x, y: this.y, angle: this.angle, ...c });
         }
         return t >= c.duree;
@@ -89,7 +96,7 @@ NM.Chat = class {
     const x0 = this.x, y0 = this.y;
     if (this.vie > 0) {
       const avant = this.recharge;
-      if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt);
+      if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt * this.force('recharge'));
       if (avant < this.recharge && this.specialPret()) NM.sons.jouer('special_pret');
       if (!this.action?.intouchable && e.special && this.specialPret()) {
         this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
@@ -102,7 +109,8 @@ NM.Chat = class {
         if (a.maj(dt, e) && this.action === a) this.action = a.fin?.() ?? null;
       } else if (bouge) {
         this.orienter(Math.atan2(e.y, e.x));
-        this.avancer(e.x * this.fiche.vitesse * dt, e.y * this.fiche.vitesse * dt);
+        const v = this.fiche.vitesse * this.force('vitesse') * dt;
+        this.avancer(e.x * v, e.y * v);
         this.image = ['marche', Math.floor(this.temps * 13) % 8];
       }
     }

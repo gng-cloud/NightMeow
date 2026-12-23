@@ -16,7 +16,11 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     NM.texte(this, this.m - 134, this.h + 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
     this.vague = NM.texte(this, this.d - 220, this.h + 45, '', '#f4e9c8', 10, 2.2);
     this.special = NM.texte(this, this.g + 24, this.h + 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
-    this.sommeil = 100; this.secousse = 0;
+    /* Bonus ramassés : en bas à gauche sur ordinateur, sous la recharge sur téléphone où le stick prend la place */
+    const xb = this.g + 50, yb = NM.tactile ? this.h + 162 : NM.H - 50;
+    this.bonus = Object.keys(NM.bonus).filter(cle => NM.bonus[cle].max).map(cle => ({ cle, image: this.add.image(0, yb, 'bonus-' + cle).setScale(2).setVisible(false), niveau: NM.texte(this, 0, yb + 6, '', '#ffe066', 11, 2).setOrigin(0, .5).setVisible(false) }));
+    this.xb = xb;
+    this.sommeil = combat.sommeil; this.secousse = 0;
     this.voile = this.add.rectangle(0, 0, l, NM.H, 0x07041a, .74).setOrigin(0).setVisible(false);
     this.titre = NM.texte(this, this.m, 440, '', '#ffe066', 16, 5.5).setVisible(false);
     this.detail = NM.texte(this, this.m, 590, '', '#f4e9c8', 12, 3).setVisible(false);
@@ -61,6 +65,10 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       cadre(this.g + 24, this.h + 78, L, 20); g.fillStyle(u >= 1 ? 0xffe066 : 0xd8783c).fillRect(this.g + 29, this.h + 83, (L - 10) * u, 10);
       this.special.setColor(u >= 1 ? '#ffe066' : '#8a80b8');
     }
+    this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
+      const n = chat.niveaux[b.cle];
+      b.image.setVisible(true).x = this.xb + i * 112; b.niveau.setVisible(true).setText(n >= NM.bonus[b.cle].max ? 'max' : 'x' + n).x = this.xb + 28 + i * 112;
+    });
     cadre(this.m - 222, this.h + 18, 450, 54);
     if (c.sommeil < this.sommeil - .5 && this.cible !== c.sommeil) this.secousse = .3;
     this.cible = c.sommeil; this.sommeil += (c.sommeil - this.sommeil) * Math.min(1, ms / 180); this.secousse -= ms / 1000;
