@@ -67,6 +67,8 @@ La version 1.51, à ma demande, met au chat-ours une cagoule à oreilles d'ours 
 
 La version 1.52, à ma demande, donne aux pelotes chercheuses un son de missiles au départ.
 
+La version 1.53, à ma demande, remplace le son de l'onde de choc de Bouboule et du dash enflammé de Plume par des bruits de flammes qui crépitent.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
