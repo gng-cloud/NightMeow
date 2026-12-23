@@ -99,6 +99,13 @@
     /* Niveau 4 : « La ronde des taupes » pour les salles, « Ne te retourne pas » pour l'épouvantail. */
     jardin: { fichier: 'sons/stage4-la-ronde-des-taupes.m4a', duree: 1861818 / 32000, marge: 2112 / 32000 },
     'boss-jardin': { fichier: 'sons/stage4-ne-te-retourne-pas.m4a', duree: 80, marge: 2112 / 32000 },
+    /* Niveau 6 : la poursuite « Aux trousses », un palier par zone ; « Le requiem du Dévoreur » ; « La valse des souvenirs » pour l'album. */
+    nuit1: { fichier: 'sons/stage6-poursuite-1.m4a', duree: 877714 / 32000, marge: 2112 / 32000 },
+    nuit2: { fichier: 'sons/stage6-poursuite-2.m4a', duree: 819200 / 32000, marge: 2112 / 32000 },
+    nuit3: { fichier: 'sons/stage6-poursuite-3.m4a', duree: 768000 / 32000, marge: 2112 / 32000 },
+    nuit4: { fichier: 'sons/stage6-poursuite-4.m4a', duree: 722824 / 32000, marge: 2112 / 32000 },
+    'boss-nuit': { fichier: 'sons/stage6-le-requiem.m4a', duree: 4937143 / 32000, marge: 2112 / 32000 },
+    fin: { fichier: 'sons/stage6-la-valse-des-souvenirs.m4a', duree: 2363077 / 32000, marge: 2112 / 32000 },
     cinematique: { fichier: 'sons/cinematique-coeur.mp3', duree: 18.051 },
   };
   const VOLUME = { musique: .34, bruitages: .5 };

@@ -59,8 +59,7 @@ NM.scenes.Album = class extends Phaser.Scene {
     this.invite = NM.texte(this, m, 1040 - (NM.ecran.bas || 0), NM.tactile ? "Touche l'écran pour tourner la page" : 'A pour tourner la page', '#ffe066', 11, 2.2);
     this.add.particles(m, 540, 'etincelle', { x: { min: -l / 2, max: l / 2 }, y: { min: -540, max: 540 }, lifespan: 2000, frequency: 120, scale: { start: 2.6, end: 0 }, tint: [0xfffadc, 0xffe066, 0xff90e0] }).setDepth(5);
     this.cameras.main.fadeIn(800, 255, 250, 230);
-    /* En attendant que la musique de fin soit choisie (propositions/) */
-    NM.sons.musique('examen');
+    NM.sons.musique('fin');
     this.input.on('pointerdown', () => NM.entrees.presser('valider'));
     NM.entrees.vider();
   }

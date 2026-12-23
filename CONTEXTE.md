@@ -35,7 +35,9 @@ La même version met la traînée de café de Plume en feu, à ma demande : ce q
 La version 1.35 affiche « Aucun effet ! » quand on frappe le coffre fermé, à ma demande, et les flammes ne l'entament plus.
 La version 1.36 durcit l'épouvantail, à ma demande : indestructible sauf quand il est figé, « Aucun effet ! » sinon, deux occasions de le figer par tour, des attaques plus rapides. L'étourdissement n'existe plus.
 
-La version 1.37 ajoute le monde 6, le dernier, préparé avec moi le 23 décembre : la coupure de courant, le Dévoreur de rêves qui enlève le dormeur, le jardin, l'entrée, le salon, la chambre et le monde des rêves, puis l'explosion et le lever du soleil avec les trois chats, et, à ma demande, un album de photos sur une musique joyeuse qui se referme sur « Les matous reviendront bientôt ». J'ai choisi ses voix (arrivée 1, défaite 3). Le détail des trois temps du boss, les vagues, l'équilibrage, le mélange de la chambre et les dessins sont des propositions. En attente : mon choix des musiques (six propositions, dont deux pour l'album, dans `propositions/`, des morceaux déjà connus servent en attendant). Pas encore joué par une personne.
+La version 1.37 ajoute le monde 6, le dernier, préparé avec moi le 23 décembre : la coupure de courant, le Dévoreur de rêves qui enlève le dormeur, le jardin, l'entrée, le salon, la chambre et le monde des rêves, puis l'explosion et le lever du soleil avec les trois chats, et, à ma demande, un album de photos sur une musique joyeuse qui se referme sur « Les matous reviendront bientôt ». J'ai choisi ses voix (arrivée 1, défaite 3). Le détail des trois temps du boss, les vagues, l'équilibrage, le mélange de la chambre et les dessins sont des propositions. Pas encore joué par une personne.
+
+La version 1.38 met les musiques que j'ai choisies pour le monde 6 : la poursuite « Aux trousses » (un palier par zone), « Le requiem du Dévoreur » pour le boss et « La valse des souvenirs » pour l'album.
 
 ## Ce que j'ai validé
 

@@ -80,10 +80,11 @@ function palier(n, { tempo, acc, air, boite }) {
 const enchainer = morceaux => { const s = new Float32Array(morceaux.reduce((t, x) => t + x.length, 0)); let d = 0; for (const x of morceaux) { s.set(x, d); d += x.length; } return { son: s }; };
 
 /* Poursuite A. « Aux trousses » : une course en ré mineur, le thème en notes piquées. */
-const trousses = () => enchainer([0, 1, 2, 3].map(n => palier(n, {
+const courses = () => [0, 1, 2, 3].map(n => palier(n, {
   tempo: 140, acc: ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'F', 'Gm', 'A'],
   air: 'D5 . D5 F5 A5 . D6 .  C#6:2 A5:2 E5 F5 E5 C#5  F5:2 D5 F5 Bb5:2 A5:2  E5 . A5 . C#6:4  D5 . D5 F5 A5 . D6 .  C6:2 A5:2 F5:2 C6:2  Bb5 A5 G5 Bb5 D6:2 G6:2  A5 . C#6 . E6:4',
-})));
+}));
+const trousses = () => enchainer(courses());
 /* Poursuite B. « La boîte lancée à fond » : en mi mineur, une boîte à musique qui court après le Dévoreur. */
 const lancee = () => enchainer([0, 1, 2, 3].map(n => palier(n, {
   tempo: 132, boite: true, acc: ['Em', 'C', 'Am', 'B', 'Em', 'C', 'D', 'B'],
@@ -181,8 +182,8 @@ function valse() {
   return m;
 }
 
-function wav(son, fichier) {
-  let max = 0; for (const x of son) max = Math.max(max, Math.abs(x));
+const crete = son => { let max = 0; for (const x of son) max = Math.max(max, Math.abs(x)); return max; };
+function wav(son, fichier, max = crete(son)) {
   const b = Buffer.alloc(44 + son.length * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + son.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
   b.writeUInt32LE(F, 24); b.writeUInt32LE(F * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(son.length * 2, 40);
@@ -195,3 +196,11 @@ for (const [nom, f] of [['niveau6-poursuite-A-aux-trousses', trousses], ['niveau
   wav(son, path.join(__dirname, nom + '.wav'));
   console.log(nom, son.length, (son.length / F).toFixed(4), 's');
 }
+
+/* La poursuite choisie (A) : chaque palier en boucle à part, pour sa zone, avec le même réglage de volume entre eux.
+   Le boss (A) et la fin (B) sont repris tels quels dans sons/. */
+const choisie = courses(), sommet = Math.max(...choisie.map(crete));
+choisie.forEach((son, i) => {
+  wav(son, path.join(__dirname, `stage6-poursuite-${i + 1}.wav`), sommet);
+  console.log(`stage6-poursuite-${i + 1}`, son.length);
+});
