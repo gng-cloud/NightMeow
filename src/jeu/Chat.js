@@ -1,0 +1,103 @@
+/* Un chat en jeu. Il ne connaît que sa fiche (src/chats/...), jamais un chat précis. */
+NM.Chat = class {
+  constructor(combat, cle, x, y) {
+    const f = NM.chats[cle];
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: 0, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, px: 0, py: 0, temps: 0, sx: 1, sy: 1, eclat: 0 });
+    this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
+    this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
+  }
+
+  /* Déplacement avec arrêt contre les murs et les meubles, axe par axe pour glisser le long */
+  avancer(dx, dy) {
+    const { limites: l, obstacles } = this.combat.decor, r = this.fiche.rayon * .7;
+    const libre = (x, y) => !obstacles.some(([x0, y0, x1, y1]) => x > x0 - r && x < x1 + r && y > y0 - r * .4 && y < y1 + r * .5);
+    const nx = Phaser.Math.Clamp(this.x + dx, l.x0 + r, l.x1 - r), ny = Phaser.Math.Clamp(this.y + dy, l.y0, l.y1);
+    if (libre(nx, this.y)) this.x = nx;
+    if (libre(this.x, ny)) this.y = ny;
+  }
+
+  tasser(sx, sy) { this.sx = sx; this.sy = sy; }
+
+  orienter(a) {
+    this.angle = a;
+    const c = Math.cos(a), s = Math.sin(a);
+    this.dir = Math.abs(c) >= Math.abs(s) - .01 ? (c >= 0 ? 'droite' : 'gauche') : (s > 0 ? 'bas' : 'haut');
+  }
+
+  attaquer(n) {
+    const c = this.fiche.simple.coups[n], proche = this.combat.spectreProche(this, c.portee + 70);
+    if (proche) this.orienter(Math.atan2(proche.y - this.y, proche.x - this.x));
+    this.coup = n; this.enchaine = false;
+    NM.sons.jouer('baffe');
+    let t = 0, porte = false;
+    return {
+      maj: (dt, e) => {
+        t += dt;
+        if (e.attaque) this.enchaine = true;
+        const elan = 340 * Math.max(0, 1 - t / c.duree);
+        this.avancer((Math.cos(this.angle) * elan + e.x * 110) * dt, (Math.sin(this.angle) * elan + e.y * 110) * dt);
+        const u = t - c.elan;
+        this.image = ['attaque', u < 0 ? 0 : u < .05 ? 1 : u < .12 ? 2 : 3];
+        if (u >= 0 && !porte) {
+          porte = true;
+          this.combat.effets.griffure(this, c.force, n % 2 === 1);
+          this.combat.frapper({ x: this.x, y: this.y, angle: this.angle, ...c });
+        }
+        return t >= c.duree;
+      },
+      fin: () => {
+        const suivant = (n + 1) % this.fiche.simple.coups.length;
+        if (this.enchaine) return this.attaquer(suivant);
+        this.coup = suivant; this.resteSuite = this.fiche.simple.suite;
+        return null;
+      },
+    };
+  }
+
+  specialPret() { return this.fiche.special && this.recharge >= this.fiche.special.recharge; }
+
+  blesser(x, y) {
+    if (this.repit > 0 || this.action?.intouchable || this.vie <= 0) return false;
+    this.vie--; this.repit = 1.3; this.eclat = .14; this.action = null; this.tasser(1.25, .75);
+    const a = Math.atan2(this.y - y, this.x - x);
+    this.px = Math.cos(a) * 620; this.py = Math.sin(a) * 620;
+    return true;
+  }
+
+  maj(dt, e) {
+    this.temps += dt; this.repit -= dt; this.eclat -= dt; this.resteSuite -= dt; this.image = null;
+    if (this.vie > 0) {
+      const avant = this.recharge;
+      if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt);
+      if (avant < this.recharge && this.specialPret()) NM.sons.jouer('special_pret');
+      if (!this.action?.intouchable && e.special && this.specialPret()) {
+        this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
+      } else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
+
+      const bouge = Math.hypot(e.x, e.y) > .15;
+      if (this.action) {
+        const a = this.action;
+        if (a.maj(dt, e) && this.action === a) this.action = a.fin?.() ?? null;
+      } else if (bouge) {
+        this.orienter(Math.atan2(e.y, e.x));
+        this.avancer(e.x * this.fiche.vitesse * dt, e.y * this.fiche.vitesse * dt);
+        this.image = ['marche', Math.floor(this.temps * 13) % 8];
+      }
+    }
+    this.avancer(this.px * dt, this.py * dt);
+    const f = Math.exp(-9 * dt); this.px *= f; this.py *= f;
+    const g = Math.exp(-11 * dt); this.sx = 1 + (this.sx - 1) * g; this.sy = 1 + (this.sy - 1) * g;
+    this.afficher();
+  }
+
+  afficher() {
+    const [anim, n] = this.image ?? ['repos', Math.floor(this.temps * 6) % 8], cote = this.dir === 'gauche' || this.dir === 'droite';
+    const e = this.fiche.echelle, s = this.sprite;
+    s.setTexture(`${this.cle}-${cote ? 'cote' : this.dir}-${anim}-${n}`).setFlipX(this.dir === 'gauche')
+      .setPosition(this.x, this.y - this.hauteur).setScale(e * this.sx, e * this.sy).setDepth(this.y)
+      .setAlpha(this.vie > 0 && this.repit > 0 && Math.floor(this.repit * 14) % 2 ? .45 : 1);
+    if (this.vie <= 0) s.setAngle(90).setOrigin(.5, .6);
+    if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+    this.ombre.setPosition(this.x, this.y + 2).setScale(2.6 * (1 - this.hauteur / 420));
+  }
+};

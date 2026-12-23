@@ -1,0 +1,16 @@
+/* Espace commun du jeu. Tous les fichiers rangent leurs éléments dans NM. */
+window.NM = {
+  L: 1920, H: 1080,
+  POLICE: 'Menlo, Consolas, "DejaVu Sans Mono", monospace',
+  /* Profondeurs : les personnages et les meubles se trient avec leur y (0 à 1080). */
+  PROF: { sol: -10, effetsSol: -5, effets: 1200, voile: 1300, textes: 1400, ecran: 1500 },
+  tactile: matchMedia('(pointer: coarse)').matches,
+  chats: {}, spectres: {}, decors: {}, mondes: {}, scenes: {},
+};
+
+/* Texte façon pixel : écrit petit puis agrandi. */
+NM.texte = (scene, x, y, contenu, couleur = '#f4e9c8', taille = 12, echelle = 2.5) =>
+  scene.add.text(x, y, contenu, {
+    fontFamily: NM.POLICE, fontStyle: 'bold', fontSize: taille + 'px', color: couleur, align: 'center',
+    stroke: '#1a0c14', strokeThickness: 3,
+  }).setOrigin(.5).setScale(echelle);

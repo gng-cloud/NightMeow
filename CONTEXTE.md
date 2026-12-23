@@ -2,7 +2,9 @@
 
 ## Où on en est
 
-Le jeu n'est pas encore construit. Jusqu'ici, on a défini le cahier des charges (le prompt) et fait des maquettes pour juger l'aspect. La construction attend mon feu vert.
+Un premier prototype jouable existe : Bouboule dans la chambre, contre les quatre types de spectres, sans son. On l'ouvre avec `index.html`. Le cahier des charges est dans `PROMPT.md`.
+
+Pas encore fait : l'intro, le choix du chat, Sidonie et Plume, les coups ultimes, la cuisine, le salon, le boss, les améliorations et les niveaux de difficulté.
 
 ## Ce que j'ai validé
 
@@ -15,7 +17,7 @@ Le jeu n'est pas encore construit. Jusqu'ici, on a défini le cahier des charges
 
 ## Encore à valider
 
-- Les attaques spéciales et les noms des coups ultimes.
+- Les attaques spéciales et les noms des coups ultimes. Le saut écrasant de Bouboule est dans le prototype à titre d'essai.
 
 ## Maquettes faites dans la conversation
 

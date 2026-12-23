@@ -1,0 +1,54 @@
+/* Un spectre en jeu. Son comportement propre est dans sa fiche (src/ennemis/...). */
+NM.Spectre = class {
+  constructor(combat, cle, x, y) {
+    const f = NM.spectres[cle];
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, rayon: f.rayon, kx: 0, ky: 0, eclat: 0, tremble: 0, naissance: .6, etat: 'plane', minuteur: Phaser.Math.FloatBetween(1.2, 2.4), sens: Math.random() < .5 ? -1 : 1, temps: Math.random() * 6, place: null, pousse: 0, face: 1 });
+    this.ombre = combat.add.image(x, y, 'ombre').setScale(2.2).setDepth(NM.PROF.sol + 1).setAlpha(0);
+    this.sprite = combat.add.image(x, y, 'spectre-' + cle).setOrigin(.5, .9).setAlpha(0);
+  }
+
+  get actif() { return this.vie > 0 && this.naissance <= 0; }
+
+  vers(ux, uy, dt, vitesse = this.fiche.vitesse) {
+    this.x += ux * vitesse * dt; this.y += uy * vitesse * dt;
+    if (Math.abs(ux) > .2) this.face = ux > 0 ? 1 : -1;
+  }
+  recul(kx, ky) { this.kx += kx / this.fiche.poids; this.ky += ky / this.fiche.poids; }
+  toucheChat(combat, marge = 0) { const c = combat.chat; return c.hauteur < 40 && Math.hypot(c.x - this.x, c.y - this.y) < this.rayon + c.fiche.rayon + marge; }
+
+  /* Rejoint le bord du lit le plus proche, puis trouble le sommeil à intervalles réguliers */
+  assaillirDormeur(dt, combat, trouble, cadence) {
+    this.place ??= combat.placeAuLit(this);
+    const dx = this.place[0] - this.x, dy = this.place[1] - this.y, d = Math.hypot(dx, dy);
+    if (d > 38) { this.vers(dx / d, dy / d, dt); this.minuteur = cadence * .6; this.auLit = false; return; }
+    this.auLit = true; this.face = combat.decor.lit.x > this.x ? 1 : -1;
+    this.minuteur -= dt;
+    if (this.minuteur < .25) this.tremble = 5;
+    if (this.minuteur <= 0) { this.minuteur = cadence; this.pousse = 1; combat.troubler(trouble); }
+  }
+
+  maj(dt, combat) {
+    this.temps += dt; this.eclat -= dt; this.tremble = 0; this.pousse = Math.max(0, this.pousse - dt * 5);
+    if (this.naissance > 0) this.naissance -= dt;
+    else {
+      if (Math.hypot(this.kx, this.ky) < 160) this.fiche.maj(this, dt, combat);
+      this.x += this.kx * dt; this.y += this.ky * dt;
+      const f = Math.exp(-8 * dt); this.kx *= f; this.ky *= f;
+      const l = combat.decor.limites;
+      this.x = Phaser.Math.Clamp(this.x, l.x0, l.x1); this.y = Phaser.Math.Clamp(this.y, l.y0, l.y1);
+    }
+    this.afficher();
+  }
+
+  afficher() {
+    const s = this.sprite, e = this.fiche.echelle, a = 1 - Math.max(0, this.naissance) / .6, h = this.eclat > 0 ? 1.18 : 1;
+    const tx = this.tremble ? Phaser.Math.Between(-this.tremble, this.tremble) : 0, lit = this.combat.decor.lit;
+    const px = (lit.x - this.x) * .12 * this.pousse, py = (lit.y + 150 - this.y) * .12 * this.pousse;
+    s.setPosition(this.x + tx + px, this.y - 4 + Math.sin(this.temps * 4) * 8 + py - (1 - a) * 40).setDepth(this.y)
+      .setScale(e * h * (this.fiche === NM.spectres.stylo ? this.face : 1), e / h).setAlpha(a).setAngle(this.kx * .02);
+    if (this.eclat > 0) s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL); else s.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
+    this.ombre.setPosition(this.x, this.y + 6).setAlpha(a);
+  }
+
+  detruire() { this.sprite.destroy(); this.ombre.destroy(); }
+};

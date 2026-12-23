@@ -1,0 +1,28 @@
+# Nightmeow
+
+Premier prototype jouable : Bouboule défend la chambre contre quatre vagues de spectres, sans son.
+
+## Jouer
+
+Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
+
+| | Manette Xbox | Clavier |
+| --- | --- | --- |
+| Se déplacer | stick ou croix | flèches ou ZQSD |
+| Baffe (trois coups à la suite) | A | Espace |
+| Saut écrasant (à valider) | X | Maj |
+| Pause | Menu | Échap |
+
+Sur téléphone, les boutons s'affichent à l'écran.
+
+## Où sont les choses
+
+- `src/chats/` : un fichier par chat (caractéristiques, images, attaques) et `liste.js`
+- `src/ennemis/` : un fichier par spectre
+- `src/decors/`, `src/mondes/` : les pièces, puis un fichier par monde (vagues, boss) et `liste.js`
+- `src/sons.js` : l'endroit unique qui jouera les sons, muet pour l'instant
+- `src/scenes/`, `src/jeu/` : les écrans et le moteur
+- `lib/` : Phaser 4.3.0
+- `maquettes/` : les essais visuels
+
+Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de Bouboule dans `src/chats/bouboule.js`.

@@ -1,0 +1,145 @@
+/* Une pièce à défendre : vagues de spectres, coups, sommeil, victoire et défaite. */
+NM.scenes.Combat = class extends Phaser.Scene {
+  constructor() { super('Combat'); }
+
+  init(choix) { this.choix = choix; }
+
+  create() {
+    this.piece = NM.listeMondes[this.choix.monde].pieces[this.choix.piece];
+    this.decor = NM.decors[this.piece.decor];
+    this.meubles = NM.poserDecor(this, this.piece.decor);
+    this.effets = new NM.Effets(this);
+    this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
+    Object.assign(this, { spectres: [], encres: [], sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
+    this.lit = this.meubles.lit; this.litX = this.lit.x;
+    this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
+    if (NM.tactile) { this.cameras.main.setBounds(0, 0, NM.L, NM.H).setZoom(1.25).startFollow(this.chat.sprite, false, .12, .12); }
+    NM.entrees.vider();
+    this.scene.launch('Affichage', { combat: this });
+    this.events.once('shutdown', () => this.scene.stop('Affichage'));
+  }
+
+  ronfler() {
+    if (this.fin === 'defaite' || this.pause) return;
+    const { x, y } = this.decor.lit, t = NM.texte(this, x + 50, y - 40, 'z', '#cfe0ff', 11, 1.6).setDepth(NM.PROF.effets);
+    this.effets.ephemere(t, { x: x + 110, y: y - 170, scale: 3.2, alpha: 0 }, 2200, 'Sine.easeOut');
+  }
+
+  update(_, ms) {
+    const e = NM.entrees.lire(), dt = Math.min(ms, 50) / 1000;
+    if (this.fin) {
+      this.tempsFin += dt;
+      if (this.tempsFin > 1 && e.valider) { NM.sons.jouer('valider'); this.scene.restart(this.choix); return; }
+    } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
+    if (this.pause) return;
+    /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
+    if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; if (e.special) NM.entrees.presser('special'); return; }
+
+    this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
+    for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(dt, this);
+    this.ecarter(dt);
+    for (const g of this.encres) g.maj(dt, this);
+    this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
+    if (!this.fin) this.conduireVagues(dt);
+  }
+
+  /* --- vagues --- */
+  conduireVagues(dt) {
+    this.attente -= dt;
+    if (this.file.length) {
+      if (this.attente > 0) return;
+      this.attente = this.piece.rythme; this.apparaitre(this.file.shift());
+    } else if (!this.spectres.length && this.attente <= 0) {
+      if (this.vague + 1 >= this.piece.vagues.length) return this.finir('victoire');
+      this.vague++;
+      this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(n).fill(cle)));
+      this.attente = 1.4; NM.sons.jouer('vague');
+      this.annoncer(`Vague ${this.vague + 1}`);
+    }
+  }
+
+  apparaitre(cle) {
+    const libres = this.decor.apparitions.filter(p => p !== this.dernier && Math.hypot(p[0] - this.chat.x, p[1] - this.chat.y) > 320);
+    const [x, y] = this.dernier = Phaser.Utils.Array.GetRandom(libres);
+    const s = new NM.Spectre(this, cle, x, y);
+    this.spectres.push(s); this.effets.apparaitre(s); NM.sons.jouer('spectre_apparait');
+  }
+
+  /* Les spectres ne s'empilent pas */
+  ecarter(dt) {
+    const l = this.spectres;
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+      const dx = l[j].x - l[i].x, dy = l[j].y - l[i].y, d = Math.hypot(dx, dy) || 1, trop = (l[i].rayon + l[j].rayon) * .8 - d;
+      if (trop > 0) { const f = Math.min(1, dt * 6) * trop / 2 / d; l[i].x -= dx * f; l[i].y -= dy * f; l[j].x += dx * f; l[j].y += dy * f; }
+    }
+  }
+
+  /* Une place libre au bord du lit, la plus proche si possible */
+  placeAuLit(s) {
+    const prises = this.spectres.map(o => o.place), d = p => Math.hypot(p[0] - s.x, p[1] - s.y);
+    const places = [...this.decor.lit.places].sort((a, b) => d(a) - d(b));
+    return places.find(p => !prises.includes(p)) ?? places[0];
+  }
+
+  spectreProche(chat, portee) {
+    let mieux = null, min = portee;
+    for (const s of this.spectres) {
+      if (!s.actif) continue;
+      const d = Math.hypot(s.x - chat.x, s.y - chat.y) - s.rayon;
+      if (d < min) { min = d; mieux = s; }
+    }
+    return mieux;
+  }
+
+  /* --- coups --- */
+  frapper(c) {
+    const dans = (o, r) => {
+      const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
+      return d < c.portee + r && (d < 60 || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - c.angle)) <= c.ouverture);
+    };
+    let touches = 0;
+    for (const s of this.spectres) {
+      if (!s.actif || !dans(s, s.rayon)) continue;
+      touches++;
+      const a = Math.atan2(s.y - c.y, s.x - c.x);
+      s.vie -= c.degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
+      if (s.etat !== 'plane') { s.etat = 'plane'; s.minuteur = 1.5; }
+      this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, c.degats, c.force > 1.2);
+      if (s.vie <= 0) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); }
+    }
+    this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
+    for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
+
+    if (c.onde) { this.effets.onde(c.x, c.y, c.force); this.effets.halo(c.x, c.y, 0xffa040, 4.5, 320); }
+    if (!touches && !c.onde) return;
+    NM.sons.jouer('impact');
+    this.gel = .045 * c.force;
+    if (!c.onde) this.effets.onde(c.x + Math.cos(c.angle) * 90, c.y + Math.sin(c.angle) * 90, c.force * .8);
+    if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
+  }
+
+  tirer(x, y, angle) { this.encres.push(new NM.Encre(this, x, y, angle)); NM.sons.jouer('encre'); }
+
+  blesserChat(x, y) {
+    if (this.fin || !this.chat.blesser(x, y)) return false;
+    NM.sons.jouer('coup_recu'); this.gel = .08; this.effets.secouer(1.4); this.effets.halo(this.chat.x, this.chat.y - 50, 0xff3050, 2.5, 300);
+    if (this.chat.vie <= 0) { NM.sons.jouer('chat_ko'); this.finir('defaite', 'Bouboule est K.O.'.replace('Bouboule', this.chat.fiche.nom)); }
+    return true;
+  }
+
+  troubler(n) {
+    if (this.fin) return;
+    this.sommeil = Math.max(0, this.sommeil - n); NM.sons.jouer('dormeur_touche');
+    this.tweens.killTweensOf(this.lit); this.lit.x = this.litX;
+    this.tweens.add({ targets: this.lit, x: this.litX + 7, duration: 45, yoyo: true, repeat: 2 });
+    this.effets.halo(this.decor.lit.x, this.decor.lit.y + 90, 0xff4060, 3, 350, .55);
+    if (this.sommeil <= 0) this.finir('defaite', "Le dormeur s'est réveillé !");
+  }
+
+  annoncer(texte) {
+    const t = NM.texte(this, NM.L / 2, 300, texte, '#ffe066', 16, 1).setDepth(NM.PROF.ecran).setScrollFactor(0);
+    this.tweens.chain({ targets: t, tweens: [{ scale: 5, duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
+  }
+
+  finir(fin, texte = 'Le dormeur dort sur ses deux oreilles') { this.fin = fin; this.texteFin = texte; NM.sons.jouer(fin); }
+};

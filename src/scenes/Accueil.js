@@ -1,0 +1,20 @@
+/* Écran de départ provisoire : logo et « Appuie sur A ». L'intro animée et le choix du chat viendront ici. */
+NM.scenes.Accueil = class extends Phaser.Scene {
+  constructor() { super('Accueil'); }
+  create() {
+    NM.poserDecor(this, 'chambre');
+    this.add.rectangle(0, 0, NM.L, NM.H, 0x07041a, .72).setOrigin(0).setDepth(NM.PROF.ecran);
+    const logo = this.add.image(NM.L / 2, 400, 'logo').setScale(.62).setDepth(NM.PROF.ecran + 1);
+    this.tweens.add({ targets: logo, y: 414, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const t = NM.texte(this, NM.L / 2, 830, NM.tactile ? "Touche l'écran" : 'Appuie sur A', '#ffe066', 14, 4).setDepth(NM.PROF.ecran + 1);
+    this.tweens.add({ targets: t, alpha: .25, duration: 700, yoyo: true, repeat: -1 });
+    if (!NM.tactile) NM.texte(this, NM.L / 2, 950, 'Manette : stick, A baffe, X saut écrasant\nClavier : flèches ou ZQSD, Espace baffe, Maj saut écrasant', '#b8b0e0', 11, 2.4).setDepth(NM.PROF.ecran + 1);
+    NM.entrees.vider();
+    this.input.on('pointerdown', () => NM.entrees.presser('valider'));
+  }
+  update() {
+    if (!NM.entrees.lire().valider) return;
+    NM.sons.jouer('valider');
+    this.scene.start('Combat', { chat: 'bouboule', monde: 0, piece: 0 });
+  }
+};

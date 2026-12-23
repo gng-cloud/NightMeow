@@ -1,0 +1,68 @@
+/* Ce qui s'affiche par-dessus le combat : cœurs, recharge, sommeil, vague, pause, fin et boutons tactiles. */
+NM.scenes.Affichage = class extends Phaser.Scene {
+  constructor() { super('Affichage'); }
+
+  create({ combat }) {
+    this.combat = combat;
+    const f = combat.chat.fiche;
+    this.traits = this.add.graphics();
+    this.coeurs = Array.from({ length: f.vie }, (_, i) => this.add.image(62 + i * 52, 45, 'coeur').setScale(2.7));
+    this.largeurVie = 24 + f.vie * 52;
+    NM.texte(this, 826, 45, 'SOMMEIL', '#e4dcff', 10, 2.2);
+    this.vague = NM.texte(this, 1700, 45, '', '#f4e9c8', 10, 2.2);
+    this.special = NM.texte(this, 24, 112, f.special ? f.special.nom : '', '#b8b0e0', 9, 1.8).setOrigin(0, .5);
+    this.sommeil = 100; this.secousse = 0;
+    this.voile = this.add.rectangle(0, 0, NM.L, NM.H, 0x07041a, .74).setOrigin(0).setVisible(false);
+    this.titre = NM.texte(this, NM.L / 2, 440, '', '#ffe066', 16, 5.5).setVisible(false);
+    this.detail = NM.texte(this, NM.L / 2, 590, '', '#f4e9c8', 12, 3).setVisible(false);
+    this.invite = NM.texte(this, NM.L / 2, 730, '', '#b8b0e0', 11, 2.8).setVisible(false);
+    if (NM.tactile) this.boutons();
+  }
+
+  boutons() {
+    const g = this.stick = this.add.graphics(), e = NM.entrees;
+    const rond = (x, y, r, couleur, texte, action) => {
+      this.add.circle(x, y, r, couleur, .28).setStrokeStyle(5, 0xf4e9c8, .5).setInteractive().on('pointerdown', () => e.presser(action));
+      NM.texte(this, x, y, texte, '#f4e9c8', 12, 2.6).setAlpha(.75);
+    };
+    rond(1700, 880, 120, 0xff8c30, 'Baffe', 'attaque'); rond(1450, 960, 90, 0x6f8cff, 'Saut', 'special'); rond(1830, 150, 50, 0x8a80b8, 'II', 'pause');
+    let doigt = null, x0 = 0, y0 = 0;
+    const tracer = (x, y) => { g.clear().fillStyle(0xf4e9c8, .14).fillCircle(x0, y0, 130).lineStyle(5, 0xf4e9c8, .4).strokeCircle(x0, y0, 130).fillStyle(0xf4e9c8, .45).fillCircle(x, y, 58); };
+    const repos = () => { doigt = null; x0 = 260; y0 = 850; e.stick.x = e.stick.y = 0; tracer(x0, y0); };
+    this.input.on('pointerdown', p => { if (this.combat.fin) e.presser('valider'); if (doigt === null && p.x < NM.L * .5) { doigt = p.id; x0 = p.x; y0 = p.y; tracer(x0, y0); } });
+    this.input.on('pointermove', p => {
+      if (p.id !== doigt) return;
+      const dx = p.x - x0, dy = p.y - y0, n = Math.hypot(dx, dy), k = Math.min(n, 130) / (n || 1);
+      e.stick.x = n > 18 ? dx * k / 130 : 0; e.stick.y = n > 18 ? dy * k / 130 : 0; tracer(x0 + dx * k, y0 + dy * k);
+    });
+    const lever = p => { if (p.id === doigt) repos(); };
+    this.input.on('pointerup', lever); this.input.on('pointerupoutside', lever);
+    repos(); this.events.once('shutdown', () => { e.stick.x = e.stick.y = 0; });
+  }
+
+  update(_, ms) {
+    const c = this.combat, chat = c.chat, g = this.traits.clear();
+    if (!chat) return;
+    const cadre = (x, y, w, h) => g.fillStyle(0xc9a45c).fillRect(x, y, w, h).fillStyle(0x140e2c).fillRect(x + 3, y + 3, w - 6, h - 6);
+    cadre(24, 18, this.largeurVie, 54);
+    this.coeurs.forEach((i, n) => i.setTexture(n < chat.vie ? 'coeur' : 'coeur_vide'));
+    if (chat.fiche.special) {
+      const u = chat.recharge / chat.fiche.special.recharge, L = this.largeurVie;
+      cadre(24, 78, L, 20); g.fillStyle(u >= 1 ? 0xffe066 : 0xd8783c).fillRect(29, 83, (L - 10) * u, 10);
+      this.special.setColor(u >= 1 ? '#ffe066' : '#8a80b8');
+    }
+    cadre(738, 18, 450, 54);
+    if (c.sommeil < this.sommeil - .5 && this.cible !== c.sommeil) this.secousse = .3;
+    this.cible = c.sommeil; this.sommeil += (c.sommeil - this.sommeil) * Math.min(1, ms / 180); this.secousse -= ms / 1000;
+    g.fillStyle(0x2a2048).fillRect(906, 33, 264, 24).fillStyle(this.secousse > 0 ? 0xff5a78 : c.sommeil < 30 ? 0xff9a60 : 0x6fd6ff).fillRect(906, 33, 264 * this.sommeil / 100, 24);
+    cadre(1504, 18, 392, 54);
+    this.vague.setText(`${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
+
+    const montrer = c.pause || (c.fin && c.tempsFin > .7);
+    for (const o of [this.voile, this.titre, this.detail, this.invite]) o.setVisible(!!montrer);
+    if (!montrer) return;
+    this.titre.setText(c.pause ? 'PAUSE' : c.fin === 'victoire' ? 'NUIT SAUVÉE !' : 'CAUCHEMAR...').setColor(c.fin === 'defaite' ? '#ff783c' : '#ffe066');
+    this.detail.setText(c.pause ? '' : c.texteFin);
+    this.invite.setText(c.pause ? (NM.tactile ? 'Touche II pour reprendre' : 'Menu ou Échap pour reprendre') : NM.tactile ? "Touche l'écran pour rejouer" : 'Appuie sur A pour rejouer');
+  }
+};

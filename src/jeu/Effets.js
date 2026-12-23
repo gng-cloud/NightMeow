@@ -1,0 +1,55 @@
+/* Tout ce qui fait sentir les coups : griffures, étoile, onde, étincelles, papiers, chiffres, mots, secousses. */
+NM.Effets = class {
+  constructor(scene) {
+    this.scene = scene;
+    const P = NM.PROF;
+    this.etincelles = scene.add.particles(0, 0, 'etincelle', { speed: { min: 180, max: 760 }, lifespan: { min: 200, max: 620 }, scale: { start: 2.6, end: .4 }, gravityY: 900, tint: [0xfffadc, 0xffc846, 0xff6e28], emitting: false }).setDepth(P.effets + 2);
+    this.papiers = scene.add.particles(0, 0, 'papier', { speed: { min: 120, max: 520 }, lifespan: { min: 500, max: 950 }, scale: { start: 2.8, end: 1.4 }, rotate: { min: 0, max: 720 }, gravityY: 700, alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' }, emitting: false }).setDepth(P.effets + 1);
+    this.ames = scene.add.particles(0, 0, 'etincelle', { speed: { min: 30, max: 190 }, lifespan: { min: 500, max: 1000 }, scale: { start: 4, end: 0 }, gravityY: -260, tint: [0xb0f2c8, 0x74d4b0, 0xaaa0ff], emitting: false }).setDepth(P.effets);
+    this.gouttes = scene.add.particles(0, 0, 'etincelle', { speed: { min: 60, max: 300 }, lifespan: 350, scale: { start: 3, end: .5 }, gravityY: 900, tint: [0xe0303c, 0x94182e], emitting: false }).setDepth(P.effets);
+    this.poussiere = scene.add.particles(0, 0, 'etincelle', { x: { min: 100, max: 1820 }, y: { min: 250, max: 980 }, speedX: { min: -14, max: 14 }, speedY: { min: -16, max: -4 }, lifespan: 6000, frequency: 260, scale: 1, alpha: { values: [0, .45, 0] }, tint: [0xffd9a0, 0xb8b0ff] }).setDepth(P.effets - 1);
+  }
+
+  ephemere(image, props, duree, ease = 'Quad.easeOut') { this.scene.tweens.add({ targets: image, ...props, duration: duree, ease, onComplete: () => image.destroy() }); return image; }
+
+  halo(x, y, couleur, taille, duree, alpha = .8) {
+    this.ephemere(this.scene.add.image(x, y, 'halo').setTint(couleur).setScale(taille).setAlpha(alpha).setBlendMode('ADD').setDepth(NM.PROF.effets - 1), { alpha: 0 }, duree);
+  }
+
+  griffure(chat, force, inverse) {
+    const a = chat.angle, d = 38 * force, x = chat.x + Math.cos(a) * d, y = chat.y - 52 + Math.sin(a) * d;
+    const g = this.scene.add.image(x, y, 'griffure0').setOrigin(.25, .5).setRotation(a).setFlipY(inverse).setScale(2.5 * force).setDepth(NM.PROF.effets);
+    let n = 0;
+    this.scene.time.addEvent({ delay: 38, repeat: 4, callback: () => ++n < 5 ? g.setTexture('griffure' + n) : g.destroy() });
+    this.halo(x + Math.cos(a) * 60, y + Math.sin(a) * 60, 0xff8c30, 2 * force, 200, .5);
+  }
+
+  impact(x, y, force) {
+    this.ephemere(this.scene.add.image(x, y, 'etoile').setScale(1.4 * force).setAngle(Math.random() * 90).setDepth(NM.PROF.effets + 3), { scale: 3.4 * force, alpha: 0 }, 150);
+    this.etincelles.explode(Math.round(14 * force), x, y); this.papiers.explode(Math.round(4 * force), x, y);
+  }
+
+  onde(x, y, force) { this.ephemere(this.scene.add.image(x, y, 'onde').setScale(.5).setDepth(NM.PROF.effetsSol), { scale: 2.1 * force, alpha: 0 }, 380); }
+
+  degats(x, y, n, gros) {
+    const t = NM.texte(this.scene, x + Phaser.Math.Between(-14, 14), y, String(n), gros ? '#ffe066' : '#ffffff', 11, gros ? 3.6 : 2.6).setDepth(NM.PROF.textes);
+    this.ephemere(t, { y: y - 90, alpha: 0 }, 750, 'Cubic.easeOut');
+  }
+
+  mot(x, y, texte, force) {
+    const t = NM.texte(this.scene, x, y, texte, force > 2 ? '#ff783c' : '#ffe066', 15, 1).setAngle(-7).setDepth(NM.PROF.textes + 1), e = 2.4 + force * .8;
+    this.scene.tweens.chain({ targets: t, tweens: [{ scale: e * 1.25, duration: 90 }, { scale: e, duration: 80 }, { y: y - 50, alpha: 0, delay: 300, duration: 260 }], onComplete: () => t.destroy() });
+  }
+
+  bulle(s, texte) { this.ephemere(NM.texte(this.scene, s.x, s.y - 190, texte, '#6fe6ff', 11, 2.4).setDepth(NM.PROF.textes), { y: s.y - 225, alpha: 0 }, 800, 'Quad.easeIn'); }
+
+  dissiper(s) {
+    this.ames.explode(26, s.x, s.y - 60); this.papiers.explode(9, s.x, s.y - 60); this.halo(s.x, s.y - 60, s.fiche.lueur, 2.6, 380);
+    const i = this.scene.add.image(s.sprite.x, s.sprite.y, s.sprite.texture.key).setOrigin(.5, .9).setScale(s.sprite.scaleX, s.sprite.scaleY).setDepth(s.y).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    this.ephemere(i, { alpha: 0, scaleX: s.sprite.scaleX * .3, scaleY: s.sprite.scaleY * 1.6, y: i.y - 60 }, 280);
+  }
+
+  apparaitre(s) { this.ames.explode(14, s.x, s.y - 40); this.halo(s.x, s.y - 50, s.fiche.lueur, 2.4, 700, .7); }
+  eclabousser(x, y) { this.gouttes.explode(9, x, y); }
+  secouer(force) { this.scene.cameras.main.shake(90 + 90 * force, .0028 * force); }
+};
