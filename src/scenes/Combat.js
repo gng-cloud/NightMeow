@@ -65,7 +65,6 @@ NM.scenes.Combat = class extends Phaser.Scene {
       this.attente = this.piece.rythme; this.duGroupe--; this.apparaitre(this.file.shift());
     } else if (!this.spectres.length && this.attente <= 0) {
       if (this.vague + 1 >= this.piece.vagues.length) return this.finir('victoire');
-      if (this.vague >= 0) this.sommeil = Math.min(100, this.sommeil + (this.piece.repos ?? 0));
       this.vague++;
       this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(n).fill(cle)));
       this.duGroupe = this.piece.groupes?.[this.vague] ?? 99; this.patience = this.piece.patience ?? 0;

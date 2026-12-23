@@ -32,6 +32,10 @@ Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à
 
 Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de Bouboule dans `src/chats/bouboule.js`.
 
+## Mise en ligne
+
+À chaque mise en ligne, augmenter `NM.version` dans `src/config.js` et les `?v=` d'`index.html` : sinon le navigateur peut garder l'ancienne version pendant dix minutes. La version est affichée en bas à gauche de l'accueil.
+
 ## Voix
 
 « Méga baffe ! » (`sons/mega-baffe.mp3`) a été générée avec [Chatterbox](https://github.com/resemble-ai/chatterbox) (licence MIT) à partir d'un enregistrement de la base [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D), mise à disposition sous [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Cette voix imite un vrai acteur : la remplacer avant de vendre le jeu.

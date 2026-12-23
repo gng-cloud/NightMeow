@@ -76,7 +76,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
       this.ultime.setText(chat.fiche.ultime.nom + (pret ? ' prête' + aide : '')).setColor(pret ? '#ff90e0' : '#8a80b8');
       this.boutonUltime?.forEach(o => o.setVisible(pret && !c.fin)); if (bat) this.boutonUltime?.[0].setFillStyle(0xff60d0, .75); else this.boutonUltime?.[0].setFillStyle(0xff60d0, .45);
     }
-    this.aideSon?.setVisible(NM.sons.bloque);
+    this.aideSon?.setText(NM.sons.muet ? 'Son coupé : appuie sur M' : 'Clique une fois dans la page pour avoir le son').setVisible(NM.sons.bloque || NM.sons.muet);
     this.boutonSon?.forEach(o => o.setAlpha(NM.sons.muet ? .35 : .85));
     this.bonus.filter(b => chat.niveaux[b.cle]).forEach((b, i) => {
       const n = chat.niveaux[b.cle];

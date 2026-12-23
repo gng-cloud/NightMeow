@@ -28,7 +28,7 @@
         if (s.elan <= 0) { s.etat = 'plane'; s.repos = Phaser.Math.FloatBetween(1.4, 2.4); }
       } /* La plupart des copies visent le dormeur et ne sautent sur le chat que s'il leur barre la route */
       else if (d < (s.veilleur ? 130 : 240) && s.repos <= 0) { s.etat = 'guette'; s.elan = .38; combat.effets.bulle(s, '!'); }
-      else s.assaillirDormeur(dt, combat, 3, 1.6);
+      else s.assaillirDormeur(dt, combat, 2.5, 1.6);
     },
   };
 })();

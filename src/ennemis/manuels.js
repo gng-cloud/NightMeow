@@ -26,7 +26,7 @@
         return;
       }
       if (d < PORTEE - 20 && s.repos <= 0) { s.etat = 'leve'; s.elan = .6; combat.effets.menace(s.x, s.y, PORTEE, 600); return; }
-      s.assaillirDormeur(dt, combat, 8, 2.2);
+      s.assaillirDormeur(dt, combat, 7, 2.2);
       if (s.toucheChat(combat, -20)) combat.blesserChat(s.x, s.y);
     },
   };

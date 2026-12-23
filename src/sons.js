@@ -67,6 +67,16 @@
     s.connect(f).connect(g).connect(voieBruits); s.start(t0); s.stop(t0 + t + .02);
   }
 
+  /* La voix passe devant : la musique et les bruitages s'effacent le temps qu'elle parle */
+  function parler(b) {
+    const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, fin = t + b.duration;
+    s.buffer = b; g.gain.value = 1.2; s.connect(g).connect(sortie);
+    for (const [voie, v] of [[voieMusique, VOLUME.musique], [voieBruits, VOLUME.bruitages]]) {
+      voie.gain.cancelScheduledValues(t); voie.gain.setValueAtTime(v * .3, t); voie.gain.setValueAtTime(v * .3, fin); voie.gain.linearRampToValueAtTime(v, fin + .4);
+    }
+    s.start(t);
+  }
+
   function couche({ o, de, haut, a, t, d = 0, v }, hauteur) {
     if (o === 'miaou') return miaou(de * hauteur, haut * hauteur, a * hauteur, t, d, v);
     const t0 = ctx.currentTime + d, g = ctx.createGain();
@@ -127,7 +137,7 @@
       dernier[nom] = ctx.currentTime;
       const hauteur = .94 + Math.random() * .12;
       if (Array.isArray(r)) r.forEach(c => couche(c, c.o === 'souffle' || r.length < 3 ? hauteur : 1));
-      else charger(r).then(b => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = 1.8; s.connect(g).connect(voieBruits); s.start(); })
+      else charger(r).then(parler)
         /* Page ouverte par double-clic : comme pour la musique, un lecteur ordinaire prend le relais */
         .catch(() => new Audio(r).play().catch(() => {}));
     },

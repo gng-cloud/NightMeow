@@ -25,6 +25,5 @@ NM.mondes.examen = {
     allure: [1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4],
     rythme: .15, /* secondes entre deux arrivées d'un même groupe */
     ensemble: 13, /* spectres présents en même temps, au plus */
-    repos: 5, /* sommeil regagné à la fin de chaque vague */
   }],
 };
