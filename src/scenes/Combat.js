@@ -8,6 +8,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const monde = NM.listeMondes[this.choix.monde];
     this.piece = monde.pieces[this.choix.piece];
     this.decor = NM.decors[this.piece.decor];
+    /* Abandonner depuis la pause laisse l'horloge de la scène arrêtée : sans ceci, plus rien ne se déclenche à la partie suivante */
+    this.time.paused = false;
     /* Les meubles changent de place à chaque partie */
     const { decalages, obstacles } = this.decor.disposer();
     this.obstacles = obstacles;
