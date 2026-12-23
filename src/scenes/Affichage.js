@@ -21,7 +21,7 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     const xb = this.g + 50, yb = NM.tactile ? this.h + 236 : NM.H - 50;
     this.bonus = Object.keys(NM.bonus).filter(cle => NM.bonus[cle].max).map(cle => ({ cle, image: this.add.image(0, yb, 'bonus-' + cle).setScale(2).setVisible(false), niveau: NM.texte(this, 0, yb + 6, '', '#ffe066', 11, 2).setOrigin(0, .5).setVisible(false) }));
     this.xb = xb;
-    this.nomBoss = NM.texte(this, 0, 0, 'LE PROF', '#ff8090', 11, 2.4).setDepth(1).setVisible(false);
+    this.nomBoss = NM.texte(this, 0, 0, '', '#ff8090', 11, 2).setDepth(1).setVisible(false);
     this.sommeil = combat.sommeil; this.secousse = 0;
     this.voile = this.add.rectangle(0, 0, l, NM.H, 0x07041a, .74).setOrigin(0).setVisible(false);
     this.titre = NM.texte(this, this.m, 440, '', '#ffe066', 16, 5.5).setVisible(false);
@@ -97,8 +97,8 @@ NM.scenes.Affichage = class extends Phaser.Scene {
     this.nomBoss.setVisible(!!vivant);
     if (vivant) {
       const x = this.m - 450, y = NM.H - 76 - NM.ecran.bas / 2;
-      cadre(x, y, 900, 50); g.fillStyle(0x3a1428).fillRect(x + 240, y + 15, 640, 20).fillStyle(boss.vie < boss.vieMax / 2 ? 0xff7a30 : 0xe8404c).fillRect(x + 240, y + 15, 640 * boss.vie / boss.vieMax, 20);
-      this.nomBoss.setPosition(x + 120, y + 25); this.aideSon?.setY(NM.H - 100);
+      cadre(x, y, 900, 50); g.fillStyle(0x3a1428).fillRect(x + 330, y + 15, 550, 20).fillStyle(boss.vie < boss.vieMax / 2 ? 0xff7a30 : 0xe8404c).fillRect(x + 330, y + 15, 550 * boss.vie / boss.vieMax, 20);
+      this.nomBoss.setText(boss.fiche.nom).setPosition(x + 165, y + 25); this.aideSon?.setY(NM.H - 100);
     }
     this.vague.setText(boss ? 'MONDE 1 - BOSS' : `${c.piece.nom.toUpperCase()} - VAGUE ${Math.max(1, c.vague + 1)}/${c.piece.vagues.length}`);
 

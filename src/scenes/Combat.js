@@ -155,7 +155,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
       m.etape = 2; NM.sons.jouer('boss');
       for (const [texte, y, taille, couleur] of [[s.fiche.nom + ' !', 215, 8, '#ff5a78'], [s.fiche.devise, 325, 3.6, '#ffe066']]) {
         const o = NM.texte(this, l / 2, y, texte, couleur, 16, 1).setDepth(P.ecran + 2).setScrollFactor(0);
-        this.tweens.add({ targets: o, scale: taille, duration: 220, ease: 'Back.easeOut' }); m.textes.push(o);
+        /* Un nom long rétrécit pour tenir sur un écran étroit */
+        this.tweens.add({ targets: o, scale: Math.min(taille, l * .85 / o.width), duration: 220, ease: 'Back.easeOut' }); m.textes.push(o);
       }
     }
     for (const o of m.textes) o.setAlpha(Math.min(1, Math.max(0, (3.6 - t) / .3)));
@@ -170,7 +171,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     for (const o of this.spectres) if (o !== s) { o.vie = 0; this.effets.dissiper(o); }
     for (const g of this.encres) g.vie = 0;
     this.effets.megaImpact(s.x, s.y - 120); NM.sons.jouer('ultime_choc');
-    this.finir('victoire', "Le Prof s'est évaporé. Le dormeur dort sur ses deux oreilles.");
+    this.finir('victoire', "Maître Zéro Pointé s'est évaporé. Le dormeur dort sur ses deux oreilles.");
   }
 
   /* La difficulté change le nombre de spectres */

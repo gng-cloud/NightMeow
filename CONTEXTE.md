@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le boss (le Prof) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
+La version 1.0 contient le monde 1 en entier : intro, écran titre, choix entre Bouboule, Sidonie et Plume, trois difficultés, cinématique, cuisine, salon, chambre, le boss (Maître Zéro Pointé) et une amélioration après chaque salle. Elle a été essayée par un robot, pas encore par un joueur. Le cahier des charges est dans `PROMPT.md`.
 
 Pas fait : d'autres mondes (les factures ne sont qu'un exemple dans le cahier des charges).
 
@@ -24,7 +24,7 @@ Pas fait : d'autres mondes (les factures ne sont qu'un exemple dans le cahier de
 - Les bruitages d'arcade générés par le code, faciles à remplacer.
 - Huit vagues en groupes, de plus en plus nombreuses (demandé le 23 décembre), et une Méga Baffe avec beaucoup d'effets, un miaou et une voix « Méga baffe ! » (prise 1 choisie, à remplacer avant une vente car elle imite un vrai acteur).
 - Les attaques spéciales, et les coups ultimes de Sidonie (« la Tempête de pelotes ») et Plume (« la Surdose de café »), proposés.
-- Choix faits en construisant la version 1.0 : un cœur rendu en passant une porte, le sommeil conservé d'une salle à l'autre, les attaques du Prof, les améliorations, les noms des difficultés (Petit somme, Nuit agitée, Nuit blanche), deux dashs pour Sidonie et trois pour Plume.
+- Choix faits en construisant la version 1.0 : un cœur rendu en passant une porte, le sommeil conservé d'une salle à l'autre, les attaques du boss, les améliorations, les noms des difficultés (Petit somme, Nuit agitée, Nuit blanche), deux dashs pour Sidonie et trois pour Plume.
 - Les attaques spéciales. Le saut écrasant de Bouboule est dans le prototype à titre d'essai. Après un premier essai (23 décembre), je l'ai voulu plus spectaculaire et plus fort, avec des spectres plus dangereux et un dash pour esquiver.
 
 ## Maquettes faites dans la conversation
