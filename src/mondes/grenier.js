@@ -2,8 +2,7 @@
    le vieux coffre. Même principe que le monde 1 : voir src/mondes/examen.js pour le sens de chaque réglage. */
 NM.mondes.grenier = {
   nom: 'Le cauchemar du grenier',
-  /* En attendant que les musiques du niveau 5 soient choisies (propositions/), il reprend celles du niveau 3 */
-  cinematique: NM.cinematiques.grenier, musique: 'cave', musiqueBoss: 'boss-cave',
+  cinematique: NM.cinematiques.grenier, musique: 'grenier', musiqueBoss: 'boss-grenier',
   /* La photo dans le grenier impeccable, après la victoire */
   photo: 'grenier',
   pieces: [{

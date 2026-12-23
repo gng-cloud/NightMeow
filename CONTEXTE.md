@@ -39,6 +39,8 @@ La version 1.37 ajoute le monde 6, le dernier, préparé avec moi le 23 décembr
 
 La version 1.38 met les musiques que j'ai choisies pour le monde 6 : la poursuite « Aux trousses » (un palier par zone), « Le requiem du Dévoreur » pour le boss et « La valse des souvenirs » pour l'album.
 
+La version 1.39 met les musiques que j'ai choisies pour le monde 5 : « Sur la pointe des pattes » (salles) et « Le vieux coffre » (boss).
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
