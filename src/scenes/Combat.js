@@ -33,10 +33,11 @@ NM.scenes.Combat = class extends Phaser.Scene {
     }
     this.cameras.main.fadeIn(400, 5, 3, 15);
     this.annoncer(this.piece.nom.toUpperCase(), 210);
-    NM.sons.musique(monde.musique);
+    /* La salle du boss reste silencieuse jusqu'à son arrivée, qui lance sa musique */
+    NM.sons.musique(this.piece.boss && !this.piece.vagues.length ? null : monde.musique);
     NM.entrees.vider();
     this.scene.launch('Affichage', { combat: this });
-    this.events.once('shutdown', () => this.scene.stop('Affichage'));
+    this.events.once('shutdown', () => { this.scene.stop('Affichage'); if (this.boss) NM.sons.musique(monde.musique); });
   }
 
   /* La partie reprend depuis la première pièce */
@@ -137,7 +138,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     const bandes = [[-300, 0], [NM.H + 300, 1]].map(([y, o]) => this.add.rectangle(l / 2, y, l * 2, 300, 0x05030c).setOrigin(.5, o).setScrollFactor(0).setDepth(P.ecran + 1));
     this.entree = { t: 0, etape: 0, noir, bandes, textes: [] };
     if (NM.tactile) { this.cameras.main.stopFollow(); this.cameras.main.pan(s.x, s.y - 150, 500, 'Sine.easeInOut'); }
-    NM.sons.jouer('boss'); this.cameras.main.shake(1400, .004);
+    NM.sons.musique('boss'); NM.sons.jouer('boss'); this.cameras.main.shake(1400, .004);
   }
 
   /* L'arrivée du boss, réglée sur l'horloge du combat : personne ne bouge tant qu'elle dure */

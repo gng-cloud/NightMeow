@@ -52,7 +52,10 @@
     boss: [{ o: 'sawtooth', de: 90, a: 45, t: .9, v: .6 }],
   };
   /* duree : longueur exacte de la boucle, en secondes */
-  const MUSIQUES = { examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 } };
+  const MUSIQUES = {
+    examen: { fichier: 'sons/nightmeow-boucle-8bits.m4a', duree: 76.8 },
+    boss: { fichier: 'sons/nightmeow-boss-8bits.m4a', duree: 48 },
+  };
   const VOLUME = { musique: .34, bruitages: .5 };
 
   let ctx = null, sortie, voieMusique, voieBruits, souffle, voulue = null, enCours = null, secours = null, muet = false;

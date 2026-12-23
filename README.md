@@ -46,4 +46,4 @@ Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, les t
 
 ## Musique
 
-La boucle 8 bits est une composition originale faite pour le jeu. Pour changer de morceau, déposer le fichier dans `sons/` et l'indiquer dans `MUSIQUES`, en haut de `src/sons.js`, avec sa durée exacte.
+Les deux boucles 8 bits (la nuit et le boss) sont des compositions originales faites pour le jeu. Pour changer de morceau, déposer le fichier dans `sons/` et l'indiquer dans `MUSIQUES`, en haut de `src/sons.js`, avec sa durée exacte.
