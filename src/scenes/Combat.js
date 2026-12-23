@@ -299,8 +299,8 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (NM.tactile) this.cameras.main.startFollow(this.chat.sprite, false, .12, .12);
     this.triomphe = null; this.boss = null;
     this.cloreScore(true);
-    /* Ce que le chat emporte au niveau suivant : ses améliorations, avec la santé et le sommeil remis à neuf */
-    const suite = { ...this.partie, vie: null, sommeil: 100, niveaux: { ...this.chat.niveaux }, jauge: this.chat.jauge, score: 0, temps: 0, coups: 0 };
+    /* Chaque niveau repart de zéro : ni bonus, ni améliorations, ni jauge gardés du précédent */
+    const suite = NM.partieNeuve();
     this.scene.start('Fierte', { choix: this.choix, score: this.score, record: this.record, bilan: this.bilan, texte: m.fiche.texte, suite });
   }
 

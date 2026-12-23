@@ -8,7 +8,7 @@ La version 1.18 ajoute le monde 2, le cauchemar du dentiste, demandé le 23 déc
 
 La version 1.21 ajoute le monde 3, le cauchemar de la cave, lancé le 23 décembre : il suit la photo du sourire et finit, comme les autres, par la chambre puis le monde des rêves. Les attaques et la faiblesse de la vieille chaudière, et le fait que les flaques vident les jauges puis coûtent un cœur, sont mes propositions, à valider. Pas encore joué par une personne.
 
-La version 1.22 met les musiques que j'ai choisies pour le monde 3 : « Sur la pointe des marches » (salles) et « Le vieux foyer » (boss). La version 1.23 donne sa voix à la chaudière pendant son arrivée.
+La version 1.22 met les musiques que j'ai choisies pour le monde 3 : « Sur la pointe des marches » (salles) et « Le vieux foyer » (boss). La version 1.23 donne sa voix à la chaudière pendant son arrivée. La version 1.24 remet à zéro les bonus, les améliorations et la jauge du coup ultime au début de chaque niveau, à ma demande ; ils restent gardés d'une salle à l'autre.
 
 ## Ce que j'ai validé
 
