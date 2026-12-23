@@ -6,10 +6,11 @@ NM.scenes.Chargement = class extends Phaser.Scene {
     const ajouter = (cle, canvas) => this.textures.addCanvas(cle, canvas);
     const etapes = [
       () => Object.entries(NM.dessinerEffets()).forEach(([n, c]) => ajouter(n, c)),
-      ...NM.listeChats.map(f => () => {
-        const cle = Object.keys(NM.chats).find(k => NM.chats[k] === f);
+      ...NM.listeChats.map(cle => () => {
+        const f = NM.chats[cle];
         for (const [dir, anims] of Object.entries(f.dessinerImages())) for (const [anim, images] of Object.entries(anims)) images.forEach((c, i) => ajouter(`${cle}-${dir}-${anim}-${i}`, c));
-        if (f.ultime) ajouter(cle + '-ultime', f.ultime.dessiner());
+        ajouter('portrait-' + cle, f.dessinerPortrait());
+        Object.entries(f.dessinerObjets?.() ?? {}).forEach(([n, c]) => ajouter(n, c));
       }),
       ...Object.entries(NM.spectres).map(([cle, f]) => () => {
         const [c, q] = NM.dessin.toile(130, 150); NM.dessin.cible(q); f.dessiner(q, 65, 75); ajouter('spectre-' + cle, c);

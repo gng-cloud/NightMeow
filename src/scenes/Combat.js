@@ -10,7 +10,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
     this.meubles = NM.poserDecor(this, this.piece.decor);
     this.effets = new NM.Effets(this);
     this.chat = new NM.Chat(this, this.choix.chat, this.decor.depart.x, this.decor.depart.y);
-    Object.assign(this, { spectres: [], encres: [], bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
+    Object.assign(this, { spectres: [], encres: [], tirs: [], lent: 1, sorts: 0, bonus: [], sansBonus: 0, duGroupe: 0, patience: 0, sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
     this.lit = this.meubles.lit; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
     if (NM.tactile) {
@@ -35,16 +35,22 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (this.fin) {
       this.tempsFin += dt;
       if (this.tempsFin > 1 && e.valider) { NM.sons.jouer('valider'); this.scene.restart(this.choix); return; }
+      if (this.tempsFin > 1 && e.esquive) { this.scene.start('Choix'); return; }
     } else if (e.pause) { this.pause = !this.pause; this.pause ? (this.tweens.pauseAll(), this.time.paused = true) : (this.tweens.resumeAll(), this.time.paused = false); }
     if (this.pause) return;
     /* Arrêt sur image à l'impact. Les appuis faits pendant ce temps comptent quand même. */
     if (this.gel > 0) { this.gel -= dt; if (e.attaque) this.chat.enchaine = true; for (const a of ['special', 'esquive', 'ultime']) if (e[a]) NM.entrees.presser(a); return; }
 
     this.chat.maj(dt, this.fin ? { x: 0, y: 0 } : e);
-    for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(dt, this);
+    /* `lent` ralentit les spectres et l'encre, pas le chat */
+    const ds = dt * this.lent;
+    for (const s of this.spectres) if (this.fin !== 'defaite') s.maj(ds, this);
+    for (const t of this.tirs) t.maj(dt, this);
+    this.tirs = this.tirs.filter(t => t.vie > 0 || t.detruire());
+    this.nettoyer();
     this.consumer(dt);
     this.ecarter(dt);
-    for (const g of this.encres) g.maj(dt, this);
+    for (const g of this.encres) g.maj(ds, this);
     this.encres = this.encres.filter(g => g.vie > 0 || g.detruire());
     for (const b of this.bonus) b.maj(dt, this);
     this.bonus = this.bonus.filter(b => b.vie > 0 || b.detruire());
@@ -63,7 +69,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
       }
       if (this.attente > 0 || this.spectres.length >= (this.piece.ensemble ?? 99)) return;
       this.attente = this.piece.rythme; this.duGroupe--; this.apparaitre(this.file.shift());
-    } else if (!this.spectres.length && this.attente <= 0) {
+    } else if (!this.spectres.length && this.attente <= 0 && !this.chat.action?.intouchable) {
       if (this.vague + 1 >= this.piece.vagues.length) return this.finir('victoire');
       this.vague++;
       this.file = Phaser.Utils.Array.Shuffle(Object.entries(this.piece.vagues[this.vague]).flatMap(([cle, n]) => Array(n).fill(cle)));
@@ -107,28 +113,36 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   /* --- coups --- */
+  /* Les bonus du chat s'appliquent à tous ses coups */
+  adapter(coup) {
+    const f = this.chat.force('degats');
+    return { ...coup, portee: coup.portee && coup.portee * this.chat.force('portee'), degats: Math.round(coup.degats * f), degatsLoin: coup.degatsLoin && Math.round(coup.degatsLoin * f) };
+  }
+
+  /* Un numéro par coup ultime : le boss limite ce qu'un même ultime peut lui enlever */
+  nouveauSort() { return ++this.sorts; }
+
+  lancer(tir) {
+    const c = this.adapter(tir.coup);
+    this.tirs.push(new NM.Tir(this, { ...tir, coup: { ...c, adapte: true }, distance: tir.distance * this.chat.force('portee') }));
+  }
+
+  /* Un coup porté à tout ce qui se trouve dans un arc ou un cercle */
   frapper(coup) {
-    /* Les bonus du chat s'appliquent à tous ses coups */
-    const f = this.chat.force('degats'), c = { ...coup, portee: coup.portee * this.chat.force('portee'), degats: Math.round(coup.degats * f), degatsLoin: coup.degatsLoin && Math.round(coup.degatsLoin * f) };
+    const c = this.adapter(coup);
     const dans = (o, r) => {
       const dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
       return d < c.portee + r && (d < 60 || Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - c.angle)) <= c.ouverture);
     };
-    let touches = 0; const feu = this.chat.niveaux.griffes ?? 0;
+    let touches = 0;
     for (const s of this.spectres) {
       if (!s.actif || !dans(s, s.rayon)) continue;
       touches++;
-      const a = Math.atan2(s.y - c.y, s.x - c.x);
       /* Certains coups font plus mal au centre qu'au bord */
       const degats = c.degatsLoin && Math.hypot(s.x - c.x, s.y - c.y) > c.portee * .5 ? c.degatsLoin : c.degats;
-      if (c.etourdi) s.etourdi = c.etourdi;
-      s.vie -= degats; s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
-      if (feu) Object.assign(s, { feu, resteFeu: 2, tic: .5 });
-      if (s.etat !== 'plane' && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
-      this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);
-      if (s.vie <= 0) this.vaincre(s);
+      this.toucher(s, c, Math.atan2(s.y - c.y, s.x - c.x), degats);
     }
-    this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
+    this.nettoyer();
     for (const g of this.encres) if (dans(g, 14)) { g.vie = 0; this.effets.eclabousser(g.x, g.y - 50); }
 
     if (!c.ultime) this.chat.chargerUltime(touches);
@@ -140,14 +154,37 @@ NM.scenes.Combat = class extends Phaser.Scene {
     if (c.mot) { this.effets.secouer(c.force); this.effets.mot(c.x + Math.cos(c.angle) * 60 * !c.onde, c.y - 210, c.mot, c.force); }
   }
 
+  /* Un coup porté à un seul spectre (projectile, ruée) */
+  coupDirect(s, coup, angle) {
+    const c = coup.adapte ? coup : this.adapter(coup);
+    this.toucher(s, c, angle, c.degats);
+    if (!c.ultime) this.chat.chargerUltime(1);
+    NM.sons.jouer('impact');
+    this.gel = c.arret ?? .03 * c.force;
+    if (c.mot) { this.effets.secouer(c.force); this.effets.mot(s.x, s.y - 210, c.mot, c.force); }
+  }
+
+  toucher(s, c, a, degats) {
+    const feu = this.chat.niveaux.griffes ?? 0;
+    degats = s.encaisser(degats, c);
+    if (c.etourdi && !s.fiche.boss) s.etourdi = c.etourdi;
+    s.eclat = .12; s.recul(Math.cos(a) * c.recul, Math.sin(a) * c.recul);
+    if (feu) Object.assign(s, { feu, resteFeu: 2, tic: .5 });
+    if (s.etat !== 'plane' && !s.fiche.boss && (!s.fiche.tenace || c.force >= 1.5)) { s.etat = 'plane'; s.minuteur = 1.5; }
+    this.effets.impact(s.x - Math.cos(a) * 20, s.y - 60, c.force); if (degats) this.effets.degats(s.x, s.y - 130, degats, c.force > 1.2);
+    if (s.vie <= 0 && !s.parti) this.vaincre(s);
+  }
+
+  /* Retire les spectres vaincus */
+  nettoyer() { this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire()); }
+
   /* Fige tous les spectres présents, même ceux qui sont en train d'apparaître */
   figer(duree) { for (const s of this.spectres) { s.naissance = Math.min(s.naissance, 0); s.etourdi = Math.max(s.etourdi ?? 0, duree); } }
 
-  vaincre(s) { this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
+  vaincre(s) { s.parti = true; this.effets.dissiper(s); NM.sons.jouer('spectre_vaincu'); this.laisserBonus(s); }
 
   /* Les spectres touchés par les Griffes de feu brûlent deux secondes. Une nouvelle baffe relance les flammes. */
   consumer(dt) {
-    let morts = false;
     for (const s of this.spectres) {
       if (!(s.resteFeu > 0)) continue;
       s.resteFeu -= dt; s.tic -= dt; s.fumee = (s.fumee ?? 0) - dt;
@@ -155,9 +192,9 @@ NM.scenes.Combat = class extends Phaser.Scene {
       if (s.tic > 0) continue;
       s.tic += .5; const mal = s.feu * NM.bonus.griffes.effet.brulure;
       s.vie -= mal; this.effets.degats(s.x, s.y - 130, Math.ceil(mal), false);
-      if (s.vie <= 0) { this.vaincre(s); morts = true; }
+      if (s.vie <= 0) this.vaincre(s);
     }
-    if (morts) this.spectres = this.spectres.filter(s => s.vie > 0 || s.detruire());
+    this.nettoyer();
   }
 
   /* --- bonus --- */

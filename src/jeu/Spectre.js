@@ -7,6 +7,9 @@ NM.Spectre = class {
     this.sprite = combat.add.image(x, y, 'spectre-' + cle).setOrigin(.5, .9).setAlpha(0);
   }
 
+  /* Rend les dégâts réellement subis */
+  encaisser(degats) { this.vie -= degats; return degats; }
+
   get actif() { return this.vie > 0 && this.naissance <= 0; }
 
   vers(ux, uy, dt, vitesse = this.fiche.vitesse) {

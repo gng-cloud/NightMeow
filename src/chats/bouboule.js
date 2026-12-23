@@ -51,8 +51,23 @@
     return pixeliser(c, PALETTE);
   }
 
+  /* La patte de la Méga Baffe vue de dessus, au bout d'un bras assez long pour sortir de l'écran */
+  function dessinerPatte() {
+    const [c, g] = toile(960, 2000); g.scale(4, 4); cible(g);
+    P('M62 -10 C58 180 52 260 46 330 Q40 400 120 402 Q200 400 194 330 C188 260 182 180 178 -10 Z', F, 3);
+    for (let y = 20; y < 320; y += 52) { P(`M${60 - y * .03} ${y} q34 8 46 24 q-24 -4 -${47} -2 Z`, D, 0); P(`M${180 + y * .03} ${y + 20} q-34 8 -46 24 q24 -4 47 -2 Z`, D, 0); }
+    P('M40 372 Q36 330 76 322 Q120 306 164 322 Q204 330 200 372 Q206 440 120 444 Q34 440 40 372 Z', W, 3);
+    for (const [x, y] of [[50, 432], [96, 454], [144, 454], [190, 432]]) { P(`M${x - 7} ${y + 22} L${x} ${y + 44} L${x + 7} ${y + 22} Z`, '#ffffff', 2); E(x, y, 27, 29, W, 3); }
+    L('M73 414 Q72 436 74 446 M120 424 V452 M167 414 Q168 436 166 446', D, 3);
+    return pixeliser(c, PALETTE);
+}
+
+  const PALETTE_PORTRAIT = [...PALETTE, '#c88a48'];
+
   NM.chats.bouboule = {
-    nom: 'Bouboule',
+    nom: 'Bouboule', race: 'Maine coon', accroche: 'La grosse baffe',
+    /* Pour l'écran de choix : vie, portée, vitesse, sur 5 */
+    notes: [5, 2, 2], fond: ['#e8783c', '#f4944a'],
     vie: 8, vitesse: 370, rayon: 34,
 
     /* Images : toile de 100 x 96, pieds à la ligne 73. Le côté gauche est le miroir du droit. */
@@ -68,6 +83,25 @@
       });
       return images;
     },
+    /* Grand dessin de l'écran de choix, repris de la maquette */
+    dessinerPortrait() {
+      return NM.portrait(110, PALETTE_PORTRAIT, ({ P, E, L, eye, cel }) => {
+        P('M168 250 C215 240 205 150 180 140 C200 180 185 215 150 225 Z', '#8a5630', 4);
+        L('M178 165 l14 -3 M186 188 l15 2 M178 212 l12 8', '#4a2a1c', 7);
+        for (const x of [82, 140]) E(x, 280, 17, 11, '#fff2d8', 4);
+        cel(P('M110 120 C40 120 20 180 28 215 L14 222 L34 232 L22 248 L48 248 C62 278 160 280 174 248 L198 246 L186 232 L206 220 L190 214 C198 170 178 120 110 120 Z', '#b87a3e', 4), 'rgba(60,20,30,.25)', 26, 14);
+        P('M110 185 C62 185 56 225 66 240 L60 254 L80 250 L84 264 L100 256 L110 268 L122 256 L138 264 L142 250 L162 254 L154 238 C164 220 156 185 110 185 Z', '#fff2d8', 3);
+        P('M62 118 L48 68 L96 98 Z', '#b87a3e', 4); P('M158 118 L174 68 L124 98 Z', '#b87a3e', 4); P('M64 108 L58 84 L84 100 Z', '#f08898', 0); P('M156 108 L164 84 L136 100 Z', '#f08898', 0);
+        L('M50 70 l-6 -16 M172 70 l8 -16', '#1a0c14', 5);
+        cel(P('M110 90 C68 90 54 120 58 148 L40 158 L62 164 L50 180 L76 176 C90 190 130 190 144 176 L170 180 L158 164 L180 158 L162 148 C166 120 152 90 110 90 Z', '#c88a48', 4), 'rgba(60,20,30,.2)', 20, 10);
+        L('M110 94 l0 16 M96 96 l4 12 M124 96 l-4 12', '#4a2a1c', 6);
+        eye(92, 128, 14, 4, 2, '#f0b820'); eye(130, 128, 14, -4, 2, '#f0b820'); P('M68 108 L108 122 L106 130 L70 120 Z', '#4a2a1c', 2); P('M154 108 L114 122 L116 130 L152 120 Z', '#4a2a1c', 2);
+        E(111, 150, 30, 17, '#fff2d8', 3); E(111, 142, 9, 6, '#f08898', 2); P('M84 156 Q111 182 140 154 Q111 166 84 156 Z', '#7a1830', 3); P('M94 160 l5 11 l6 -8 Z', '#ffffff', 2); P('M118 164 l6 9 l5 -13 Z', '#ffffff', 2);
+        for (const x of [46, 176]) { E(x, 226, 27, 25, '#fff2d8', 4); for (const i of [-10, 0, 10]) L(`M${x + i} 240 l0 9`, '#1a0c14', 3); E(x, 222, 9, 7, '#f08898', 0); }
+      });
+    },
+    /* Images propres à ses attaques */
+    dessinerObjets() { return { 'bouboule-ultime': dessinerPatte() }; },
 
     /* Dash : intouchable pendant toute sa durée. Vitesse en pixels par seconde. */
     esquive: { duree: .22, vitesse: 1150, recharge: .75 },
@@ -85,7 +119,7 @@
     /* Attaque spéciale À VALIDER : saut écrasant. Il se ramasse, disparaît vers le plafond, puis tombe de tout son poids.
        Le sol se fend, les meubles sautent, l'encre est balayée et les spectres restent sonnés. */
     special: {
-      nom: 'Saut écrasant', recharge: 6,
+      nom: 'Saut écrasant', bouton: 'Saut', recharge: 6,
       lancer(combat, chat) {
         const ELAN = .14, MONTEE = .3, SUSPENS = .12, CHUTE = .11, REPRISE = .32, HAUT = 620, PORTEE = 400;
         const T1 = ELAN + MONTEE, T2 = T1 + SUSPENS, T3 = T2 + CHUTE;
@@ -119,17 +153,7 @@
 
     /* Coup ultime : une patte géante tombe du plafond et écrase la pièce. La jauge se remplit à chaque spectre touché. */
     ultime: {
-      nom: 'Méga Baffe', touches: 40,
-      /* La patte vue de dessus, au bout d'un bras assez long pour sortir de l'écran */
-      dessiner() {
-        const [c, g] = toile(960, 2000); g.scale(4, 4); cible(g);
-        P('M62 -10 C58 180 52 260 46 330 Q40 400 120 402 Q200 400 194 330 C188 260 182 180 178 -10 Z', F, 3);
-        for (let y = 20; y < 320; y += 52) { P(`M${60 - y * .03} ${y} q34 8 46 24 q-24 -4 -${47} -2 Z`, D, 0); P(`M${180 + y * .03} ${y + 20} q-34 8 -46 24 q24 -4 47 -2 Z`, D, 0); }
-        P('M40 372 Q36 330 76 322 Q120 306 164 322 Q204 330 200 372 Q206 440 120 444 Q34 440 40 372 Z', W, 3);
-        for (const [x, y] of [[50, 432], [96, 454], [144, 454], [190, 432]]) { P(`M${x - 7} ${y + 22} L${x} ${y + 44} L${x + 7} ${y + 22} Z`, '#ffffff', 2); E(x, y, 27, 29, W, 3); }
-        L('M73 414 Q72 436 74 446 M120 424 V452 M167 414 Q168 436 166 446', D, 3);
-        return pixeliser(c, PALETTE);
-      },
+      nom: 'Méga Baffe', bouton: 'MÉGA', touches: 40,
       lancer(combat, chat) {
         const ELAN = .75, CHUTE = .13, POSE = .55, LEVEE = .4, cam = combat.cameras.main, vue = cam.worldView;
         const x = Phaser.Math.Clamp(vue.centerX, 500, NM.L - 500), y = Math.min(vue.centerY + 150, 800);
@@ -151,7 +175,7 @@
             patte.y = y;
             if (!pose) {
               pose = true; NM.sons.jouer('ultime_choc'); voile.setAlpha(0); ombre.setAlpha(0);
-              combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .3, onde: true, ultime: true });
+              combat.frapper({ x, y, angle: 0, portee: 2500, ouverture: Math.PI, degats: 150, recul: 300, force: 2.6, etourdi: 1.5, arret: .3, onde: true, ultime: combat.nouveauSort() });
               combat.effets.megaImpact(x, y); combat.sauterMeubles(x, y); NM.sons.jouer('miaou'); NM.sons.jouer('voix_mega');
               combat.time.delayedCall(260, () => { combat.sauterMeubles(x, y); NM.sons.jouer('special_choc'); });
               combat.tweens.add({ targets: patte, scaleX: { from: 4.3, to: 3.4 }, scaleY: { from: 2.7, to: 3.4 }, duration: 380, ease: 'Elastic.easeOut' });

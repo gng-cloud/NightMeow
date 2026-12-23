@@ -12,6 +12,7 @@
   const notes = (o, hauteurs, pas, t, v) => hauteurs.map((h, i) => ({ o, de: h, a: h, t, d: i * pas, v }));
   const BRUITAGES = {
     valider: notes('square', [660, 990], .07, .1, .3),
+    lancer: [{ o: 'triangle', de: 340, a: 980, t: .12, v: .4 }, { o: 'souffle', de: 900, a: 3000, t: .1, v: .3 }],
     baffe: [{ o: 'souffle', de: 2600, a: 500, t: .12, v: .9 }],
     esquive: [{ o: 'souffle', de: 700, a: 4200, t: .2, v: .4 }, { o: 'triangle', de: 260, a: 720, t: .15, v: .3 }],
     impact: [{ o: 'souffle', de: 1900, a: 250, t: .13, v: .7 }, { o: 'square', de: 210, a: 55, t: .13, v: .45 }],

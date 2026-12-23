@@ -1,6 +1,6 @@
 # Nightmeow
 
-Premier prototype jouable : Bouboule défend la chambre contre huit vagues de spectres, avec musique et bruitages.
+Au choix, Bouboule, Sidonie ou Plume défend la chambre contre huit vagues de spectres, avec musique et bruitages.
 
 ## Jouer
 
@@ -9,10 +9,10 @@ Ouvrir `index.html` dans un navigateur. Il n'y a rien à installer.
 | | Manette Xbox | Clavier |
 | --- | --- | --- |
 | Se déplacer | stick ou croix | flèches ou ZQSD |
-| Baffe (trois coups à la suite) | A | Espace |
-| Saut écrasant (à valider) | X | Maj |
+| Attaque (trois coups à la suite) | A | Espace |
+| Attaque spéciale (à valider) | X | Maj |
 | Dash, pour esquiver | B | E |
-| Méga Baffe, quand sa jauge est pleine | Y | R |
+| Coup ultime, quand sa jauge est pleine | Y | R |
 | Pause | Menu | Échap |
 | Couper le son | Affichage | M |
 
@@ -30,7 +30,7 @@ Sur téléphone : https://gng-cloud.github.io/NightMeow/ (page publique, mise à
 - `lib/` : Phaser 4.3.0
 - `maquettes/` : les essais visuels
 
-Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de Bouboule dans `src/chats/bouboule.js`.
+Pour régler la difficulté : les vagues sont dans `src/mondes/examen.js`, la vie et la vitesse des spectres dans `src/ennemis/`, les coups de chaque chat dans son fichier de `src/chats/`.
 
 ## Mise en ligne
 

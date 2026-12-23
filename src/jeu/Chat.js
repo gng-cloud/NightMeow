@@ -2,7 +2,7 @@
 NM.Chat = class {
   constructor(combat, cle, x, y) {
     const f = NM.chats[cle];
-    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
+    Object.assign(this, { combat, cle, fiche: f, x, y, vie: f.vie, angle: Math.PI / 2, dir: 'bas', hauteur: 0, image: null, action: null, coup: 0, resteSuite: 0, enchaine: false, recharge: f.special?.recharge ?? 0, repit: 0, attenteEsquive: 0, charges: f.esquive.charges ?? 1, recharged: 0, px: 0, py: 0, vx: 0, vy: 0, temps: 0, sx: 1, sy: 1, eclat: 0, niveaux: {}, options: {}, trace: 0, jauge: 0 });
     this.ombre = combat.add.image(x, y, 'ombre').setScale(2.6).setDepth(NM.PROF.sol + 1);
     this.sprite = combat.add.image(x, y, `${cle}-bas-repos-0`).setOrigin(...f.origine);
   }
@@ -46,20 +46,25 @@ NM.Chat = class {
     const c = this.fiche.simple.coups[n], proche = this.combat.spectreProche(this, c.portee * this.force('portee') + 70);
     if (proche) this.orienter(Math.atan2(proche.y - this.y, proche.x - this.x));
     this.coup = n; this.enchaine = false;
-    NM.sons.jouer('baffe');
+    const simple = this.fiche.simple;
+    NM.sons.jouer(simple.son ?? 'baffe');
     let t = 0, porte = false;
     return {
       maj: (dt, e) => {
         t += dt;
         if (e.attaque) this.enchaine = true;
-        const elan = 340 * Math.max(0, 1 - t / c.duree);
-        this.avancer((Math.cos(this.angle) * elan + e.x * 110) * dt, (Math.sin(this.angle) * elan + e.y * 110) * dt);
+        const elan = (simple.elan ?? 340) * Math.max(0, 1 - t / c.duree), v = simple.marche ? this.fiche.vitesse * simple.marche : 110;
+        this.avancer((Math.cos(this.angle) * elan + e.x * v) * dt, (Math.sin(this.angle) * elan + e.y * v) * dt);
         const u = t - c.elan;
         this.image = ['attaque', u < 0 ? 0 : u < .05 ? 1 : u < .12 ? 2 : 3];
         if (u >= 0 && !porte) {
           porte = true;
-          this.combat.effets.griffure(this, c.force * this.force('portee'), n % 2 === 1, this.niveaux.griffes);
-          this.combat.frapper({ x: this.x, y: this.y, angle: this.angle, ...c });
+          /* Un chat qui attaque à distance fournit `porter` ; les autres griffent devant eux */
+          if (simple.porter) simple.porter(this.combat, this, c, n);
+          else {
+            this.combat.effets.griffure(this, c.force * this.force('portee'), n % 2 === 1, this.niveaux.griffes);
+            this.combat.frapper({ x: this.x, y: this.y, angle: this.angle, ...c });
+          }
         }
         return t >= c.duree;
       },
@@ -78,7 +83,8 @@ NM.Chat = class {
     if (Math.hypot(e.x, e.y) > .15) this.orienter(Math.atan2(e.y, e.x));
     const a = this.angle;
     let t = 0, trace = 0;
-    this.attenteEsquive = f.duree + f.recharge; this.tasser(1.35, .75);
+    if (this.charges === (f.charges ?? 1)) this.recharged = f.duree + f.recharge;
+    this.charges--; this.attenteEsquive = f.duree + .05; this.tasser(1.35, .75);
     effets.poudre(this.x, this.y, 7); NM.sons.jouer('esquive');
     return {
       intouchable: true,
@@ -113,7 +119,9 @@ NM.Chat = class {
 
   maj(dt, e) {
     this.temps += dt; this.repit -= dt; this.attenteEsquive -= dt; this.eclat -= dt; this.resteSuite -= dt; this.image = null;
-    const x0 = this.x, y0 = this.y;
+    const x0 = this.x, y0 = this.y, esquive = this.fiche.esquive;
+    /* Les dashs reviennent un par un */
+    if (this.charges < (esquive.charges ?? 1) && (this.recharged -= dt) <= 0) { this.charges++; this.recharged = esquive.recharge; }
     if (this.vie > 0) {
       const avant = this.recharge;
       if (this.fiche.special) this.recharge = Math.min(this.fiche.special.recharge, this.recharge + dt * this.force('recharge'));
@@ -122,7 +130,7 @@ NM.Chat = class {
         this.jauge = 0; this.action = this.fiche.ultime.lancer(this.combat, this); NM.sons.jouer('ultime');
       } else if (!this.action?.intouchable && e.special && this.specialPret()) {
         this.recharge = 0; this.action = this.fiche.special.lancer(this.combat, this); NM.sons.jouer('special');
-      } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0) this.action = this.esquiver(e);
+      } else if (!this.action?.intouchable && e.esquive && this.attenteEsquive <= 0 && this.charges > 0) this.action = this.esquiver(e);
       else if (!this.action && e.attaque) this.action = this.attaquer(this.resteSuite > 0 ? this.coup : 0);
 
       const bouge = Math.hypot(e.x, e.y) > .15;
