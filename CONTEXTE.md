@@ -32,6 +32,8 @@ La version 1.34 change le pouvoir de Sidonie, à ma demande : un appui lance une
 
 La même version met la traînée de café de Plume en feu, à ma demande : ce qui passe dessus brûle, elle protège la zone, et elle ne ralentit plus.
 
+La version 1.35 affiche « Aucun effet ! » quand on frappe le coffre fermé, à ma demande, et les flammes ne l'entament plus.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.

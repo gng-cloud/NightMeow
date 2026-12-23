@@ -133,9 +133,12 @@
     annonce: "Attends qu'il s'ouvre !",
     dessiner: q => dessiner(q, false),
 
+    /* Fermé, il ne brûle pas non plus : voir Combat.consumer */
+    invulnerable: s => !(s.ouvert > 0),
+
     encaisser(s, degats, coup) {
       if (!(s.ouvert > 0)) {
-        if (s.temps - (s.dit ?? -9) > 1.2) { s.dit = s.temps; s.combat.effets.bulle(s, 'FERMÉ !'); NM.sons.jouer('paille'); }
+        if (s.temps - (s.dit ?? -9) > .8) { s.dit = s.temps; s.combat.effets.mot(s.x, s.y - 380, 'AUCUN EFFET !', 1.2); NM.sons.jouer('paille'); }
         return 0;
       }
       degats = Math.max(1, Math.round(degats * OUVERT));

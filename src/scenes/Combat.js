@@ -459,6 +459,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   consumer(dt) {
     for (const s of this.spectres) {
       if (!(s.resteFeu > 0)) continue;
+      if (s.fiche.invulnerable?.(s)) { s.resteFeu = 0; continue; }
       s.resteFeu -= dt; s.tic -= dt; s.fumee = (s.fumee ?? 0) - dt;
       if (s.fumee <= 0) { s.fumee = .05; this.effets.bruler(s, s.feu); }
       if (s.tic > 0) continue;
