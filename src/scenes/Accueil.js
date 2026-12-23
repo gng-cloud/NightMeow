@@ -4,9 +4,13 @@ NM.scenes.Accueil = class extends Phaser.Scene {
   create() {
     NM.poserDecor(this, 'chambre');
     this.add.rectangle(0, 0, NM.L, NM.H, 0x07041a, .72).setOrigin(0).setDepth(NM.PROF.ecran);
-    const logo = this.add.image(NM.L / 2, 400, 'logo').setScale(.62).setDepth(NM.PROF.ecran + 1);
-    this.tweens.add({ targets: logo, y: 414, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const t = NM.texte(this, NM.L / 2, 830, NM.tactile ? "Touche l'écran" : 'Appuie sur A', '#ffe066', 14, 4).setDepth(NM.PROF.ecran + 1);
+    /* Sur un écran large, la caméra se rapproche pour que la chambre le remplisse ; logo et textes gardent leur taille. */
+    const z = NM.ecran.l / NM.L > 1 ? NM.ecran.l / NM.L : 1, haut = y => NM.H / 2 + (y - NM.H / 2) / z;
+    this.cameras.main.setSize(NM.ecran.l, NM.H).setZoom(z).centerOn(NM.L / 2, NM.H / 2);
+    NM.ecran.ecouter(this, () => this.scene.restart());
+    const logo = this.add.image(NM.L / 2, haut(400), 'logo').setScale(.62 / z).setDepth(NM.PROF.ecran + 1);
+    this.tweens.add({ targets: logo, y: haut(414), duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const t = NM.texte(this, NM.L / 2, haut(830), NM.tactile ? "Touche l'écran" : 'Appuie sur A', '#ffe066', 14, 4 / z).setDepth(NM.PROF.ecran + 1);
     this.tweens.add({ targets: t, alpha: .25, duration: 700, yoyo: true, repeat: -1 });
     if (!NM.tactile) NM.texte(this, NM.L / 2, 950, 'Manette : stick, A baffe, X saut écrasant, B dash\nClavier : flèches ou ZQSD, Espace baffe, Maj saut écrasant, E dash', '#b8b0e0', 11, 2.4).setDepth(NM.PROF.ecran + 1);
     NM.entrees.vider();

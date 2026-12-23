@@ -2,7 +2,7 @@
 NM.scenes.Chargement = class extends Phaser.Scene {
   constructor() { super('Chargement'); }
   create() {
-    const t = NM.texte(this, NM.L / 2, NM.H / 2, 'Extinction des feux...', '#8a80b8');
+    const t = NM.texte(this, NM.ecran.l / 2, NM.H / 2, 'Extinction des feux...', '#8a80b8');
     const ajouter = (cle, canvas) => this.textures.addCanvas(cle, canvas);
     const etapes = [
       () => Object.entries(NM.dessinerEffets()).forEach(([n, c]) => ajouter(n, c)),

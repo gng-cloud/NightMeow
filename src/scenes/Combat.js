@@ -13,7 +13,11 @@ NM.scenes.Combat = class extends Phaser.Scene {
     Object.assign(this, { spectres: [], encres: [], sommeil: 100, vague: -1, file: [], attente: 1.2, gel: 0, pause: false, fin: null, tempsFin: 0, dernier: null });
     this.lit = this.meubles.lit; this.litX = this.lit.x;
     this.time.addEvent({ delay: 1500, loop: true, callback: () => this.ronfler() });
-    if (NM.tactile) { this.cameras.main.setBounds(0, 0, NM.L, NM.H).setZoom(1.25).startFollow(this.chat.sprite, false, .12, .12); }
+    if (NM.tactile) {
+      const cadrer = () => this.cameras.main.setSize(NM.ecran.l, NM.H).setZoom(NM.ecran.zoom);
+      cadrer(); this.cameras.main.setBounds(0, 0, NM.L, NM.H).startFollow(this.chat.sprite, false, .12, .12);
+      NM.ecran.ecouter(this, cadrer);
+    }
     NM.entrees.vider();
     this.scene.launch('Affichage', { combat: this });
     this.events.once('shutdown', () => this.scene.stop('Affichage'));
@@ -150,7 +154,7 @@ NM.scenes.Combat = class extends Phaser.Scene {
   }
 
   annoncer(texte) {
-    const t = NM.texte(this, NM.L / 2, 300, texte, '#ffe066', 16, 1).setDepth(NM.PROF.ecran).setScrollFactor(0);
+    const t = NM.texte(this, NM.ecran.l / 2, 300, texte, '#ffe066', 16, 1).setDepth(NM.PROF.ecran).setScrollFactor(0);
     this.tweens.chain({ targets: t, tweens: [{ scale: 5, duration: 180, ease: 'Back.easeOut' }, { alpha: 0, delay: 800, duration: 300 }], onComplete: () => t.destroy() });
   }
 

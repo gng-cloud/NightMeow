@@ -21,6 +21,7 @@ Sur téléphone, les boutons s'affichent à l'écran.
 - `src/chats/` : un fichier par chat (caractéristiques, images, attaques) et `liste.js`
 - `src/ennemis/` : un fichier par spectre
 - `src/decors/`, `src/mondes/` : les pièces, puis un fichier par monde (vagues, boss) et `liste.js`
+- `src/ecran.js` : l'adaptation à la forme du téléphone
 - `src/sons.js` : l'endroit unique qui jouera les sons, muet pour l'instant
 - `src/scenes/`, `src/jeu/` : les écrans et le moteur
 - `lib/` : Phaser 4.3.0
