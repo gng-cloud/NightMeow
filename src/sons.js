@@ -29,7 +29,7 @@
     miaou_sidonie: [{ o: 'miaou', de: 700, haut: 1150, a: 560, t: 1.1, d: 1.55, v: 1, vib: 40 }],
     miaou_plume: [{ o: 'miaou', de: 950, haut: 1500, a: 850, t: .5, d: 2.2, v: 1, vib: 60 }],
     voix_mega: 'sons/mega-baffe.mp3',
-    voix_tempete: 'sons/tempete-de-pelotes.mp3',
+    voix_tempete: 'sons/tempete-de-pelotes.m4a',
     voix_cafe: 'sons/surdose-de-cafe.mp3',
     /* La même à chaque boss battu */
     fanfare_boss: 'sons/fanfare-boss.mp3',
