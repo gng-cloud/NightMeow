@@ -121,16 +121,22 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
           this.vaincre(o, 1400 + i * 60, (o.x - m) * .4, -90, true);
         });
       },
+      /* Elle court d'un côté puis de l'autre pendant que les paires de pelotes partent toutes seules */
       double: () => {
-        const s = [-430, 430].map(dx => this.spectre(m + dx, 600));
-        s.forEach((o, i) => {
-          const sens = i ? 1 : -1, depart = 700 + i * 600;
-          this.time.delayedCall(depart, () => {
-            attaque(300); NM.sons.jouer('pelote');
-            for (const dy of [-42, 42]) { const b = this.add.image(m + sens * 80, 540 + dy, 'sidonie-pelote').setScale(3.4).setTint(0xffa040).setDepth(800); this.tweens.add({ targets: b, x: o.x - sens * 40, angle: sens * 900, duration: 420, onUpdate: () => this.flammes.emitParticleAt(b.x, b.y, 1), onComplete: () => b.destroy() }); }
-          });
-          this.vaincre(o, depart + 420, sens * 220, -90, true);
+        const proies = [[-520, 480], [500, 500], [-330, 650], [360, 660]].map(([dx, y]) => this.spectre(m + dx, y));
+        const courir = (x, duree, delay) => this.tweens.add({ targets: h, x, duration: duree, delay,
+          onStart: () => { this.image = ['cote', 'marche']; h.setFlipX(x < h.x); }, onComplete: () => { this.image = ['bas', 'repos']; h.setFlipX(false); } });
+        courir(m - 170, 500, 500); courir(m + 170, 800, 1050); courir(m, 450, 1950);
+        /* Une paire toutes les 150 ms, deux fois plus vite que l'attaque simple ; chaque spectre tombe à la troisième */
+        for (let i = 0; i < 12; i++) this.time.delayedCall(600 + i * 150, () => {
+          const o = proies[i / 3 | 0], x = h.x, b0 = Math.atan2(o.y - 60 - 540, o.x - x);
+          NM.sons.jouer('pelote');
+          for (const c of [-30, 30]) {
+            const b = this.add.image(x - Math.sin(b0) * c, 540 + Math.cos(b0) * c, 'sidonie-pelote').setScale(3.4).setTint(0xffa040).setDepth(800);
+            this.tweens.add({ targets: b, x: o.x, y: o.y - 60, angle: 720, duration: 280, onUpdate: () => Math.random() < .3 && this.flammes.emitParticleAt(b.x, b.y, 1), onComplete: () => b.destroy() });
+          }
         });
+        proies.forEach((o, i) => this.vaincre(o, 600 + (i * 3 + 2) * 150 + 280, i % 2 ? 160 : -160, -90, true));
       },
       cafe: () => {
         const s = [-260, 0, 260].map(dx => this.spectre(m + dx, 640));
@@ -149,17 +155,18 @@ NM.scenes.Pouvoir = class extends Phaser.Scene {
           onComplete: () => { this.image = ['bas', 'repos']; this.tweens.add({ targets: h, x: m, delay: 600, duration: 200 }); } });
         s.forEach((o, i) => { this.time.delayedCall(1500, () => o.setVisible(true)); this.vaincre(o, 1900 + i * 120, 0, -140, true); });
       },
+      /* Il file d'un bout à l'autre de l'écran, et laisse de grandes flammes partout */
       dash: () => {
-        const s = [-380, 380, -200].map((dx, i) => this.spectre(m + dx, 600 + i * 20));
-        const arrets = [m - 480, m + 480, m - 300, m + 360, m - 420, m];
-        h.setFlipX(false);
-        arrets.forEach((x, i) => this.time.delayedCall(600 + i * 220, () => {
-          const x0 = h.x, sens = x > x0 ? 1 : -1;
-          this.image = ['cote', 'marche']; h.setFlipX(sens < 0); NM.sons.jouer('esquive');
-          this.tweens.add({ targets: h, x, duration: 170, onComplete: () => { if (i === arrets.length - 1) { this.image = ['bas', 'repos']; h.setFlipX(false); } } });
-          for (let k = 1; k <= 5; k++) this.time.delayedCall(k * 30, () => this.grandeFlamme(x0 + (x - x0) * k / 5, 640, 160));
+        const large = Math.min(720, m - 160), points = [[-1, 640], [1, 380], [.45, 660], [-.7, 340], [-.25, 650], [.8, 620], [-1, 420], [.6, 330], [1, 560], [0, 640]].map(([u, y]) => [m + u * large, y]);
+        h.setDepth(850);
+        points.forEach(([x, y], i) => this.time.delayedCall(500 + i * 180, () => {
+          const x0 = h.x, y0 = h.y;
+          this.image = ['cote', 'marche']; h.setFlipX(x < x0); NM.sons.jouer('esquive');
+          this.tweens.add({ targets: h, x, y, duration: 170, onComplete: () => { if (i === points.length - 1) { this.image = ['bas', 'repos']; h.setFlipX(false).setDepth(640); } } });
+          for (let k = 1; k <= 6; k++) this.time.delayedCall(k * 28, () => this.grandeFlamme(x0 + (x - x0) * k / 6, y0 + (y - y0) * k / 6, 150));
         }));
-        s.forEach((o, i) => this.vaincre(o, 700 + i * 220, 0, -140, true));
+        /* Un spectre à chaque virage, enflammé quand il y passe */
+        points.slice(0, -1).forEach(([x, y], i) => this.vaincre(this.spectre(x, y), 640 + i * 180, 0, -140, true));
       },
     })[this.cle]();
   }

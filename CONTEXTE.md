@@ -53,6 +53,8 @@ La version 1.44 fait marcher chaque pouvoir avec son seul bouton, à ma demande 
 
 La version 1.45, à ma demande, rend les effets plus spectaculaires : grandes flammes pour le dash de Plume et l'onde de choc de Bouboule, et Sidonie tire deux fois plus vite qu'avec son attaque simple pendant la double pelote.
 
+La version 1.46 met les cinématiques de la double pelote et du dash enflammé à l'image de ce qu'ils font en jeu.
+
 ## Ce que j'ai validé
 
 - La taille du chat et du boss.
